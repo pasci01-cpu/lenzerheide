@@ -1718,6 +1718,24 @@
 
     function downloadIndexHtml() {
       const clone = document.documentElement.cloneNode(true);
+      // Ensure modals are closed and default tab (lifts) is active in the exported file
+      const setupMod = clone.querySelector('#setupModal');
+      if (setupMod) setupMod.classList.add('hidden');
+      const webcamMod = clone.querySelector('#webcamModal');
+      if (webcamMod) webcamMod.classList.add('hidden');
+      const toastEl = clone.querySelector('#toast');
+      if (toastEl) toastEl.classList.add('hidden');
+
+      ['lifts', 'webcams', 'meteo', 'clouds'].forEach(t => {
+        const sec = clone.querySelector(`#tab-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== 'lifts');
+        const nav = clone.querySelector(`#nav-${t}`);
+        if (nav) {
+          nav.classList.toggle('text-sky-400', t === 'lifts');
+          nav.classList.toggle('text-slate-400', t !== 'lifts');
+        }
+      });
+
       // Remove any preview-environment injected scripts or tokens before exporting
       clone.querySelectorAll('script').forEach(s => {
         const src = s.getAttribute('src') || '';
