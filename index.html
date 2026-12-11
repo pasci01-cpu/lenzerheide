@@ -708,35 +708,47 @@
     const WEBCAMS = [
       {
         id: 'alpstaetz',
+        camId: '185',
         name: 'Alp Stätz',
         elevation: "1'925 m",
         location: 'Westseite • Stätzerhorn',
         temp: '-3°C',
-        roundshotUrl: 'https://lenzerheide.roundshot.com/alpstaetz/'
+        roundshotUrl: 'https://lenzerheide.roundshot.com/alpstaetz/',
+        directImgUrl: 'https://backend.roundshot.com/cams/185/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/185/default'
       },
       {
         id: 'rothorn',
+        camId: '183',
         name: 'Rothorn',
         elevation: "2'865 m",
         location: 'Ostseite • Gipfelstation',
         temp: '-7°C',
-        roundshotUrl: 'https://lenzerheide.roundshot.com/rothorn/'
+        roundshotUrl: 'https://lenzerheide.roundshot.com/rothorn/',
+        directImgUrl: 'https://backend.roundshot.com/cams/183/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/183/default'
       },
       {
         id: 'scalottas',
+        camId: '186',
         name: 'Scalottas',
         elevation: "2'323 m",
         location: 'Westseite • Piz Scalottas',
         temp: '-5°C',
-        roundshotUrl: 'https://lenzerheide.roundshot.com/scalottas/'
+        roundshotUrl: 'https://lenzerheide.roundshot.com/scalottas/',
+        directImgUrl: 'https://backend.roundshot.com/cams/186/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/186/default'
       },
       {
         id: 'talstation',
+        camId: '184',
         name: 'Talstation Rothorn',
         elevation: "1'495 m",
         location: 'Tal • Canols / Heidsee',
         temp: '-1°C',
-        roundshotUrl: 'https://lenzerheide.roundshot.com/talstation/'
+        roundshotUrl: 'https://lenzerheide.roundshot.com/talstation/',
+        directImgUrl: 'https://backend.roundshot.com/cams/184/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/184/default'
       }
     ];
 
@@ -744,29 +756,34 @@
     let currentLiftFilter = 'all';
 
     // =========================================================================
-    // 3. TAB NAVIGATION & UI HELPERS
+    // 3. NAVIGATION, TOAST & IFRAME HELPERS
     // =========================================================================
     function switchTab(tabId) {
       ['lifts', 'webcams', 'meteo', 'clouds'].forEach(id => {
-        const sec = document.getElementById(`tab-${id}`);
-        const nav = document.getElementById(`nav-${id}`);
-        if (sec) sec.classList.toggle('hidden', id !== tabId);
-        if (nav) {
-          nav.classList.toggle('text-sky-400', id === tabId);
-          nav.classList.toggle('text-slate-400', id !== tabId);
+        const section = document.getElementById(`tab-${id}`);
+        const navBtn = document.getElementById(`nav-${id}`);
+        if (section) section.classList.toggle('hidden', id !== tabId);
+        if (navBtn) {
+          if (id === tabId) {
+            navBtn.classList.remove('text-slate-400', 'hover:text-slate-200');
+            navBtn.classList.add('text-sky-400');
+          } else {
+            navBtn.classList.remove('text-sky-400');
+            navBtn.classList.add('text-slate-400', 'hover:text-slate-200');
+          }
         }
       });
 
       const subtitles = {
         lifts: 'Lenzerheide Seite • Ohne Arosa',
         webcams: 'Alp Stätz, Rothorn, Scalottas & Talstation',
-        meteo: 'Tagesprognose • search.ch/meteo/lenzerheide-lai',
-        clouds: 'Wolkenfilm • search.ch/meteo/cloud/Lenzerheide-Lai'
+        meteo: 'search.ch Tagesprognose Lenzerheide-Lai',
+        clouds: 'Wolkenprognose • Lenzerheide-Lai'
       };
       const subEl = document.getElementById('headerSubtitle');
-      if (subEl) subEl.textContent = subtitles[tabId] || subtitles.lifts;
+      if (subEl && subtitles[tabId]) subEl.textContent = subtitles[tabId];
 
-      if (tabId === 'clouds') {
+      if (tabId === 'clouds' && !document.getElementById('cloudsFallbackContainer').classList.contains('hidden')) {
         setTimeout(() => {
           const canvas = document.getElementById('cloudMovieCanvas');
           if (canvas && canvas.parentElement) {
@@ -775,54 +792,37 @@
             canvas.height = Math.max(340, Math.round(rect.height));
             drawCloudFrame();
           }
-        }, 60);
-      }
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    function updateTimestampUI() {
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const kpiTime = document.getElementById('kpiUpdatedTime');
-      if (kpiTime) kpiTime.textContent = `${hh}:${mm}`;
-    }
-
-    function setConnectionStatus(mode, label) {
-      const badge = document.getElementById('connectionBadge');
-      const text = document.getElementById('connectionBadgeText');
-      if (!badge || !text) return;
-      text.textContent = label;
-      if (mode === 'live') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }, 40);
       }
     }
 
     function reloadIframe(frameId) {
       const frame = document.getElementById(frameId);
-      if (!frame || !frame.src) return;
-      const base = frame.src.split('?')[0];
-      frame.src = `${base}?t=${Date.now()}`;
-      showToast('Ansicht aktualisiert');
+      if (frame && frame.src) {
+        frame.src = frame.src;
+        showToast('Ansicht neu geladen');
+      } else {
+        fetchOpenMeteoData();
+        showToast('Wetterdaten aktualisiert');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
     }
 
     // =========================================================================
-    // 4. LIFTS RENDERING & DYNAMIC LIVE SCRAPER (arosalenzerheide.swiss)
+    // 4. LENZERHEIDE LIFTS RENDERING & LIVE PARSER (NO AROSA)
     // =========================================================================
     function setLiftFilter(filter) {
       currentLiftFilter = filter;
       document.querySelectorAll('.filter-pill').forEach(btn => {
-        const active = btn.getAttribute('data-filter') === filter;
+        const active = btn.dataset.filter === filter;
         btn.className = active
           ? 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0'
           : 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
@@ -834,31 +834,55 @@
       const container = document.getElementById('liftsContainer');
       if (!container) return;
 
-      const openCount = liftsState.filter(l => l.status === 'open').length;
-      const totalCount = liftsState.length;
-      document.getElementById('kpiOpenCount').textContent = openCount;
-      document.getElementById('kpiTotalCount').textContent = totalCount;
+      const sorted = sortLiftsByPriority(liftsState);
+      const openCount = sorted.filter(l => l.status === 'open').length;
+      const totalCount = sorted.length;
 
-      const allPill = document.querySelector('.filter-pill[data-filter="all"]');
-      if (allPill) allPill.textContent = `Alle (${totalCount})`;
+      const kpiOpen = document.getElementById('kpiOpenCount');
+      const kpiTotal = document.getElementById('kpiTotalCount');
+      const allBtn = document.querySelector('.filter-pill[data-filter="all"]');
+      if (kpiOpen) kpiOpen.textContent = openCount;
+      if (kpiTotal) kpiTotal.textContent = totalCount;
+      if (allBtn) allBtn.textContent = `Alle (${totalCount})`;
 
-      const filtered = liftsState.filter(lift => {
+      const filtered = sorted.filter(lift => {
         if (currentLiftFilter === 'open') return lift.status === 'open';
         if (currentLiftFilter === 'east') return lift.sector === 'east';
         if (currentLiftFilter === 'west') return lift.sector === 'west';
         return true;
       });
 
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
+            Keine Anlagen für diesen Filter gefunden.
+          </div>
+        `;
+        return;
+      }
+
       container.innerHTML = filtered.map(lift => {
         let badgeHtml = '';
         if (lift.status === 'open') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>`;
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen
+            </span>`;
         } else if (lift.status === 'standby') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Bereitschaft</span>`;
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Bereitschaft
+            </span>`;
         } else if (lift.status === 'loading') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-white/10 shrink-0">Lädt…</span>`;
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>Lädt…
+            </span>`;
         } else {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen</span>`;
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen
+            </span>`;
         }
 
         return `
@@ -868,8 +892,9 @@
                 <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono font-bold text-slate-300 border border-white/10 shrink-0">${lift.type}</span>
                 <h3 class="text-sm font-bold text-white truncate">${lift.name}</h3>
               </div>
-              <p class="mt-1 text-xs text-slate-400 truncate">${lift.route} • <span class="font-mono text-slate-300">${lift.elevation}</span></p>
-              <p class="mt-0.5 text-[11px] font-mono text-slate-400">${lift.hours}</p>
+              <p class="text-xs text-slate-400 mt-1 truncate">
+                ${lift.route} • <span class="font-mono text-[11px]">${lift.hours || lift.elevation}</span>
+              </p>
             </div>
             ${badgeHtml}
           </div>
@@ -878,197 +903,212 @@
     }
 
     function detectStatusFromElement(el) {
-      if (!el) return 'closed';
-      const html = (el.outerHTML || '').toLowerCase();
-      const text = (el.textContent || '').toLowerCase();
+      // Inspect the element and its immediate wrapper/siblings for status icons, classes, or colors
+      const scope = el.closest('li, tr, article, [class*="lift"], [class*="facility"], [class*="item"]') || el;
+      const html = (scope.outerHTML || '').toLowerCase();
+      const text = (scope.textContent || '').toLowerCase();
 
-      // Check explicit status classes, SVG icons, data attributes, and aria/title labels
-      if (
-        html.includes('status--open') ||
-        html.includes('is-open') ||
-        html.includes('icon-open') ||
-        html.includes('#open') ||
-        html.includes('geöffnet') ||
-        html.includes('in betrieb') ||
-        html.includes('#16a34a') ||
-        html.includes('#22c55e') ||
-        html.includes('#009640')
-      ) {
-        return 'open';
-      }
-      if (
-        html.includes('status--preparation') ||
-        html.includes('status--standby') ||
-        html.includes('in vorbereitung') ||
-        html.includes('bereitschaft') ||
-        html.includes('#f59e0b') ||
-        html.includes('#eab308')
-      ) {
-        return 'standby';
-      }
+      // 1. Check explicit closed markers first
       if (
         html.includes('status--closed') ||
+        html.includes('status-closed') ||
+        html.includes('icon-closed') ||
         html.includes('is-closed') ||
         html.includes('#closed') ||
+        html.includes('icon-cross') ||
+        html.includes('status_closed') ||
+        html.includes('state-closed') ||
         html.includes('geschlossen')
       ) {
         return 'closed';
       }
-      // Check nested status icon elements
-      const statusNode = el.querySelector('[class*="status"], [data-status], svg, use, img');
-      if (statusNode) {
-        const sAttr = (
-          (statusNode.getAttribute('class') || '') + ' ' +
-          (statusNode.getAttribute('data-status') || '') + ' ' +
-          (statusNode.getAttribute('alt') || '') + ' ' +
-          (statusNode.getAttribute('title') || '') + ' ' +
-          (statusNode.getAttribute('href') || '') + ' ' +
-          (statusNode.getAttribute('xlink:href') || '')
-        ).toLowerCase();
-        if (sAttr.includes('open') || sAttr.includes('offen') || sAttr.includes('check')) return 'open';
-        if (sAttr.includes('prep') || sAttr.includes('wait') || sAttr.includes('standby')) return 'standby';
+
+      // 2. Check standby / preparation markers
+      if (
+        html.includes('status--preparation') ||
+        html.includes('status--standby') ||
+        html.includes('status-preparation') ||
+        html.includes('icon-preparation') ||
+        html.includes('vorbereitung') ||
+        html.includes('bereitschaft') ||
+        html.includes('störung')
+      ) {
+        return 'standby';
       }
-      if (text.includes('geöffnet') || text.includes('offen')) return 'open';
-      if (text.includes('vorbereitung')) return 'standby';
-      return 'closed';
+
+      // 3. Check open markers (classes, SVG use hrefs, green colors, checkmarks)
+      if (
+        html.includes('status--open') ||
+        html.includes('status-open') ||
+        html.includes('icon-open') ||
+        html.includes('is-open') ||
+        html.includes('#open') ||
+        html.includes('status_open') ||
+        html.includes('state-open') ||
+        html.includes('icon-check') ||
+        html.includes('#check') ||
+        html.includes('tick') ||
+        html.includes('geöffnet') ||
+        html.includes('in betrieb') ||
+        /\boffen\b/.test(text)
+      ) {
+        return 'open';
+      }
+
+      // 4. Inspect inline SVG fill/stroke colors (green vs red vs yellow)
+      const svgs = scope.querySelectorAll('svg, img, span[class*="status"], i[class*="status"]');
+      for (const node of svgs) {
+        const attr = ((node.getAttribute('class') || '') + ' ' + (node.getAttribute('src') || '') + ' ' + (node.getAttribute('style') || '')).toLowerCase();
+        if (attr.includes('green') || attr.includes('open') || attr.includes('check') || attr.includes('success') || attr.includes('#00') || attr.includes('#2e') || attr.includes('#3c')) {
+          return 'open';
+        }
+        if (attr.includes('red') || attr.includes('close') || attr.includes('cross') || attr.includes('danger') || attr.includes('#e3') || attr.includes('#d0')) {
+          return 'closed';
+        }
+        if (attr.includes('yellow') || attr.includes('orange') || attr.includes('amber') || attr.includes('prep')) {
+          return 'standby';
+        }
+      }
+
+      return null;
     }
 
-    function parseArosaLenzerheideHtml(rawHtml) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(rawHtml, 'text/html');
+    function extractStatusesFromEmbeddedJson(rawHtml) {
+      const statusMap = {};
+      // Match JSON objects containing a facility name and status/state field
+      const jsonPattern = /"name"\s*:\s*"([^"]+)"[^}]{0,300}?"(?:status|state|operatingState)"\s*:\s*"?([a-zA-Z0-9_-]+)"?/gi;
+      let match;
+      while ((match = jsonPattern.exec(rawHtml)) !== null) {
+        const rawName = match[1].toLowerCase();
+        const rawState = match[2].toLowerCase();
+        let mapped = null;
+        if (['open', 'opened', '1', 'true', 'running', 'offen'].includes(rawState)) mapped = 'open';
+        else if (['closed', '0', 'false', 'geschlossen'].includes(rawState)) mapped = 'closed';
+        else if (['preparation', 'standby', '2', 'vorbereitung'].includes(rawState)) mapped = 'standby';
 
-      // Find the "Lenzerheide" heading inside the Wintersportbericht page
-      const headings = Array.from(doc.querySelectorAll('h2, h3, h4, .headline, [class*="title"]'));
-      const lenzerheideHeading = headings.find(h => h.textContent.trim() === 'Lenzerheide');
-
-      // Collect candidate lift blocks from the Lenzerheide section (plus Urdenbahn)
-      let searchRoot = doc.body;
-      if (lenzerheideHeading) {
-        // Walk up to the section container holding Lenzerheide lifts
-        let parent = lenzerheideHeading.parentElement;
-        while (parent && parent !== doc.body && parent.textContent.length < 1500) {
-          parent = parent.parentElement;
-        }
-        if (parent) searchRoot = parent;
-      }
-
-      const parsedMap = new Map();
-
-      // Match each known Lenzerheide lift metadata entry against DOM elements
-      LENZERHEIDE_LIFT_META.forEach(meta => {
-        const searchTerms = [meta.key];
-        if (meta.key === 'weisshorn') searchTerms.push('weisshorn speed');
-        if (meta.key === 'rothorn 1') searchTerms.push('rothorn 1. sektion');
-        if (meta.key === 'rothorn 2') searchTerms.push('rothorn 2. sektion');
-
-        // For Urdenbahn, search whole doc (it sits under Arosa section on the official site)
-        const scope = meta.key === 'urdenbahn' ? doc.body : searchRoot;
-        const candidates = Array.from(scope.querySelectorAll('li, tr, article, div'));
-
-        // Find the tightest container mentioning the lift name and "Betriebszeiten"
-        let bestCard = null;
-        let bestLen = Infinity;
-        for (const el of candidates) {
-          const txt = el.textContent || '';
-          const lower = txt.toLowerCase();
-          if (
-            searchTerms.some(t => lower.includes(t)) &&
-            lower.includes('betriebszeiten') &&
-            txt.length < bestLen &&
-            txt.length < 900
-          ) {
-            bestCard = el;
-            bestLen = txt.length;
+        if (mapped) {
+          for (const meta of LENZERHEIDE_LIFT_META) {
+            if (rawName.includes(meta.key)) {
+              statusMap[meta.key] = mapped;
+            }
           }
         }
-
-        if (bestCard) {
-          const status = detectStatusFromElement(bestCard);
-          const hoursMatch = bestCard.textContent.match(/Betriebszeiten:\s*([0-9]{2}:[0-9]{2}\s*-\s*[0-9]{2}:[0-9]{2})/);
-          parsedMap.set(meta.key, {
-            id: meta.key.replace(/\s+/g, '_'),
-            name: meta.name,
-            route: meta.route,
-            sector: meta.sector,
-            type: meta.type,
-            elevation: meta.elevation,
-            hours: hoursMatch ? `Betriebszeiten: ${hoursMatch[1]}` : 'Betriebszeiten: 08:30–16:00',
-            status
-          });
-        }
-      });
-
-      return parsedMap;
+      }
+      return statusMap;
     }
 
     async function fetchLiveLifts(manual = false) {
-      const targetUrl = `https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht?_=${Date.now()}`;
-      const endpoints = [
-        { url: '/api/lifts', type: 'local-api' },
-        { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`, type: 'html' },
-        { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, type: 'html' },
-        { url: `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`, type: 'html' }
+      const targetUrl = 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht';
+      const proxyCandidates = [
+        { url: `/api/lifts`, type: 'text' },
+        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, type: 'allorigins' },
+        { url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, type: 'text' },
+        { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, type: 'text' },
+        { url: `https://thingproxy.freeboard.io/fetch/${targetUrl}`, type: 'text' }
       ];
 
-      for (const ep of endpoints) {
+      let fetchedHtml = null;
+
+      for (const candidate of proxyCandidates) {
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 8000);
-          const res = await fetch(ep.url, { signal: controller.signal, cache: 'no-store' });
+          const timer = setTimeout(() => controller.abort(), 9000);
+          const res = await fetch(candidate.url, { signal: controller.signal, cache: 'no-store' });
           clearTimeout(timer);
           if (!res.ok) continue;
 
-          if (ep.type === 'local-api') {
-            const data = await res.json();
-            if (Array.isArray(data.lifts) && data.lifts.length > 0) {
-              setConnectionStatus('live', 'Live (Lokal)');
-              updateTimestampUI();
-              if (manual) showToast('Live-Daten vom lokalen Server geladen');
-              return true;
-            }
+          let body = '';
+          if (candidate.type === 'allorigins') {
+            const json = await res.json();
+            body = json && json.contents ? json.contents : '';
           } else {
-            const html = await res.text();
-            if (html && html.includes('Lenzerheide') && html.includes('Tgantieni')) {
-              const parsedMap = parseArosaLenzerheideHtml(html);
-              if (parsedMap.size >= 8) {
-                liftsState = sortLiftsByPriority(
-                  LENZERHEIDE_LIFT_META.map(meta =>
-                    parsedMap.get(meta.key) || {
-                      id: meta.key.replace(/\s+/g, '_'),
-                      name: meta.name,
-                      route: meta.route,
-                      sector: meta.sector,
-                      type: meta.type,
-                      elevation: meta.elevation,
-                      hours: 'Betriebszeiten: 08:30–16:00',
-                      status: 'closed'
-                    }
-                  )
-                );
-                renderLifts();
-                setConnectionStatus('live', 'Live');
-                updateTimestampUI();
-                if (manual) showToast('Live-Status von arosalenzerheide.swiss aktualisiert');
-                return true;
-              }
-            }
+            body = await res.text();
+          }
+
+          if (body && body.length > 2000 && body.toLowerCase().includes('lenzerheide')) {
+            fetchedHtml = body;
+            break;
           }
         } catch (_) {
-          // Try next endpoint in fallback chain
+          // Try next proxy
         }
       }
 
-      // If all live proxies failed, mark as cached/offline cleanly
-      liftsState = liftsState.map(l => l.status === 'loading' ? { ...l, status: 'closed', hours: 'Offline • Tippe Quelle ↗' } : l);
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const kpiTime = document.getElementById('kpiUpdatedTime');
+      if (kpiTime) kpiTime.textContent = timeStr;
+
+      if (fetchedHtml) {
+        const jsonStatuses = extractStatusesFromEmbeddedJson(fetchedHtml);
+        const doc = new DOMParser().parseFromString(fetchedHtml, 'text/html');
+        // Slice only the Lenzerheide section so Arosa lifts are excluded (except Urdenbahn link)
+        const lenzerheideIdx = fetchedHtml.search(/<h[1-4][^>]*>\s*Lenzerheide\s*<\/h[1-4]>/i);
+        const scopedHtml = lenzerheideIdx > -1 ? fetchedHtml.slice(lenzerheideIdx) : fetchedHtml;
+        const scopedDoc = new DOMParser().parseFromString(scopedHtml, 'text/html');
+
+        let detectedAny = false;
+
+        const updated = liftsState.map(lift => {
+          const meta = LENZERHEIDE_LIFT_META.find(m => m.key === lift.id.replace(/_/g, ' ')) || lift;
+          const searchDoc = lift.id.includes('urdenbahn') ? doc : scopedDoc;
+          const candidates = Array.from(searchDoc.querySelectorAll('li, tr, article, div, span, td'));
+
+          let detectedStatus = jsonStatuses[meta.key] || null;
+          let detectedHours = null;
+
+          for (const el of candidates) {
+            const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+            if (txt.length > 380) continue;
+            if (txt.toLowerCase().includes(meta.key)) {
+              if (!detectedStatus) {
+                const st = detectStatusFromElement(el);
+                if (st) detectedStatus = st;
+              }
+              const hoursMatch = txt.match(/Betriebszeiten:\s*([0-9]{2}:[0-9]{2}\s*-\s*[0-9]{2}:[0-9]{2})/i);
+              if (hoursMatch) detectedHours = hoursMatch[1];
+              if (detectedStatus && detectedHours) break;
+            }
+          }
+
+          if (detectedStatus) detectedAny = true;
+
+          return {
+            ...lift,
+            hours: detectedHours || lift.elevation,
+            status: detectedStatus || (lift.status === 'loading' ? 'unknown' : lift.status)
+          };
+        });
+
+        liftsState = sortLiftsByPriority(updated);
+        const badgeText = document.getElementById('connectionBadgeText');
+        const badge = document.getElementById('connectionBadge');
+        if (detectedAny) {
+          if (badgeText) badgeText.textContent = 'Live';
+          if (badge) {
+            badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          }
+          if (manual) showToast('Live-Status von arosalenzerheide.swiss geladen');
+        } else {
+          if (badgeText) badgeText.textContent = 'Quelle prüfen';
+          if (manual) showToast('Seitenstruktur erkannt, bitte Quelle ↗ prüfen');
+        }
+      } else {
+        liftsState = liftsState.map(l => ({
+          ...l,
+          hours: l.elevation,
+          status: l.status === 'loading' ? 'unknown' : l.status
+        }));
+        const badgeText = document.getElementById('connectionBadgeText');
+        if (badgeText) badgeText.textContent = 'Offline';
+        if (manual) showToast('Live-Abruf blockiert • Tippe auf Quelle ↗');
+      }
+
       renderLifts();
-      setConnectionStatus('cached', 'Offline');
-      updateTimestampUI();
-      if (manual) showToast('Live-Abruf blockiert – Quelle ↗ prüfen');
-      return false;
     }
 
     // =========================================================================
-    // 5. WEBCAMS (Scaled Roundshot Live Panoramas for 4 Lenzerheide Cams)
+    // 5. WEBCAMS (Cookie-Free Direct Panorama Stream + Interactive Pan)
     // =========================================================================
     function renderWebcams() {
       const container = document.getElementById('webcamsContainer');
@@ -1076,29 +1116,38 @@
 
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const cacheBust = Math.floor(Date.now() / 60000);
 
       container.innerHTML = WEBCAMS.map(cam => `
         <article class="glass-card rounded-2xl overflow-hidden">
-          <!-- Scaled Roundshot Viewport (55% scale inside 181.8% box so full panorama fits cleanly) -->
-          <div class="relative w-full aspect-[16/10] bg-slate-950 overflow-hidden">
-            <div class="w-[181.82%] h-[181.82%] origin-top-left scale-[0.55]">
-              <iframe
-                id="cam-frame-${cam.id}"
-                src="${cam.roundshotUrl}"
-                title="Live Webcam ${cam.name}"
-                class="w-full h-full border-0"
+          <!-- Cookie-Free Direct Panorama Viewport (Horizontal Swipeable on iPhone) -->
+          <div class="relative w-full aspect-[16/10] bg-slate-950 overflow-hidden group">
+            <div id="cam-scroll-${cam.id}" class="w-full h-full overflow-x-auto no-scrollbar flex items-center cursor-grab active:cursor-grabbing">
+              <img
+                id="cam-img-${cam.id}"
+                src="${cam.directImgUrl}?t=${cacheBust}"
+                alt="Live Webcam ${cam.name}"
                 loading="lazy"
-                allowfullscreen
-              ></iframe>
+                onerror="handleCamImgError('${cam.id}')"
+                class="h-full max-w-none w-auto object-cover select-none"
+              />
             </div>
+
+            <!-- Fallback Container if direct image is unavailable -->
+            <div id="cam-fallback-${cam.id}" class="hidden w-full h-full"></div>
 
             <!-- Top Overlay Badges -->
             <div class="absolute top-2.5 left-2.5 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-white">
               <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
               <span>LIVE • ${timeStr}</span>
             </div>
-            <div class="absolute top-2.5 right-2.5 pointer-events-none px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-sky-300">
-              ${cam.temp}
+            <div class="absolute top-2.5 right-2.5 pointer-events-none flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/30 text-[10px] font-semibold text-emerald-200">
+                Ohne Cookies
+              </span>
+              <span class="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-sky-300">
+                ${cam.temp}
+              </span>
             </div>
 
             <!-- Bottom Quick Controls -->
@@ -1107,8 +1156,11 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </button>
+            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 pointer-events-none px-2.5 py-1 rounded-full bg-slate-950/65 text-[10px] font-medium text-slate-200 backdrop-blur-sm">
+              ← Panorama wischen →
+            </div>
             <button onclick="openWebcamModal('${cam.id}')" class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 text-xs font-bold text-white border border-white/15 backdrop-blur-md active:scale-95 transition">
-              Vergrössern ⤢
+              Vollbild ⤢
             </button>
           </div>
 
@@ -1122,18 +1174,43 @@
               <p class="text-xs text-slate-400 mt-0.5">${cam.location}</p>
             </div>
             <a href="${cam.roundshotUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-sky-500/25 transition shrink-0">
-              360° Live ↗
+              360° App ↗
             </a>
           </div>
         </article>
       `).join('');
+
+      // Center each panorama initially so the main mountain view is visible
+      WEBCAMS.forEach(cam => {
+        const img = document.getElementById(`cam-img-${cam.id}`);
+        const scroller = document.getElementById(`cam-scroll-${cam.id}`);
+        if (img && scroller) {
+          img.onload = () => {
+            scroller.scrollLeft = Math.max(0, (img.scrollWidth - scroller.clientWidth) / 2);
+          };
+        }
+      });
+    }
+
+    function handleCamImgError(camId) {
+      const cam = WEBCAMS.find(c => c.id === camId);
+      const scroller = document.getElementById(`cam-scroll-${camId}`);
+      const fallback = document.getElementById(`cam-fallback-${camId}`);
+      if (!cam || !scroller || !fallback) return;
+      scroller.classList.add('hidden');
+      fallback.classList.remove('hidden');
+      fallback.innerHTML = `
+        <div class="w-[181.82%] h-[181.82%] origin-top-left scale-[0.55]">
+          <iframe src="${cam.roundshotUrl}" title="${cam.name}" class="w-full h-full border-0" loading="lazy"></iframe>
+        </div>
+      `;
     }
 
     function reloadSingleCam(camId) {
       const cam = WEBCAMS.find(c => c.id === camId);
-      const frame = document.getElementById(`cam-frame-${camId}`);
-      if (cam && frame) {
-        frame.src = `${cam.roundshotUrl}?t=${Date.now()}`;
+      const img = document.getElementById(`cam-img-${camId}`);
+      if (cam && img) {
+        img.src = `${cam.directImgUrl}?t=${Date.now()}`;
         showToast(`${cam.name} aktualisiert`);
       }
     }
@@ -1142,11 +1219,16 @@
       const cam = WEBCAMS.find(c => c.id === camId);
       if (!cam) return;
       document.getElementById('modalCamTitle').textContent = `${cam.name} (${cam.elevation})`;
-      document.getElementById('modalCamMeta').textContent = cam.location;
+      document.getElementById('modalCamMeta').textContent = `${cam.location} • HD Panorama ohne Cookies`;
       document.getElementById('modalCamExternal').href = cam.roundshotUrl;
       document.getElementById('modalCamViewport').innerHTML = `
-        <div class="w-full h-[55vh] sm:h-[65vh] bg-slate-950">
-          <iframe src="${cam.roundshotUrl}" title="${cam.name} Fullscreen" class="w-full h-full border-0" allowfullscreen></iframe>
+        <div id="modalCamScroller" class="w-full h-[55vh] sm:h-[65vh] bg-slate-950 overflow-x-auto no-scrollbar flex items-center">
+          <img
+            src="${cam.fullImgUrl}?t=${Date.now()}"
+            alt="${cam.name} HD Panorama"
+            onload="this.parentElement.scrollLeft = Math.max(0, (this.scrollWidth - this.parentElement.clientWidth) / 2)"
+            class="h-full max-w-none w-auto object-cover"
+          />
         </div>
       `;
       document.getElementById('webcamModal').classList.remove('hidden');
