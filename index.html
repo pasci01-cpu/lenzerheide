@@ -966,10 +966,14 @@
     async function fetchLiveLifts(manual = false) {
       const arosaUrl = 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht';
       const infosnowFeedUrl = 'https://snow.myswitzerland.com/schneebericht/arosa-lenzerheide-66/';
+      // JSON API behind the panorama map (apps.lenzerheide.swiss); no CORS header, so only via proxy.
+      const mapApiUrl = 'https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67';
       const ts = Date.now();
       const proxyCandidates = [
         { url: `./lifts.json?t=${ts}`, type: 'json', source: 'github' },
         { url: `/api/lifts?t=${ts}`, type: 'text', source: 'local' },
+        { url: `https://corsproxy.io/?url=${encodeURIComponent(mapApiUrl)}`, type: 'mapapi', source: 'mapapi' },
+        { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(mapApiUrl)}&_=${ts}`, type: 'mapapi', source: 'mapapi' },
         { url: `https://corsproxy.io/?url=${encodeURIComponent(infosnowFeedUrl)}`, type: 'text', source: 'infosnow' },
         { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(infosnowFeedUrl)}&_=${ts}`, type: 'text', source: 'infosnow' },
         { url: `https://api.allorigins.win/get?url=${encodeURIComponent(infosnowFeedUrl)}&_=${ts}`, type: 'allorigins', source: 'infosnow' },
@@ -985,6 +989,20 @@
           const res = await fetch(candidate.url, { signal: controller.signal, cache: 'no-store' });
           clearTimeout(timer);
           if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (candidate.type === 'mapapi') {
+            const api = await res.json();
+            if (!api || api.ok !== true || !Array.isArray(api.facilities)) throw new Error('Invalid map API');
+            const STATUS = { open: 'open', closed: 'closed', preparation: 'standby' };
+            const lifts = api.facilities
+              .filter(f => f.group === 'ANLAGE' && f.name)
+              .map(f => ({
+                name: f.name,
+                status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
+                hours: f.operationTime && f.operationTime.start ? `${f.operationTime.start}-${f.operationTime.end}` : null
+              }));
+            if (lifts.length < 20) throw new Error('Too few lifts in map API');
+            return { kind: 'json', data: { lifts } };
+          }
           if (candidate.type === 'json') {
             const data = await res.json();
             if (data && Array.isArray(data.lifts) && data.lifts.length > 0) {
