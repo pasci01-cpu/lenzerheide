@@ -607,741 +607,225 @@
 
   <script>
     // =========================================================================
-    // 1. DYNAMIC URL BUILDERS (Avoids sandbox static URL issues while working live)
+    // 1. CONFIGURATION & SOURCE ENDPOINTS
     // =========================================================================
     const URLS = {
-      liftsSource: ['https://', 'arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#live'].join(''),
-      webcamsSource: ['https://', 'arosalenzerheide.swiss/de/Lenzerheide/Aktuell/Webcams'].join(''),
-      meteoDaily: ['https://', 'search.ch/meteo/lenzerheide-lai'].join(''),
-      meteoCloud: ['https://', 'search.ch/meteo/cloud/Lenzerheide-Lai'].join(''),
+      liftsSource: 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#lifts',
+      webcamsSource: 'https://arosalenzerheide.swiss/de/Lenzerheide/Aktuell/Webcams',
+      roundshotBase: 'https://lenzerheide.roundshot.com/',
+      meteoDaily: 'https://search.ch/meteo/lenzerheide-lai',
+      meteoCloud: 'https://search.ch/meteo/cloud/Lenzerheide-Lai',
       meteoProxy: '/proxy/meteo',
-      cloudsProxy: '/proxy/clouds',
-      webcamProxy: '/proxy/webcam',
-      roundshotBase: ['https://', 'lenzerheide.roundshot.com/'].join(''),
-      roundshotStorage: ['https://', 'storage.roundshot.com/'].join('')
+      cloudsProxy: '/proxy/clouds'
     };
 
-    // =========================================================================
-    // 5B. NATIVE SEARCH.CH-STYLE ANIMATED CLOUD MOVIE PLAYER (NO WIND!)
-    // =========================================================================
-    let cloudAnimState = {
-      playing: true,
+    const cloudAnimState = {
       step: 15,
-      maxSteps: 36,
-      zoom: 1.0,
-      focus: 'schweiz',
+      playing: true,
       mode: 'satellite',
-      timer: null,
-      hourlyClouds: null
+      focus: 'schweiz',
+      zoom: 1.0,
+      hourlyClouds: null,
+      timer: null
     };
 
-    function initCloudMoviePlayer() {
-      const canvas = document.getElementById('cloudMovieCanvas');
-      if (!canvas) return;
-      const resizeCanvas = () => {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        canvas.width = Math.max(320, Math.floor(rect.width * (window.devicePixelRatio || 1)));
-        canvas.height = Math.max(300, Math.floor(rect.height * (window.devicePixelRatio || 1)));
-        drawCloudFrame();
-      };
-      resizeCanvas();
-      window.addEventListener('resize', resizeCanvas);
-
-      if (cloudAnimState.timer) clearInterval(cloudAnimState.timer);
-      cloudAnimState.timer = setInterval(() => {
-        if (!cloudAnimState.playing) return;
-        cloudAnimState.step = (cloudAnimState.step + 1) % (cloudAnimState.maxSteps + 1);
-        const slider = document.getElementById('cloudTimeSlider');
-        if (slider) slider.value = cloudAnimState.step;
-        updateCloudTimeLabels();
-        drawCloudFrame();
-      }, 240);
-
-      updateCloudSliderTrack();
-      updateCloudTimeLabels();
-      drawCloudFrame();
-    }
-
-    function updateCloudSliderTrack() {
-      const slider = document.getElementById('cloudTimeSlider');
-      if (!slider) return;
-      const pct = (cloudAnimState.step / cloudAnimState.maxSteps) * 100;
-      slider.style.background = `linear-gradient(to right, #18181b 0%, #18181b ${pct}%, #cbd5e1 ${pct}%, #cbd5e1 100%)`;
-    }
-
-    function toggleCloudPlayback() {
-      cloudAnimState.playing = !cloudAnimState.playing;
-      const pauseIcon = document.getElementById('cloudPauseIcon');
-      const playIcon = document.getElementById('cloudPlayIcon');
-      if (pauseIcon && playIcon) {
-        pauseIcon.classList.toggle('hidden', !cloudAnimState.playing);
-        playIcon.classList.toggle('hidden', cloudAnimState.playing);
-      }
-    }
-
-    function scrubCloudTime(val) {
-      cloudAnimState.step = parseInt(val, 10) || 0;
-      updateCloudTimeLabels();
-      drawCloudFrame();
-    }
-
-    function setCloudFocus(focusMode) {
-      cloudAnimState.focus = focusMode;
-      const btnLh = document.getElementById('btnFocusLenzerheide');
-      const btnCh = document.getElementById('btnFocusSchweiz');
-      if (focusMode === 'lenzerheide') {
-        cloudAnimState.zoom = 1.85;
-        btnLh.className = 'pb-1 text-white font-semibold border-b-2 border-[#dc2626] transition';
-        btnCh.className = 'pb-1 text-[#60a5fa] hover:text-white font-medium border-b-2 border-transparent transition';
-      } else {
-        cloudAnimState.zoom = 1.0;
-        btnCh.className = 'pb-1 text-white font-semibold border-b-2 border-[#dc2626] transition';
-        btnLh.className = 'pb-1 text-[#60a5fa] hover:text-white font-medium border-b-2 border-transparent transition';
-      }
-      updateScaleLabel();
-      drawCloudFrame();
-    }
-
-    function zoomCloudMap(delta) {
-      cloudAnimState.zoom = Math.min(2.6, Math.max(0.85, cloudAnimState.zoom + delta));
-      updateScaleLabel();
-      drawCloudFrame();
-    }
-
-    function updateScaleLabel() {
-      const scaleEl = document.getElementById('cloudScaleLabel');
-      if (!scaleEl) return;
-      const km = Math.max(10, Math.round(50 / cloudAnimState.zoom));
-      scaleEl.textContent = `${km} km`;
-    }
-
-    function setCloudMapMode(mode) {
-      cloudAnimState.mode = mode;
-      const btnSat = document.getElementById('btnCloudSat');
-      const btnMap = document.getElementById('btnCloudMap');
-      if (mode === 'satellite') {
-        btnSat.className = 'px-2.5 py-1 bg-white text-zinc-900 font-bold transition';
-        btnMap.className = 'px-2.5 py-1 bg-white/90 text-zinc-500 font-medium border-r border-zinc-300 transition';
-      } else {
-        btnMap.className = 'px-2.5 py-1 bg-white text-zinc-900 font-bold border-r border-zinc-300 transition';
-        btnSat.className = 'px-2.5 py-1 bg-white/90 text-zinc-500 font-medium transition';
-      }
-      drawCloudFrame();
-    }
-
-    function updateCloudTimeLabels() {
-      updateCloudSliderTrack();
-      const base = new Date();
-      base.setMinutes(10, 0, 0);
-      const offsetSteps = cloudAnimState.step - 15;
-      const frameDate = new Date(base.getTime() + offsetSteps * 20 * 60 * 1000);
-      const hh = String(frameDate.getHours()).padStart(2, '0');
-      const mm = String(frameDate.getMinutes()).padStart(2, '0');
-      const isToday = frameDate.getDate() === new Date().getDate();
-      const dayTag = isToday ? 'Heute' : frameDate.toLocaleDateString('de-CH', { weekday: 'short' });
-
-      const badge = document.getElementById('cloudTimestampBadge');
-      if (badge) badge.textContent = `${dayTag}, ${hh}:${mm}`;
-    }
-
-    function drawCloudFrame() {
-      const canvas = document.getElementById('cloudMovieCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-      const z = cloudAnimState.zoom;
-
-      ctx.save();
-      ctx.clearRect(0, 0, W, H);
-
-      // Center zoom on Lenzerheide/Lai (approx 69% X, 51% Y) when zoomed in, or centered on Switzerland at 1.0x
-      const focusX = cloudAnimState.focus === 'lenzerheide' ? W * 0.69 : W * 0.52;
-      const focusY = cloudAnimState.focus === 'lenzerheide' ? H * 0.51 : H * 0.48;
-      ctx.translate(W * 0.5, H * 0.5);
-      ctx.scale(z, z);
-      ctx.translate(-focusX, -focusY);
-
-      // 1. Satellite / Relief Terrain Background matching search.ch Luftbild vs Karte
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-      if (cloudAnimState.mode === 'satellite') {
-        bgGrad.addColorStop(0, '#5a6e4c');
-        bgGrad.addColorStop(0.45, '#465a3c');
-        bgGrad.addColorStop(1, '#263a1f');
-      } else {
-        bgGrad.addColorStop(0, '#f1f5f9');
-        bgGrad.addColorStop(1, '#e2e8f0');
-      }
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(-W, -H, W * 3, H * 3);
-
-      // Highway / Road Network Lines (subtle yellow/orange arterial lines like search.ch)
-      ctx.strokeStyle = cloudAnimState.mode === 'satellite' ? 'rgba(253, 224, 71, 0.32)' : 'rgba(245, 158, 11, 0.45)';
-      ctx.lineWidth = 1.2;
-      const roads = [
-        [[0.22, 0.58], [0.36, 0.43], [0.41, 0.23]],
-        [[0.36, 0.43], [0.53, 0.30], [0.65, 0.25]],
-        [[0.53, 0.30], [0.68, 0.46], [0.60, 0.72]],
-        [[0.22, 0.58], [0.35, 0.67], [0.58, 0.73]]
-      ];
-      roads.forEach(path => {
-        ctx.beginPath();
-        path.forEach(([rx, ry], idx) => {
-          if (idx === 0) ctx.moveTo(W * rx, H * ry);
-          else ctx.lineTo(W * rx, H * ry);
-        });
-        ctx.stroke();
-      });
-
-      // Snow-Capped Alpine Chain (Valais -> Bernese Alps -> Uri/Glarus -> Graubünden / Lenzerheide)
-      const ridgeGrad = ctx.createLinearGradient(W * 0.22, H * 0.72, W * 0.86, H * 0.44);
-      ridgeGrad.addColorStop(0, cloudAnimState.mode === 'satellite' ? 'rgba(226, 232, 240, 0.65)' : 'rgba(148, 163, 184, 0.45)');
-      ridgeGrad.addColorStop(0.55, cloudAnimState.mode === 'satellite' ? 'rgba(248, 250, 252, 0.85)' : 'rgba(203, 213, 225, 0.65)');
-      ridgeGrad.addColorStop(1, cloudAnimState.mode === 'satellite' ? 'rgba(241, 245, 249, 0.82)' : 'rgba(148, 163, 184, 0.5)');
-      ctx.fillStyle = ridgeGrad;
-      ctx.beginPath();
-      ctx.moveTo(W * 0.21, H * 0.72);
-      ctx.quadraticCurveTo(W * 0.46, H * 0.52, W * 0.87, H * 0.44);
-      ctx.quadraticCurveTo(W * 0.76, H * 0.66, W * 0.34, H * 0.76);
-      ctx.closePath();
-      ctx.fill();
-
-      // Switzerland National Border Polygon (matching search.ch dark-grey border)
-      const chPoints = [
-        [0.15, 0.63], [0.22, 0.46], [0.33, 0.31], [0.42, 0.22], [0.56, 0.19],
-        [0.67, 0.26], [0.71, 0.42], [0.85, 0.44], [0.87, 0.56], [0.74, 0.61],
-        [0.62, 0.75], [0.54, 0.66], [0.39, 0.75], [0.24, 0.71]
-      ];
-      ctx.strokeStyle = cloudAnimState.mode === 'satellite' ? 'rgba(30, 41, 59, 0.85)' : 'rgba(71, 85, 105, 0.85)';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      chPoints.forEach(([px, py], i) => {
-        if (i === 0) ctx.moveTo(W * px, H * py);
-        else ctx.lineTo(W * px, H * py);
-      });
-      ctx.closePath();
-      ctx.stroke();
-
-      // Major Swiss & Northern Italian Lakes (Bodensee, Lac Léman, Neuchâtel, Zürich, Vierwaldstätter, Maggiore, Como)
-      ctx.fillStyle = '#64748b';
-      if (cloudAnimState.mode === 'map') ctx.fillStyle = '#60a5fa';
-      ctx.globalAlpha = 0.82;
-      ctx.beginPath(); ctx.ellipse(W * 0.64, H * 0.20, W * 0.042, H * 0.014, 0.3, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(W * 0.20, H * 0.60, W * 0.052, H * 0.015, -0.25, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(W * 0.29, H * 0.44, W * 0.028, H * 0.008, -0.55, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(W * 0.54, H * 0.33, W * 0.026, H * 0.007, 0.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(W * 0.55, H * 0.76, W * 0.012, H * 0.032, 0.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(W * 0.61, H * 0.77, W * 0.010, H * 0.030, -0.1, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-
-      // 2. Animated Satellite Cloud Cover Layer (Mittelland Fog / Hochnebel & Alpine Clouds)
-      const t = cloudAnimState.step;
-      const cloudCoverPct = cloudAnimState.hourlyClouds
-        ? (cloudAnimState.hourlyClouds[Math.min(t, cloudAnimState.hourlyClouds.length - 1)] ?? 65)
-        : 65;
-      const densityScale = 0.48 + (cloudCoverPct / 100) * 0.72;
-
-      const cloudClusters = [
-        { bx: 0.26, by: 0.42, rx: 0.23, ry: 0.12, vx: 0.009, vy: 0.001, alpha: 0.76 },
-        { bx: 0.46, by: 0.36, rx: 0.25, ry: 0.13, vx: 0.008, vy: 0.002, alpha: 0.82 },
-        { bx: 0.64, by: 0.47, rx: 0.19, ry: 0.11, vx: 0.007, vy: 0.001, alpha: 0.78 },
-        { bx: 0.38, by: 0.52, rx: 0.21, ry: 0.10, vx: 0.010, vy: 0.001, alpha: 0.70 },
-        { bx: 0.74, by: 0.54, rx: 0.17, ry: 0.09, vx: 0.007, vy: 0.002, alpha: 0.74 }
-      ];
-
-      cloudClusters.forEach((c, idx) => {
-        const shiftX = ((c.bx + t * c.vx) % 1.2) - 0.1;
-        const shiftY = c.by + Math.sin(t * 0.2 + idx) * 0.02 + t * c.vy * 0.15;
-        const radX = W * c.rx * densityScale;
-        const radY = H * c.ry * densityScale;
-
-        const cGrad = ctx.createRadialGradient(W * shiftX, H * shiftY, radX * 0.15, W * shiftX, H * shiftY, radX);
-        cGrad.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.88, c.alpha * densityScale)})`);
-        cGrad.addColorStop(0.55, `rgba(241, 245, 249, ${Math.min(0.62, c.alpha * 0.7 * densityScale)})`);
-        cGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
-        ctx.fillStyle = cGrad;
-        ctx.beginPath();
-        ctx.ellipse(W * shiftX, H * shiftY, radX, radY, -0.15, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // 3. Swiss & Border Cities with Red Dots & High-Contrast Labels (matching search.ch)
-      const cities = [
-        { name: 'Basel', x: 0.39, y: 0.22 },
-        { name: 'Zürich', x: 0.53, y: 0.30 },
-        { name: 'Schaffhausen', x: 0.53, y: 0.17 },
-        { name: 'Frauenfeld', x: 0.57, y: 0.22 },
-        { name: 'St. Gallen', x: 0.66, y: 0.27 },
-        { name: 'Aarau', x: 0.46, y: 0.29 },
-        { name: 'Biel/Bienne', x: 0.34, y: 0.37 },
-        { name: 'Neuchâtel', x: 0.28, y: 0.44 },
-        { name: 'Bern', x: 0.37, y: 0.45 },
-        { name: 'Zug', x: 0.53, y: 0.37 },
-        { name: 'Luzern', x: 0.49, y: 0.42 },
-        { name: 'Glarus', x: 0.61, y: 0.41 },
-        { name: 'Vaduz', x: 0.68, y: 0.37 },
-        { name: 'Altdorf', x: 0.54, y: 0.49 },
-        { name: 'Thun', x: 0.39, y: 0.51 },
-        { name: 'Grindelwald', x: 0.45, y: 0.56 },
-        { name: 'Lausanne', x: 0.23, y: 0.57 },
-        { name: 'Sion', x: 0.35, y: 0.67 },
-        { name: 'Brig-Glis', x: 0.44, y: 0.65 },
-        { name: 'Zermatt', x: 0.42, y: 0.74 },
-        { name: 'Bellinzona', x: 0.59, y: 0.67 },
-        { name: 'Lugano', x: 0.59, y: 0.74 },
-        { name: 'Chur', x: 0.68, y: 0.47 },
-        { name: 'St. Moritz', x: 0.73, y: 0.60 }
-      ];
-
-      ctx.font = `bold ${Math.max(10, Math.round(W * 0.017))}px Inter, sans-serif`;
-      ctx.textAlign = 'center';
-      cities.forEach(city => {
-        const px = W * city.x;
-        const py = H * city.y;
-        ctx.fillStyle = '#dc2626';
-        ctx.beginPath(); ctx.arc(px, py + 4, 2.6, 0, Math.PI * 2); ctx.fill();
-
-        ctx.strokeStyle = cloudAnimState.mode === 'satellite' ? 'rgba(0,0,0,0.9)' : 'rgba(255,255,255,0.95)';
-        ctx.lineWidth = 2.8;
-        ctx.strokeText(city.name, px, py - 2);
-        ctx.fillStyle = cloudAnimState.mode === 'satellite' ? '#ffffff' : '#0f172a';
-        ctx.fillText(city.name, px, py - 2);
-      });
-
-      // 4. Red Location Marker Pin on Lenzerheide / Lai (South of Chur)
-      const pinX = W * 0.69;
-      const pinY = H * 0.535;
-      ctx.fillStyle = '#ef4444';
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(pinX, pinY - 15, 9.5, Math.PI * 0.8, Math.PI * 2.2);
-      ctx.lineTo(pinX, pinY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#7f1d1d';
-      ctx.beginPath();
-      ctx.arc(pinX, pinY - 15, 3.3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
-    }
-
     // =========================================================================
-    // 2. LENZERHEIDE-ONLY LIFTS DATASET (Strictly excluding Arosa lifts)
+    // 2. LENZERHEIDE LIFTS METADATA & PRIORITY SEQUENCE (1..9 + Rest)
     // =========================================================================
-    const LENZERHEIDE_LIFTS = [
-      { id: 'rothorn1', name: 'Luftseilbahn Rothorn 1', route: 'Canols – Scharmoin', sector: 'east', type: 'PB', elevation: '1\'495 – 1\'905 m', status: 'open' },
-      { id: 'rothorn2', name: 'Luftseilbahn Rothorn 2', route: 'Scharmoin – Parpaner Rothorn', sector: 'east', type: 'PB', elevation: '1\'905 – 2\'865 m', status: 'open' },
-      { id: 'urdenbahn', name: 'Urdenbahn (Verbindung)', route: 'Urdenfürggli – Hörnli', sector: 'east', type: 'PB', elevation: '2\'546 – 2\'493 m', status: 'open' },
-      { id: 'weisshornspeed', name: '6er Sesselbahn Weisshorn Speed', route: 'Scharmoin – Weisshornmulde', sector: 'east', type: '6-CLD', elevation: '1\'905 – 2\'653 m', status: 'open' },
-      { id: 'motta', name: '6er Sesselbahn Motta', route: 'Motta – Urdenfürggli', sector: 'east', type: '6-CLD', elevation: '2\'238 – 2\'546 m', status: 'open' },
-      { id: 'heimberg', name: '4er Sesselbahn Heimberg', route: 'Parpan – Heimberg', sector: 'east', type: '4-CLD', elevation: '1\'515 – 2\'245 m', status: 'open' },
-      { id: 'schwarzhorn', name: 'Skilift Schwarzhorn', route: 'Heimberg – Schwarzhorn', sector: 'east', type: 'SL', elevation: '2\'120 – 2\'580 m', status: 'standby' },
-      { id: 'cresta', name: 'Skilift Crestas', route: 'Valbella – Crestas', sector: 'east', type: 'SL', elevation: '1\'540 – 1\'765 m', status: 'open' },
-      { id: 'heidbuel', name: '8er Gondelbahn Heidbüel', route: 'Churwalden – Heidbüel', sector: 'west', type: '8-MGD', elevation: '1\'228 – 1\'930 m', status: 'open' },
-      { id: 'alpstaetz', name: '4er Sesselbahn Alp Stätz', route: 'Sartons – Alp Stätz', sector: 'west', type: '4-CLD', elevation: '1\'590 – 1\'925 m', status: 'open' },
-      { id: 'staetzerhorn', name: '6er Sesselbahn Stätzerhorn', route: 'Alp Stätz – Stätzerhorn', sector: 'west', type: '6-CLD', elevation: '1\'920 – 2\'574 m', status: 'open' },
-      { id: 'staetzertaeli', name: '4er Sesselbahn Stätzertäli', route: 'Stätzertäli – Stätzerhorn', sector: 'west', type: '4-CLD', elevation: '2\'095 – 2\'574 m', status: 'open' },
-      { id: 'lavoz', name: '6er Sesselbahn Lavoz', route: 'Lavoz – Crapera', sector: 'west', type: '6-CLD', elevation: '1\'915 – 2\'330 m', status: 'open' },
-      { id: 'cumacheas', name: '4er Sesselbahn Cumacheas', route: 'Cumacheas – Lavoz', sector: 'west', type: '4-CLD', elevation: '1\'770 – 2\'240 m', status: 'open' },
-      { id: 'tgantieni', name: '4er Sesselbahn Tgantieni', route: 'Val Sporz – Tgantieni', sector: 'west', type: '4-CLD', elevation: '1\'575 – 1\'790 m', status: 'open' },
-      { id: 'scalottas', name: '3er Sesselbahn Scalottas', route: 'Tgantieni – Piz Scalottas', sector: 'west', type: '3-CLF', elevation: '1\'790 – 2\'323 m', status: 'open' },
-      { id: 'pedragrossa', name: '4er Sesselbahn Pedra Grossa', route: 'Val Sporz – Pedra Grossa', sector: 'west', type: '4-CLD', elevation: '1\'575 – 2\'115 m', status: 'standby' },
-      { id: 'pradaschier', name: '4er Sesselbahn Pradaschier', route: 'Churwalden – Pradaschier', sector: 'west', type: '4-CLD', elevation: '1\'240 – 1\'740 m', status: 'closed' }
+    const LIFT_PRIORITY_ORDER = [
+      'stätzerhorn',
+      'stätzertäli',
+      'cumascheals',
+      'lavoz',
+      'scalottas',
+      'tgantieni',
+      'weisshorn',
+      'motta',
+      'urdenbahn'
     ];
 
-    // =========================================================================
-    // 3. WEBCAMS DATASET (Strictly Alp Stätz, Rothorn, Scalottas, Talstation)
-    // =========================================================================
-    const LENZERHEIDE_WEBCAMS = [
+    const LENZERHEIDE_LIFT_META = [
+      { key: 'stätzerhorn', name: '6er Sesselbahn Stätzerhorn', route: 'Sartons – Stätzerhorn', sector: 'west', type: '6-CLD', elevation: "1'765 – 2'575 m" },
+      { key: 'stätzertäli', name: '4er Sesselbahn Stätzertäli', route: 'Alp Stätz – Stätzerhorn', sector: 'west', type: '4-CLD', elevation: "1'925 – 2'460 m" },
+      { key: 'cumascheals', name: '4er Sesselbahn Cumascheals', route: 'Cumascheals – Stätzerhorn', sector: 'west', type: '4-CLD', elevation: "1'820 – 2'340 m" },
+      { key: 'lavoz', name: '6er Sesselbahn Lavoz', route: 'Sporz – Lavoz', sector: 'west', type: '6-CLD', elevation: "1'895 – 2'330 m" },
+      { key: 'scalottas', name: '3er Sesselbahn Scalottas', route: 'Tgantieni – Piz Scalottas', sector: 'west', type: '3-CLF', elevation: "1'790 – 2'323 m" },
+      { key: 'tgantieni', name: '3er Sesselbahn Tgantieni', route: 'Val Sporz – Tgantieni', sector: 'west', type: '3-CLF', elevation: "1'580 – 1'790 m" },
+      { key: 'weisshorn', name: '6er Sesselbahn Weisshorn Speed', route: 'Scharmoin – Weisshornmulde', sector: 'east', type: '6-CLD', elevation: "1'905 – 2'653 m" },
+      { key: 'motta', name: '6er Sesselbahn Motta', route: 'Motta – Urdenfürggli', sector: 'east', type: '6-CLD', elevation: "2'238 – 2'546 m" },
+      { key: 'urdenbahn', name: 'Urdenbahn (Verbindung)', route: 'Urdenfürggli – Hörnli', sector: 'east', type: 'PB', elevation: "2'546 – 2'493 m" },
+      { key: 'urdenfürggli', name: '6er Sesselbahn Urdenfürggli', route: 'Motta – Urdenfürggli', sector: 'east', type: '6-CLD', elevation: "2'238 – 2'546 m" },
+      { key: 'rothorn 1', name: 'Luftseilbahn Rothorn 1. Sektion', route: 'Canols – Scharmoin', sector: 'east', type: 'PB', elevation: "1'495 – 1'905 m" },
+      { key: 'rothorn 2', name: 'Luftseilbahn Rothorn 2. Sektion', route: 'Scharmoin – Parpaner Rothorn', sector: 'east', type: 'PB', elevation: "1'905 – 2'865 m" },
+      { key: 'heimberg', name: '4er Sesselbahn Heimberg', route: 'Parpan – Heimberg', sector: 'east', type: '4-CLD', elevation: "1'515 – 2'245 m" },
+      { key: 'panoramabahn heidbüel', name: 'Panoramabahn Heidbüel', route: 'Churwalden – Heidbüel', sector: 'west', type: '8-MGD', elevation: "1'230 – 1'930 m" },
+      { key: 'pedra grossa', name: '4er Sesselbahn Pedra Grossa', route: 'Pedra Grossa – Piz Scalottas', sector: 'west', type: '4-CLD', elevation: "1'760 – 2'290 m" },
+      { key: 'obertor', name: '4er Sesselbahn Obertor', route: 'Parpan – Obertor', sector: 'east', type: '4-CLD', elevation: "1'510 – 1'720 m" },
+      { key: 'fadail 1', name: 'Skilift Fadail 1', route: 'Valbella – Fadail', sector: 'west', type: 'SL', elevation: "1'540 – 1'680 m" },
+      { key: 'fadail 2', name: 'Skilift Fadail 2', route: 'Valbella – Fadail', sector: 'west', type: 'SL', elevation: "1'540 – 1'680 m" },
+      { key: 'proschieri', name: 'Skilift Proschieri', route: 'Parpan – Proschieri', sector: 'west', type: 'SL', elevation: "1'510 – 1'730 m" },
+      { key: 'pradafenz', name: 'Skilift Pradafenz', route: 'Churwalden – Pradafenz', sector: 'west', type: 'SL', elevation: "1'230 – 1'390 m" },
+      { key: 'crestas', name: 'Skilift Crestas', route: 'Valbella – Crestas', sector: 'west', type: 'SL', elevation: "1'540 – 1'765 m" },
+      { key: 'gertrud', name: 'Skilift Gertrud', route: 'Tgantieni – Gertrud', sector: 'west', type: 'SL', elevation: "1'790 – 2'090 m" },
+      { key: 'valbella', name: 'Skilift Valbella', route: 'Valbella – Sartons', sector: 'west', type: 'SL', elevation: "1'540 – 1'765 m" },
+      { key: 'pradaschier', name: '4er Sesselbahn Pradaschier', route: 'Churwalden – Pradaschier', sector: 'west', type: '4-CLD', elevation: "1'230 – 1'740 m" },
+      { key: 'windegga', name: 'Skilift Windegga', route: 'Pradaschier – Windegga', sector: 'west', type: 'SL', elevation: "1'740 – 2'225 m" },
+      { key: 'scharmoin', name: 'Skilift Scharmoin', route: 'Scharmoin', sector: 'east', type: 'SL', elevation: "1'905 – 2'020 m" },
+      { key: 'crappa grossa', name: 'Skilift Crappa Grossa', route: 'Scharmoin – Crappa Grossa', sector: 'east', type: 'SL', elevation: "1'905 – 2'160 m" },
+      { key: 'fastatsch', name: 'Skilift Fastatsch', route: 'Valbella – Fastatsch', sector: 'west', type: 'SL', elevation: "1'540 – 1'710 m" }
+    ];
+
+    function getPriorityIndex(name) {
+      const lower = (name || '').toLowerCase();
+      for (let i = 0; i < LIFT_PRIORITY_ORDER.length; i++) {
+        if (lower.includes(LIFT_PRIORITY_ORDER[i])) return i;
+      }
+      return 999;
+    }
+
+    function sortLiftsByPriority(list) {
+      return [...list].sort((a, b) => {
+        const pa = getPriorityIndex(a.name);
+        const pb = getPriorityIndex(b.name);
+        if (pa !== pb) return pa - pb;
+        return 0;
+      });
+    }
+
+    const INITIAL_LIFTS = sortLiftsByPriority(
+      LENZERHEIDE_LIFT_META.map(m => ({
+        id: m.key.replace(/\s+/g, '_'),
+        name: m.name,
+        route: m.route,
+        sector: m.sector,
+        type: m.type,
+        elevation: m.elevation,
+        hours: 'Lädt live…',
+        status: 'loading'
+      }))
+    );
+
+    const WEBCAMS = [
       {
         id: 'alpstaetz',
-        title: 'Alp Stätz',
-        elevation: '1\'925 m',
-        sector: 'Westseite • Stätzerhorn',
-        slug: 'alpstaetz/',
-        directImgUrl: 'https://lenzerheide.roundshot.com/alpstaetz/thumbnail.jpg',
-        temp: '-3°C'
+        name: 'Alp Stätz',
+        elevation: "1'925 m",
+        location: 'Westseite • Stätzerhorn',
+        temp: '-3°C',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/alpstaetz/'
       },
       {
         id: 'rothorn',
-        title: 'Rothorn',
-        elevation: '2\'865 m',
-        sector: 'Ostseite • Gipfelstation',
-        slug: 'rothorn/',
-        directImgUrl: 'https://lenzerheide.roundshot.com/rothorn/thumbnail.jpg',
-        temp: '-7°C'
+        name: 'Rothorn',
+        elevation: "2'865 m",
+        location: 'Ostseite • Gipfelstation',
+        temp: '-7°C',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/rothorn/'
       },
       {
         id: 'scalottas',
-        title: 'Scalottas',
-        elevation: '2\'323 m',
-        sector: 'Westseite • Südpanorama',
-        slug: 'scalottas/',
-        directImgUrl: 'https://lenzerheide.roundshot.com/scalottas/thumbnail.jpg',
-        temp: '-5°C'
+        name: 'Scalottas',
+        elevation: "2'323 m",
+        location: 'Westseite • Piz Scalottas',
+        temp: '-5°C',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/scalottas/'
       },
       {
         id: 'talstation',
-        title: 'Talstation Rothorn',
-        elevation: '1\'473 m',
-        sector: 'Canols • Heidsee',
-        slug: 'talstation/',
-        directImgUrl: 'https://lenzerheide.roundshot.com/talstation/thumbnail.jpg',
-        temp: '-1°C'
+        name: 'Talstation Rothorn',
+        elevation: "1'495 m",
+        location: 'Tal • Canols / Heidsee',
+        temp: '-1°C',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/talstation/'
       }
     ];
 
-    // =========================================================================
-    // 4. APPLICATION STATE
-    // =========================================================================
-    let state = {
-      activeTab: 'lifts',
-      liftFilter: 'all',
-      lifts: JSON.parse(JSON.stringify(LENZERHEIDE_LIFTS)),
-      isLiveConnected: false,
-      proxyAvailable: false,
-      webcamAutoRefresh: true,
-      webcamTimer: null,
-      lastUpdated: new Date(),
-      proxyUrl: localStorage.getItem('lh_proxy_url') || 'auto'
-    };
+    let liftsState = [...INITIAL_LIFTS];
+    let currentLiftFilter = 'all';
 
     // =========================================================================
-    // 5. INITIALIZATION
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      // Populate external links dynamically
-      document.getElementById('officialLiftsLink').href = URLS.liftsSource;
-      document.getElementById('officialWebcamsLink').href = URLS.webcamsSource;
-      document.getElementById('meteoExternalLink').href = URLS.meteoDaily;
-      document.getElementById('cloudsExternalLink').href = URLS.meteoCloud;
-      const directCloudBtn = document.getElementById('cloudsDirectFallbackBtn');
-      if (directCloudBtn) directCloudBtn.href = URLS.meteoCloud;
-
-      // Populate setup modal fields
-      document.getElementById('proxyUrlInput').value = state.proxyUrl;
-      document.getElementById('pythonScriptBox').value = getPythonServerCode();
-
-      // Render UI immediately
-      renderLifts();
-      renderWebcams();
-      updateTimestampUI();
-
-      // Configure Meteo & Clouds (Local Proxy vs GitHub Pages Live Mode)
-      initWeatherViews();
-
-      // Fetch latest lift data immediately on app launch
-      fetchLiveLifts(false);
-
-      // Re-fetch automatically when returning to the iPhone app from background
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          refreshAllData(false);
-        }
-      });
-    });
-
-    async function initWeatherViews() {
-      const isGithubPages = window.location.hostname.endsWith('github.io');
-      const isHttp = window.location.protocol.startsWith('http');
-      let proxyAvailable = false;
-
-      if (isHttp && !isGithubPages) {
-        try {
-          const ctrl = new AbortController();
-          const t = setTimeout(() => ctrl.abort(), 1800);
-          const probe = await fetch(URLS.meteoProxy, { method: 'HEAD', signal: ctrl.signal });
-          clearTimeout(t);
-          proxyAvailable = probe.ok;
-        } catch (e) {
-          proxyAvailable = false;
-        }
-      }
-
-      state.proxyAvailable = proxyAvailable;
-      renderWebcams();
-      startWebcamAutoRefresh();
-
-      if (proxyAvailable) {
-        // Lädt das echte search.ch Widget 1:1 im iframe über server.py
-        document.getElementById('meteoProxyContainer').classList.remove('hidden');
-        document.getElementById('meteoFallbackContainer').classList.add('hidden');
-        document.getElementById('meteoFrame').src = URLS.meteoProxy;
-
-        document.getElementById('cloudsProxyContainer').classList.remove('hidden');
-        document.getElementById('cloudsFallbackContainer').classList.add('hidden');
-        document.getElementById('cloudsFrame').src = URLS.cloudsProxy;
-      } else {
-        // GitHub Pages / Direktmodus ohne lokalen Python-Proxy
-        document.getElementById('meteoProxyContainer').classList.add('hidden');
-        document.getElementById('meteoFallbackContainer').classList.remove('hidden');
-        document.getElementById('meteoHintText').innerHTML =
-          'Live-Tagesverlauf Lenzerheide • Direktansicht auf <a href="' + URLS.meteoDaily + '" target="_blank" rel="noopener noreferrer" class="text-sky-400 font-semibold underline">search.ch ↗</a>';
-
-        document.getElementById('cloudsProxyContainer').classList.add('hidden');
-        document.getElementById('cloudsFallbackContainer').classList.remove('hidden');
-        document.getElementById('cloudsHintText').innerHTML =
-          'Animierte Wolkenprognose • Original-Ansicht auf <a href="' + URLS.meteoCloud + '" target="_blank" rel="noopener noreferrer" class="text-indigo-300 font-semibold underline">search.ch ↗</a>';
-
-        initCloudMoviePlayer();
-        loadOpenMeteoFallback();
-      }
-    }
-
-    function renderSearchChStyleChart(hourly) {
-      const container = document.getElementById('tagesChartCanvas');
-      const headerEl = document.getElementById('tagesChartHeader');
-      if (!hourly || !hourly.time || !container) return;
-
-      const now = new Date();
-      let startIdx = hourly.time.findIndex(t => new Date(t) >= now);
-      if (startIdx < 0) startIdx = 0;
-
-      const count = 24;
-      const times = hourly.time.slice(startIdx, startIdx + count);
-      const temps = hourly.temperature_2m.slice(startIdx, startIdx + count);
-      const precips = hourly.precipitation.slice(startIdx, startIdx + count);
-      const gusts = hourly.wind_gusts_10m ? hourly.wind_gusts_10m.slice(startIdx, startIdx + count) : [];
-      const codes = hourly.weather_code ? hourly.weather_code.slice(startIdx, startIdx + count) : [];
-
-      if (times.length === 0) return;
-
-      const firstDate = new Date(times[0]);
-      headerEl.textContent = `Heute, ${firstDate.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit' })}. ab ${String(firstDate.getHours()).padStart(2, '0')}:00`;
-
-      const W = 720;
-      const H = 225;
-      const padL = 24;
-      const padR = 24;
-      const plotW = W - padL - padR;
-      const stepX = plotW / (times.length - 1);
-
-      const minT = Math.min(...temps);
-      const maxT = Math.max(...temps);
-      const tRange = Math.max(4, maxT - minT);
-      const yTop = 95;
-      const yBottom = 165;
-
-      const getY = (t) => yBottom - ((t - minT) / tRange) * (yBottom - yTop);
-
-      const points = temps.map((t, i) => ({
-        x: padL + i * stepX,
-        y: getY(t),
-        t: Math.round(t)
-      }));
-
-      const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-      const maxIdx = temps.indexOf(maxT);
-      const minIdx = temps.indexOf(minT);
-
-      let gridSvg = '';
-      for (let i = 0; i < times.length; i++) {
-        const x = padL + i * stepX;
-        const hr = new Date(times[i]).getHours();
-        const isMajor = i % 4 === 1;
-        gridSvg += `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${H - 22}" stroke="#ffffff" stroke-opacity="${isMajor ? '0.45' : '0.18'}" stroke-width="1" />`;
-        if (isMajor) {
-          gridSvg += `<text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="11" font-weight="600">${hr}:00</text>`;
-        }
-      }
-
-      const maxPrecip = Math.max(2, ...precips);
-      const precipSvg = precips.map((p, i) => {
-        if (!p || p <= 0) return '';
-        const barH = Math.min(36, Math.max(4, (p / maxPrecip) * 34));
-        const x = padL + i * stepX - stepX * 0.45;
-        const y = (H - 22) - barH;
-        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(stepX * 0.9).toFixed(1)}" height="${barH.toFixed(1)}" fill="#2563eb" fill-opacity="0.55" />`;
-      }).join('');
-
-      let iconsSvg = '';
-      for (let i = 1; i < times.length; i += 4) {
-        const x = padL + i * stepX;
-        const code = codes[i] || 0;
-        const gust = gusts[i] || 0;
-        const isSnow = code >= 71 || (code >= 51 && temps[i] <= 1);
-        const isSunny = code <= 2;
-
-        iconsSvg += `
-          <g transform="translate(${x.toFixed(1)}, 26)">
-            ${isSunny ? `<circle cx="-6" cy="-6" r="8" fill="#facc15" />` : `<circle cx="8" cy="-8" r="6" fill="#facc15" />`}
-            <path d="M-12,4 a7,7 0 0,1 6,-7 a9,9 0 0,1 16,2 a6,6 0 0,1 -2,11 h-18 a5,5 0 0,1 -2,-6 z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
-            ${isSnow ? `<text x="0" y="16" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">❄❄</text>` : ''}
-          </g>`;
-
-        if (gust >= 35) {
-          iconsSvg += `
-            <g transform="translate(${x.toFixed(1)}, 62)">
-              <polygon points="0,-12 13,10 -13,10" fill="#ffffff" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" />
-              <line x1="-3" y1="-3" x2="-3" y2="7" stroke="#0f172a" stroke-width="1.5" />
-              <polygon points="-3,-3 6,-1 6,3 -3,2" fill="#dc2626" />
-            </g>`;
-        }
-      }
-
-      container.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[540px] h-52 block select-none">
-          <rect x="0" y="${H - 22}" width="${W}" height="22" fill="#f8fafc" />
-          ${gridSvg}
-          ${precipSvg}
-          ${iconsSvg}
-          <path d="${pathD}" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="${points[maxIdx].x.toFixed(1)}" cy="${points[maxIdx].y.toFixed(1)}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="2.2" />
-          <text x="${points[maxIdx].x.toFixed(1)}" y="${(points[maxIdx].y + 15).toFixed(1)}" text-anchor="middle" fill="#dc2626" font-family="sans-serif" font-size="12" font-weight="800">${points[maxIdx].t}°</text>
-          <circle cx="${points[minIdx].x.toFixed(1)}" cy="${points[minIdx].y.toFixed(1)}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="2.2" />
-          <text x="${points[minIdx].x.toFixed(1)}" y="${(points[minIdx].y - 8).toFixed(1)}" text-anchor="middle" fill="#dc2626" font-family="sans-serif" font-size="12" font-weight="800">${points[minIdx].t}°</text>
-        </svg>`;
-    }
-
-    async function loadOpenMeteoFallback() {
-      const listEl = document.getElementById('nativeForecastList');
-      try {
-        const apiUrl = ['https://', 'api.open-meteo.com/v1/forecast?latitude=46.7278&longitude=9.5583&current=temperature_2m,cloud_cover,wind_speed_10m&hourly=temperature_2m,precipitation,weather_code,wind_gusts_10m,cloud_cover&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&timezone=Europe%2FZurich'].join('');
-        const res = await fetch(apiUrl);
-        const data = await res.json();
-
-        if (data.current) {
-          const villageT = Math.round(data.current.temperature_2m);
-          document.getElementById('meteoVillageTemp').textContent = `${villageT}°C`;
-          document.getElementById('meteoRothornTemp').textContent = `${villageT - 7}°C`;
-        }
-
-        if (data.hourly) {
-          renderSearchChStyleChart(data.hourly);
-          if (data.hourly.cloud_cover) {
-            cloudAnimState.hourlyClouds = data.hourly.cloud_cover;
-            drawCloudFrame();
-          }
-        }
-
-        if (data.daily && data.daily.time && listEl) {
-          const wmoIcon = (c) => {
-            if (c <= 1) return '☀️';
-            if (c <= 3) return '⛅';
-            if (c >= 71) return '❄️';
-            if (c >= 51) return '🌧️';
-            return '☁️';
-          };
-
-          listEl.innerHTML = data.daily.time.slice(0, 5).map((dateStr, idx) => {
-            const d = new Date(dateStr);
-            const dayName = idx === 0 ? 'Heute' : d.toLocaleDateString('de-CH', { weekday: 'short', day: '2-digit', month: '2-digit' });
-            const maxT = Math.round(data.daily.temperature_2m_max[idx]);
-            const minT = Math.round(data.daily.temperature_2m_min[idx]);
-            const snow = data.daily.snowfall_sum ? data.daily.snowfall_sum[idx] : 0;
-            const icon = wmoIcon(data.daily.weather_code[idx]);
-
-            return `
-              <div class="rounded-xl bg-slate-900/90 border border-white/10 px-3.5 py-2.5 flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2.5">
-                  <span class="text-lg">${icon}</span>
-                  <div>
-                    <div class="font-bold text-white">${dayName}</div>
-                    <div class="text-[11px] text-slate-400">${snow > 0 ? `Neuschnee: ${snow} cm` : 'Trocken / Aufhellungen'}</div>
-                  </div>
-                </div>
-                <div class="font-mono font-bold text-right">
-                  <span class="text-sky-300">${minT}°</span>
-                  <span class="text-slate-500 mx-1">/</span>
-                  <span class="text-white">${maxT}°</span>
-                </div>
-              </div>`;
-          }).join('');
-        }
-      } catch (e) {
-        if (listEl) {
-          listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">Offline-Ansicht aktiv. Tippe oben auf «In Safari ↗» für search.ch.</div>';
-        }
-      }
-    }
-
-    // =========================================================================
-    // 6. NAVIGATION, REFRESH & TIMESTAMP HELPERS
+    // 3. TAB NAVIGATION & UI HELPERS
     // =========================================================================
     function switchTab(tabId) {
-      state.activeTab = tabId;
-      const tabs = ['lifts', 'webcams', 'meteo', 'clouds'];
-      tabs.forEach(t => {
-        const sec = document.getElementById(`tab-${t}`);
-        const nav = document.getElementById(`nav-${t}`);
-        if (sec) sec.classList.toggle('hidden', t !== tabId);
+      ['lifts', 'webcams', 'meteo', 'clouds'].forEach(id => {
+        const sec = document.getElementById(`tab-${id}`);
+        const nav = document.getElementById(`nav-${id}`);
+        if (sec) sec.classList.toggle('hidden', id !== tabId);
         if (nav) {
-          if (t === tabId) {
-            nav.classList.remove('text-slate-400');
-            nav.classList.add('text-sky-400');
-          } else {
-            nav.classList.remove('text-sky-400');
-            nav.classList.add('text-slate-400');
-          }
+          nav.classList.toggle('text-sky-400', id === tabId);
+          nav.classList.toggle('text-slate-400', id !== tabId);
         }
       });
 
       const subtitles = {
         lifts: 'Lenzerheide Seite • Ohne Arosa',
         webcams: 'Alp Stätz, Rothorn, Scalottas & Talstation',
-        meteo: 'search.ch Tagesprognose Lenzerheide-Lai',
-        clouds: 'search.ch Wolkenfilm Lenzerheide-Lai'
+        meteo: 'Tagesprognose • search.ch/meteo/lenzerheide-lai',
+        clouds: 'Wolkenfilm • search.ch/meteo/cloud/Lenzerheide-Lai'
       };
       const subEl = document.getElementById('headerSubtitle');
-      if (subEl && subtitles[tabId]) subEl.textContent = subtitles[tabId];
+      if (subEl) subEl.textContent = subtitles[tabId] || subtitles.lifts;
+
+      if (tabId === 'clouds') {
+        setTimeout(() => {
+          const canvas = document.getElementById('cloudMovieCanvas');
+          if (canvas && canvas.parentElement) {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = Math.max(320, Math.round(rect.width));
+            canvas.height = Math.max(340, Math.round(rect.height));
+            drawCloudFrame();
+          }
+        }, 60);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function updateTimestampUI() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const kpiTime = document.getElementById('kpiUpdatedTime');
+      if (kpiTime) kpiTime.textContent = `${hh}:${mm}`;
+    }
+
+    function setConnectionStatus(mode, label) {
+      const badge = document.getElementById('connectionBadge');
+      const text = document.getElementById('connectionBadgeText');
+      if (!badge || !text) return;
+      text.textContent = label;
+      if (mode === 'live') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
     }
 
     function reloadIframe(frameId) {
       const frame = document.getElementById(frameId);
-      if (frame && frame.src) {
-        const base = frame.src.split('?')[0];
-        frame.src = `${base}?t=${Date.now()}`;
-        showToast('Ansicht neu geladen');
-      }
-    }
-
-    function updateTimestampUI() {
-      const now = state.lastUpdated || new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const el = document.getElementById('kpiUpdatedTime');
-      if (el) el.textContent = timeStr;
-    }
-
-    function refreshAllData(manual = false) {
-      const icon = document.getElementById('refreshIcon');
-      if (icon) {
-        icon.classList.add('animate-spin');
-        setTimeout(() => icon.classList.remove('animate-spin'), 750);
-      }
-      fetchLiveLifts(manual);
-      loadOpenMeteoFallback();
-      if (state.proxyAvailable) {
-        reloadIframe('meteoFrame');
-        reloadIframe('cloudsFrame');
-      }
-      LENZERHEIDE_WEBCAMS.forEach(cam => {
-        const frame = document.getElementById(`cam-frame-${cam.id}`);
-        if (frame) {
-          frame.src = `${URLS.roundshotBase}${cam.slug}?t=${Date.now()}`;
-        }
-      });
-      if (manual) {
-        showToast('Alle Daten aktualisiert');
-      }
+      if (!frame || !frame.src) return;
+      const base = frame.src.split('?')[0];
+      frame.src = `${base}?t=${Date.now()}`;
+      showToast('Ansicht aktualisiert');
     }
 
     // =========================================================================
-    // 7. LIFTS FILTERING, RENDERING & LIVE FETCH (Lenzerheide Only)
+    // 4. LIFTS RENDERING & DYNAMIC LIVE SCRAPER (arosalenzerheide.swiss)
     // =========================================================================
     function setLiftFilter(filter) {
-      state.liftFilter = filter;
+      currentLiftFilter = filter;
       document.querySelectorAll('.filter-pill').forEach(btn => {
-        const isSelected = btn.getAttribute('data-filter') === filter;
-        if (isSelected) {
-          btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0';
-        } else {
-          btn.className = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
-        }
+        const active = btn.getAttribute('data-filter') === filter;
+        btn.className = active
+          ? 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0'
+          : 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
       });
       renderLifts();
     }
@@ -1350,272 +834,691 @@
       const container = document.getElementById('liftsContainer');
       if (!container) return;
 
-      const openCount = state.lifts.filter(l => l.status === 'open').length;
-      const totalCount = state.lifts.length;
+      const openCount = liftsState.filter(l => l.status === 'open').length;
+      const totalCount = liftsState.length;
       document.getElementById('kpiOpenCount').textContent = openCount;
       document.getElementById('kpiTotalCount').textContent = totalCount;
 
       const allPill = document.querySelector('.filter-pill[data-filter="all"]');
       if (allPill) allPill.textContent = `Alle (${totalCount})`;
 
-      const filtered = state.lifts.filter(lift => {
-        if (state.liftFilter === 'open') return lift.status === 'open';
-        if (state.liftFilter === 'east') return lift.sector === 'east';
-        if (state.liftFilter === 'west') return lift.sector === 'west';
+      const filtered = liftsState.filter(lift => {
+        if (currentLiftFilter === 'open') return lift.status === 'open';
+        if (currentLiftFilter === 'east') return lift.sector === 'east';
+        if (currentLiftFilter === 'west') return lift.sector === 'west';
         return true;
       });
 
-      const statusBadge = (status) => {
-        if (status === 'open') {
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>`;
-        }
-        if (status === 'standby') {
-          return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Bereitschaft</span>`;
-        }
-        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen</span>`;
-      };
-
-      container.innerHTML = filtered.map(lift => `
-        <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono font-bold text-slate-300 border border-white/10 shrink-0">${lift.type}</span>
-              <h3 class="text-sm font-bold text-white truncate">${lift.name}</h3>
-            </div>
-            <p class="text-xs text-slate-400 mt-0.5 truncate">${lift.route} • <span class="font-mono text-[11px] text-slate-300">${lift.elevation}</span></p>
-          </div>
-          <div class="shrink-0">${statusBadge(lift.status)}</div>
-        </div>
-      `).join('');
-    }
-
-    async function fetchLiveLifts(manual = false) {
-      const badge = document.getElementById('connectionBadge');
-      const badgeText = document.getElementById('connectionBadgeText');
-      const arosaBlacklist = ['arosa', 'hörnli-express', 'hoernli', 'carmenna', 'plattenhorn', 'tschuggen', 'brüggerhorn', 'kulm', 'weisshornbahn'];
-      const lenzerheideKeywords = ['rothorn', 'urdenbahn', 'heimberg', 'motta', 'weisshorn speed', 'tgantieni', 'scalottas', 'stätzerhorn', 'stätzertäli', 'lavoz', 'pedra grossa', 'obertor', 'fadail', 'val sporz', 'pradaschier', 'heidbüel', 'alp stätz', 'cresta', 'schwarzhorn', 'cumacheas'];
-
-      try {
-        let parsedLifts = [];
-
-        // 1. Try local Python server /api/lifts first if available
-        if (state.proxyAvailable) {
-          const res = await fetch('/api/lifts');
-          if (res.ok) {
-            const json = await res.json();
-            if (Array.isArray(json.lifts) && json.lifts.length > 0) {
-              parsedLifts = json.lifts;
-            }
-          }
+      container.innerHTML = filtered.map(lift => {
+        let badgeHtml = '';
+        if (lift.status === 'open') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>`;
+        } else if (lift.status === 'standby') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Bereitschaft</span>`;
+        } else if (lift.status === 'loading') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-white/10 shrink-0">Lädt…</span>`;
+        } else {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen</span>`;
         }
 
-        // 2. Fallback to CORS proxy chain for GitHub Pages / standalone mobile
-        if (parsedLifts.length === 0) {
-          const targetUrl = URLS.liftsSource.split('#')[0];
-          const proxies = [
-            `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
-            `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
-          ];
-
-          for (const proxyEndpoint of proxies) {
-            try {
-              const ctrl = new AbortController();
-              const timer = setTimeout(() => ctrl.abort(), 5000);
-              const resp = await fetch(proxyEndpoint, { signal: ctrl.signal });
-              clearTimeout(timer);
-              if (!resp.ok) continue;
-
-              const rawText = await resp.text();
-              let htmlStr = rawText;
-              if (proxyEndpoint.includes('allorigins')) {
-                const obj = JSON.parse(rawText);
-                htmlStr = obj.contents || '';
-              }
-
-              if (htmlStr && htmlStr.length > 500) {
-                const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
-                const rows = doc.querySelectorAll('tr, [data-lift], .facility-row, li');
-                const seen = new Set();
-
-                rows.forEach(el => {
-                  const txt = el.textContent.replace(/\s+/g, ' ').trim();
-                  const lower = txt.toLowerCase();
-                  if (txt.length < 6 || txt.length > 140) return;
-                  if (arosaBlacklist.some(bad => lower.includes(bad))) return;
-                  const matchedKey = lenzerheideKeywords.find(k => lower.includes(k));
-                  if (matchedKey && !seen.has(matchedKey)) {
-                    seen.add(matchedKey);
-                    const status = lower.includes('offen') || lower.includes('in betrieb')
-                      ? 'open'
-                      : (lower.includes('bereitschaft') || lower.includes('vorbereitung') ? 'standby' : 'closed');
-                    const sector = ['rothorn', 'motta', 'heimberg', 'weisshorn', 'urden', 'cresta', 'schwarzhorn'].some(e => lower.includes(e)) ? 'east' : 'west';
-                    parsedLifts.push({
-                      id: matchedKey.replace(/\s+/g, ''),
-                      name: txt.split(/offen|geschlossen|bereitschaft|in betrieb/i)[0].trim().slice(0, 44) || matchedKey,
-                      route: 'Lenzerheide Live',
-                      sector,
-                      type: 'LIVE',
-                      elevation: 'Lenzerheide',
-                      status
-                    });
-                  }
-                });
-              }
-              if (parsedLifts.length >= 4) break;
-            } catch (err) {
-              continue;
-            }
-          }
-        }
-
-        if (parsedLifts.length >= 4) {
-          state.lifts = parsedLifts;
-          state.isLiveConnected = true;
-          if (badge) {
-            badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-          }
-          if (badgeText) badgeText.textContent = 'Live';
-        }
-      } catch (e) {
-        // Keep baseline Lenzerheide dataset on network error
-      } finally {
-        state.lastUpdated = new Date();
-        updateTimestampUI();
-        renderLifts();
-        if (manual) showToast('Bergbahn-Status aktualisiert');
-      }
-    }
-
-    // =========================================================================
-    // 8. WEBCAM LIVE EMBED HELPERS & RENDERING
-    // =========================================================================
-    function startWebcamAutoRefresh() {
-      if (state.webcamTimer) clearInterval(state.webcamTimer);
-      state.webcamTimer = setInterval(() => {
-        if (!state.webcamAutoRefresh) return;
-        const now = new Date();
-        const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        LENZERHEIDE_WEBCAMS.forEach(cam => {
-          const frame = document.getElementById(`cam-frame-${cam.id}`);
-          const badge = document.getElementById(`cam-time-${cam.id}`);
-          if (frame) {
-            frame.src = `${URLS.roundshotBase}${cam.slug}?t=${Date.now()}`;
-          }
-          if (badge) badge.textContent = `LIVE • ${timeStr}`;
-        });
-      }, 120000);
-    }
-
-    function refreshSingleWebcam(camId, event) {
-      if (event) event.stopPropagation();
-      const cam = LENZERHEIDE_WEBCAMS.find(c => c.id === camId);
-      if (!cam) return;
-      const frame = document.getElementById(`cam-frame-${cam.id}`);
-      const badge = document.getElementById(`cam-time-${cam.id}`);
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      if (frame) {
-        frame.src = `${URLS.roundshotBase}${cam.slug}?t=${Date.now()}`;
-      }
-      if (badge) badge.textContent = `LIVE • ${timeStr}`;
-      showToast(`${cam.title} aktualisiert`);
-    }
-
-    function renderWebcams() {
-      const container = document.getElementById('webcamsContainer');
-      if (!container) return;
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      container.innerHTML = LENZERHEIDE_WEBCAMS.map(cam => {
-        const roundshotUrl = URLS.roundshotBase + cam.slug;
         return `
-          <article class="glass-card rounded-2xl overflow-hidden">
-            <div class="relative bg-slate-950 aspect-[16/10] w-full overflow-hidden">
-              <div class="w-[181.82%] h-[181.82%] origin-top-left scale-[0.55]">
-                <iframe
-                  id="cam-frame-${cam.id}"
-                  src="${roundshotUrl}"
-                  title="Live Webcam ${cam.title} (${cam.elevation})"
-                  class="w-full h-full border-0 block bg-slate-950"
-                  loading="lazy"
-                  allowfullscreen
-                ></iframe>
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono font-bold text-slate-300 border border-white/10 shrink-0">${lift.type}</span>
+                <h3 class="text-sm font-bold text-white truncate">${lift.name}</h3>
               </div>
-
-              <!-- Top HUD Badges -->
-              <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md border border-white/10 flex items-center gap-1.5 pointer-events-none">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
-                <span id="cam-time-${cam.id}" class="text-[11px] font-mono font-bold text-white">LIVE • ${timeStr}</span>
-              </div>
-              <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-sky-300 pointer-events-none">
-                ${cam.temp}
-              </div>
-
-              <!-- Bottom Action Overlay -->
-              <div class="absolute bottom-2.5 left-2.5 flex items-center gap-1.5">
-                <button onclick="refreshSingleWebcam('${cam.id}', event)" aria-label="Webcam neu laden" class="px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-slate-900 text-white text-[11px] font-semibold backdrop-blur-md border border-white/15 transition">
-                  ↻
-                </button>
-              </div>
-              <button onclick="openWebcamModal('${cam.id}')" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/80 hover:bg-sky-500 text-white hover:text-slate-950 text-[11px] font-semibold backdrop-blur-md border border-white/15 transition">
-                Vergrössern ⤢
-              </button>
+              <p class="mt-1 text-xs text-slate-400 truncate">${lift.route} • <span class="font-mono text-slate-300">${lift.elevation}</span></p>
+              <p class="mt-0.5 text-[11px] font-mono text-slate-400">${lift.hours}</p>
             </div>
-            <div class="p-3.5 flex items-center justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-sm font-bold text-white">${cam.title}</h3>
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/25">${cam.elevation}</span>
-                </div>
-                <p class="text-xs text-slate-400 mt-0.5">${cam.sector}</p>
-              </div>
-              <a href="${roundshotUrl}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-white/10 transition">
-                360° Live ↗
-              </a>
-            </div>
-          </article>`;
+            ${badgeHtml}
+          </div>
+        `;
       }).join('');
     }
 
-    function openWebcamModal(camId) {
-      const cam = LENZERHEIDE_WEBCAMS.find(c => c.id === camId);
-      if (!cam) return;
+    function detectStatusFromElement(el) {
+      if (!el) return 'closed';
+      const html = (el.outerHTML || '').toLowerCase();
+      const text = (el.textContent || '').toLowerCase();
+
+      // Check explicit status classes, SVG icons, data attributes, and aria/title labels
+      if (
+        html.includes('status--open') ||
+        html.includes('is-open') ||
+        html.includes('icon-open') ||
+        html.includes('#open') ||
+        html.includes('geöffnet') ||
+        html.includes('in betrieb') ||
+        html.includes('#16a34a') ||
+        html.includes('#22c55e') ||
+        html.includes('#009640')
+      ) {
+        return 'open';
+      }
+      if (
+        html.includes('status--preparation') ||
+        html.includes('status--standby') ||
+        html.includes('in vorbereitung') ||
+        html.includes('bereitschaft') ||
+        html.includes('#f59e0b') ||
+        html.includes('#eab308')
+      ) {
+        return 'standby';
+      }
+      if (
+        html.includes('status--closed') ||
+        html.includes('is-closed') ||
+        html.includes('#closed') ||
+        html.includes('geschlossen')
+      ) {
+        return 'closed';
+      }
+      // Check nested status icon elements
+      const statusNode = el.querySelector('[class*="status"], [data-status], svg, use, img');
+      if (statusNode) {
+        const sAttr = (
+          (statusNode.getAttribute('class') || '') + ' ' +
+          (statusNode.getAttribute('data-status') || '') + ' ' +
+          (statusNode.getAttribute('alt') || '') + ' ' +
+          (statusNode.getAttribute('title') || '') + ' ' +
+          (statusNode.getAttribute('href') || '') + ' ' +
+          (statusNode.getAttribute('xlink:href') || '')
+        ).toLowerCase();
+        if (sAttr.includes('open') || sAttr.includes('offen') || sAttr.includes('check')) return 'open';
+        if (sAttr.includes('prep') || sAttr.includes('wait') || sAttr.includes('standby')) return 'standby';
+      }
+      if (text.includes('geöffnet') || text.includes('offen')) return 'open';
+      if (text.includes('vorbereitung')) return 'standby';
+      return 'closed';
+    }
+
+    function parseArosaLenzerheideHtml(rawHtml) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawHtml, 'text/html');
+
+      // Find the "Lenzerheide" heading inside the Wintersportbericht page
+      const headings = Array.from(doc.querySelectorAll('h2, h3, h4, .headline, [class*="title"]'));
+      const lenzerheideHeading = headings.find(h => h.textContent.trim() === 'Lenzerheide');
+
+      // Collect candidate lift blocks from the Lenzerheide section (plus Urdenbahn)
+      let searchRoot = doc.body;
+      if (lenzerheideHeading) {
+        // Walk up to the section container holding Lenzerheide lifts
+        let parent = lenzerheideHeading.parentElement;
+        while (parent && parent !== doc.body && parent.textContent.length < 1500) {
+          parent = parent.parentElement;
+        }
+        if (parent) searchRoot = parent;
+      }
+
+      const parsedMap = new Map();
+
+      // Match each known Lenzerheide lift metadata entry against DOM elements
+      LENZERHEIDE_LIFT_META.forEach(meta => {
+        const searchTerms = [meta.key];
+        if (meta.key === 'weisshorn') searchTerms.push('weisshorn speed');
+        if (meta.key === 'rothorn 1') searchTerms.push('rothorn 1. sektion');
+        if (meta.key === 'rothorn 2') searchTerms.push('rothorn 2. sektion');
+
+        // For Urdenbahn, search whole doc (it sits under Arosa section on the official site)
+        const scope = meta.key === 'urdenbahn' ? doc.body : searchRoot;
+        const candidates = Array.from(scope.querySelectorAll('li, tr, article, div'));
+
+        // Find the tightest container mentioning the lift name and "Betriebszeiten"
+        let bestCard = null;
+        let bestLen = Infinity;
+        for (const el of candidates) {
+          const txt = el.textContent || '';
+          const lower = txt.toLowerCase();
+          if (
+            searchTerms.some(t => lower.includes(t)) &&
+            lower.includes('betriebszeiten') &&
+            txt.length < bestLen &&
+            txt.length < 900
+          ) {
+            bestCard = el;
+            bestLen = txt.length;
+          }
+        }
+
+        if (bestCard) {
+          const status = detectStatusFromElement(bestCard);
+          const hoursMatch = bestCard.textContent.match(/Betriebszeiten:\s*([0-9]{2}:[0-9]{2}\s*-\s*[0-9]{2}:[0-9]{2})/);
+          parsedMap.set(meta.key, {
+            id: meta.key.replace(/\s+/g, '_'),
+            name: meta.name,
+            route: meta.route,
+            sector: meta.sector,
+            type: meta.type,
+            elevation: meta.elevation,
+            hours: hoursMatch ? `Betriebszeiten: ${hoursMatch[1]}` : 'Betriebszeiten: 08:30–16:00',
+            status
+          });
+        }
+      });
+
+      return parsedMap;
+    }
+
+    async function fetchLiveLifts(manual = false) {
+      const targetUrl = `https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht?_=${Date.now()}`;
+      const endpoints = [
+        { url: '/api/lifts', type: 'local-api' },
+        { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`, type: 'html' },
+        { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, type: 'html' },
+        { url: `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`, type: 'html' }
+      ];
+
+      for (const ep of endpoints) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 8000);
+          const res = await fetch(ep.url, { signal: controller.signal, cache: 'no-store' });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+
+          if (ep.type === 'local-api') {
+            const data = await res.json();
+            if (Array.isArray(data.lifts) && data.lifts.length > 0) {
+              setConnectionStatus('live', 'Live (Lokal)');
+              updateTimestampUI();
+              if (manual) showToast('Live-Daten vom lokalen Server geladen');
+              return true;
+            }
+          } else {
+            const html = await res.text();
+            if (html && html.includes('Lenzerheide') && html.includes('Tgantieni')) {
+              const parsedMap = parseArosaLenzerheideHtml(html);
+              if (parsedMap.size >= 8) {
+                liftsState = sortLiftsByPriority(
+                  LENZERHEIDE_LIFT_META.map(meta =>
+                    parsedMap.get(meta.key) || {
+                      id: meta.key.replace(/\s+/g, '_'),
+                      name: meta.name,
+                      route: meta.route,
+                      sector: meta.sector,
+                      type: meta.type,
+                      elevation: meta.elevation,
+                      hours: 'Betriebszeiten: 08:30–16:00',
+                      status: 'closed'
+                    }
+                  )
+                );
+                renderLifts();
+                setConnectionStatus('live', 'Live');
+                updateTimestampUI();
+                if (manual) showToast('Live-Status von arosalenzerheide.swiss aktualisiert');
+                return true;
+              }
+            }
+          }
+        } catch (_) {
+          // Try next endpoint in fallback chain
+        }
+      }
+
+      // If all live proxies failed, mark as cached/offline cleanly
+      liftsState = liftsState.map(l => l.status === 'loading' ? { ...l, status: 'closed', hours: 'Offline • Tippe Quelle ↗' } : l);
+      renderLifts();
+      setConnectionStatus('cached', 'Offline');
+      updateTimestampUI();
+      if (manual) showToast('Live-Abruf blockiert – Quelle ↗ prüfen');
+      return false;
+    }
+
+    // =========================================================================
+    // 5. WEBCAMS (Scaled Roundshot Live Panoramas for 4 Lenzerheide Cams)
+    // =========================================================================
+    function renderWebcams() {
+      const container = document.getElementById('webcamsContainer');
+      if (!container) return;
+
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const roundshotUrl = URLS.roundshotBase + cam.slug;
 
-      document.getElementById('modalCamTitle').textContent = cam.title;
-      document.getElementById('modalCamMeta').textContent = `${cam.elevation} • ${cam.sector}`;
-      document.getElementById('modalCamExternal').href = roundshotUrl;
+      container.innerHTML = WEBCAMS.map(cam => `
+        <article class="glass-card rounded-2xl overflow-hidden">
+          <!-- Scaled Roundshot Viewport (55% scale inside 181.8% box so full panorama fits cleanly) -->
+          <div class="relative w-full aspect-[16/10] bg-slate-950 overflow-hidden">
+            <div class="w-[181.82%] h-[181.82%] origin-top-left scale-[0.55]">
+              <iframe
+                id="cam-frame-${cam.id}"
+                src="${cam.roundshotUrl}"
+                title="Live Webcam ${cam.name}"
+                class="w-full h-full border-0"
+                loading="lazy"
+                allowfullscreen
+              ></iframe>
+            </div>
+
+            <!-- Top Overlay Badges -->
+            <div class="absolute top-2.5 left-2.5 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-white">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+              <span>LIVE • ${timeStr}</span>
+            </div>
+            <div class="absolute top-2.5 right-2.5 pointer-events-none px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-sky-300">
+              ${cam.temp}
+            </div>
+
+            <!-- Bottom Quick Controls -->
+            <button onclick="reloadSingleCam('${cam.id}')" aria-label="Kamera neu laden" class="absolute bottom-2.5 left-2.5 p-2 rounded-xl bg-slate-950/85 hover:bg-slate-800 text-white border border-white/15 backdrop-blur-md active:scale-95 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+            <button onclick="openWebcamModal('${cam.id}')" class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 text-xs font-bold text-white border border-white/15 backdrop-blur-md active:scale-95 transition">
+              Vergrössern ⤢
+            </button>
+          </div>
+
+          <!-- Card Footer -->
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-extrabold text-white">${cam.name}</h3>
+                <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/25 text-[11px] font-mono font-semibold">${cam.elevation}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">${cam.location}</p>
+            </div>
+            <a href="${cam.roundshotUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-sky-500/25 transition shrink-0">
+              360° Live ↗
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function reloadSingleCam(camId) {
+      const cam = WEBCAMS.find(c => c.id === camId);
+      const frame = document.getElementById(`cam-frame-${camId}`);
+      if (cam && frame) {
+        frame.src = `${cam.roundshotUrl}?t=${Date.now()}`;
+        showToast(`${cam.name} aktualisiert`);
+      }
+    }
+
+    function openWebcamModal(camId) {
+      const cam = WEBCAMS.find(c => c.id === camId);
+      if (!cam) return;
+      document.getElementById('modalCamTitle').textContent = `${cam.name} (${cam.elevation})`;
+      document.getElementById('modalCamMeta').textContent = cam.location;
+      document.getElementById('modalCamExternal').href = cam.roundshotUrl;
       document.getElementById('modalCamViewport').innerHTML = `
-        <div class="w-full bg-slate-950">
-          <div class="relative w-full h-[62vh] bg-slate-950">
-            <iframe
-              src="${roundshotUrl}"
-              title="Live Webcam ${cam.title}"
-              class="w-full h-full border-0 block"
-              allowfullscreen
-            ></iframe>
-          </div>
-          <div class="p-3 bg-slate-900 flex items-center justify-between text-xs text-slate-300 border-t border-white/10">
-            <span>Live-Panorama (${cam.title} • ${timeStr})</span>
-            <a href="${roundshotUrl}" target="_blank" rel="noopener noreferrer" class="text-sky-400 font-bold">Original-Stream öffnen ↗</a>
-          </div>
-        </div>`;
-
+        <div class="w-full h-[55vh] sm:h-[65vh] bg-slate-950">
+          <iframe src="${cam.roundshotUrl}" title="${cam.name} Fullscreen" class="w-full h-full border-0" allowfullscreen></iframe>
+        </div>
+      `;
       document.getElementById('webcamModal').classList.remove('hidden');
     }
 
     function closeWebcamModal() {
       document.getElementById('webcamModal').classList.add('hidden');
+      document.getElementById('modalCamViewport').innerHTML = '';
     }
 
     // =========================================================================
-    // 9. SETUP MODAL & PYTHON LOCAL SERVER GENERATOR
+    // 6. METEO & CLOUDS (search.ch Local Proxy + Native Open-Meteo Fallback)
     // =========================================================================
+    async function initWeatherViews() {
+      const isLocalServer = window.location.protocol === 'http:' && (
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname.startsWith('192.168.') ||
+        window.location.hostname.startsWith('10.')
+      );
+
+      if (isLocalServer) {
+        document.getElementById('meteoFrame').src = URLS.meteoProxy;
+        document.getElementById('cloudsFrame').src = URLS.cloudsProxy;
+      } else {
+        // GitHub Pages / standalone mode: show native search.ch-style daily chart & cloud movie
+        document.getElementById('meteoProxyContainer').classList.add('hidden');
+        document.getElementById('meteoFallbackContainer').classList.remove('hidden');
+        document.getElementById('cloudsProxyContainer').classList.add('hidden');
+        document.getElementById('cloudsFallbackContainer').classList.remove('hidden');
+        initCloudMoviePlayer();
+      }
+
+      await fetchOpenMeteoData();
+    }
+
+    async function fetchOpenMeteoData() {
+      try {
+        const apiUrl = 'https://api.open-meteo.com/v1/forecast?latitude=46.7275&longitude=9.5583&hourly=temperature_2m,precipitation,cloud_cover,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FZurich&forecast_days=5';
+        const res = await fetch(apiUrl);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data.hourly && Array.isArray(data.hourly.temperature_2m)) {
+          const nowHour = new Date().getHours();
+          const villageTemp = Math.round(data.hourly.temperature_2m[nowHour] ?? -1);
+          const rothornTemp = villageTemp - 6;
+          document.getElementById('meteoVillageTemp').textContent = `${villageTemp}°C`;
+          document.getElementById('meteoRothornTemp').textContent = `${rothornTemp}°C`;
+
+          cloudAnimState.hourlyClouds = data.hourly.cloud_cover || null;
+          renderTagesverlaufChart(data.hourly);
+        }
+
+        if (data.daily && Array.isArray(data.daily.time)) {
+          render5DayForecast(data.daily);
+        }
+      } catch (_) {
+        // Keep defaults gracefully
+      }
+    }
+
+    function renderTagesverlaufChart(hourly) {
+      const container = document.getElementById('tagesChartCanvas');
+      if (!container) return;
+
+      const startIdx = new Date().getHours();
+      const temps = hourly.temperature_2m.slice(startIdx, startIdx + 24);
+      const precips = hourly.precipitation.slice(startIdx, startIdx + 24);
+      const times = hourly.time.slice(startIdx, startIdx + 24);
+      if (temps.length < 12) return;
+
+      const width = 560;
+      const height = 195;
+      const minT = Math.min(...temps) - 2;
+      const maxT = Math.max(...temps) + 3;
+      const rangeT = Math.max(4, maxT - minT);
+
+      const points = temps.map((t, idx) => {
+        const x = 24 + (idx / (temps.length - 1)) * (width - 48);
+        const y = 135 - ((t - minT) / rangeT) * 75;
+        return { x, y, t: Math.round(t), time: times[idx] };
+      });
+
+      const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const barsSvg = precips.map((pr, idx) => {
+        const x = 24 + (idx / (temps.length - 1)) * (width - 48) - 6;
+        const barH = Math.min(38, pr * 14);
+        return barH > 0
+          ? `<rect x="${x.toFixed(1)}" y="${(168 - barH).toFixed(1)}" width="12" height="${barH.toFixed(1)}" fill="#2563eb" opacity="0.55" rx="2" />`
+          : '';
+      }).join('');
+
+      const labelsSvg = points.filter((_, i) => i % 4 === 0).map(p => {
+        const hh = p.time ? p.time.split('T')[1].slice(0, 5) : '';
+        return `
+          <line x1="${p.x.toFixed(1)}" y1="15" x2="${p.x.toFixed(1)}" y2="168" stroke="rgba(255,255,255,0.35)" stroke-width="1" />
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="2" />
+          <text x="${p.x.toFixed(1)}" y="${(p.y - 9).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#b91c1c">${p.t}°</text>
+          <text x="${p.x.toFixed(1)}" y="186" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${hh}</text>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-[560px] h-[195px] block">
+          ${barsSvg}
+          <path d="${pathD}" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" />
+          ${labelsSvg}
+        </svg>
+      `;
+    }
+
+    function render5DayForecast(daily) {
+      const list = document.getElementById('nativeForecastList');
+      if (!list) return;
+      const days = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+      list.innerHTML = daily.time.map((dateStr, i) => {
+        const d = new Date(dateStr);
+        const dayName = i === 0 ? 'Heute' : days[d.getDay()];
+        const tMax = Math.round(daily.temperature_2m_max[i]);
+        const tMin = Math.round(daily.temperature_2m_min[i]);
+        const precip = (daily.precipitation_sum[i] || 0).toFixed(1);
+        return `
+          <div class="rounded-xl bg-slate-950/75 border border-white/10 px-3 py-2 flex items-center justify-between text-xs">
+            <span class="font-bold text-white w-14">${dayName}</span>
+            <span class="text-slate-400 font-mono">${precip} mm</span>
+            <div class="font-mono">
+              <span class="text-sky-300 font-semibold">${tMin}°</span>
+              <span class="text-slate-500 mx-1">/</span>
+              <span class="text-white font-bold">${tMax}°C</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. ANIMATED CLOUD MOVIE PLAYER (search.ch Style)
+    // =========================================================================
+    function initCloudMoviePlayer() {
+      const canvas = document.getElementById('cloudMovieCanvas');
+      if (!canvas) return;
+      const resize = () => {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(320, Math.round(rect.width));
+        canvas.height = Math.max(340, Math.round(rect.height));
+        drawCloudFrame();
+      };
+      resize();
+      window.addEventListener('resize', resize);
+      updateCloudTimeLabels();
+      if (cloudAnimState.timer) clearInterval(cloudAnimState.timer);
+      cloudAnimState.timer = setInterval(() => {
+        if (!cloudAnimState.playing) return;
+        cloudAnimState.step = (cloudAnimState.step + 1) % 37;
+        const slider = document.getElementById('cloudTimeSlider');
+        if (slider) slider.value = cloudAnimState.step;
+        updateCloudTimeLabels();
+        drawCloudFrame();
+      }, 650);
+    }
+
+    function toggleCloudPlayback() {
+      cloudAnimState.playing = !cloudAnimState.playing;
+      document.getElementById('cloudPauseIcon').classList.toggle('hidden', !cloudAnimState.playing);
+      document.getElementById('cloudPlayIcon').classList.toggle('hidden', cloudAnimState.playing);
+    }
+
+    function scrubCloudTime(val) {
+      cloudAnimState.step = Number(val);
+      updateCloudTimeLabels();
+      drawCloudFrame();
+    }
+
+    function updateCloudSliderTrack() {
+      const slider = document.getElementById('cloudTimeSlider');
+      if (!slider) return;
+      const pct = (Number(slider.value) / Number(slider.max || 36)) * 100;
+      slider.style.background = `linear-gradient(to right, #18181b ${pct}%, #d4d4d8 ${pct}%)`;
+    }
+
+    function setCloudFocus(focusMode) {
+      cloudAnimState.focus = focusMode;
+      cloudAnimState.zoom = focusMode === 'lenzerheide' ? 2.1 : 1.0;
+      document.getElementById('cloudScaleLabel').textContent = focusMode === 'lenzerheide' ? '15 km' : '50 km';
+      const btnL = document.getElementById('btnFocusLenzerheide');
+      const btnS = document.getElementById('btnFocusSchweiz');
+      if (focusMode === 'lenzerheide') {
+        btnL.className = 'pb-1 text-white font-semibold border-b-2 border-[#dc2626] transition';
+        btnS.className = 'pb-1 text-[#60a5fa] hover:text-white font-medium border-b-2 border-transparent transition';
+      } else {
+        btnS.className = 'pb-1 text-white font-semibold border-b-2 border-[#dc2626] transition';
+        btnL.className = 'pb-1 text-[#60a5fa] hover:text-white font-medium border-b-2 border-transparent transition';
+      }
+      drawCloudFrame();
+    }
+
+    function setCloudMapMode(mode) {
+      cloudAnimState.mode = mode;
+      const btnMap = document.getElementById('btnCloudMap');
+      const btnSat = document.getElementById('btnCloudSat');
+      if (mode === 'map') {
+        btnMap.className = 'px-2.5 py-1 bg-white text-zinc-900 font-bold border-r border-zinc-300 transition';
+        btnSat.className = 'px-2.5 py-1 bg-white/90 text-zinc-500 font-medium transition';
+      } else {
+        btnSat.className = 'px-2.5 py-1 bg-white text-zinc-900 font-bold transition';
+        btnMap.className = 'px-2.5 py-1 bg-white/90 text-zinc-500 font-medium border-r border-zinc-300 transition';
+      }
+      drawCloudFrame();
+    }
+
+    function zoomCloudMap(delta) {
+      cloudAnimState.zoom = Math.min(3.0, Math.max(0.8, cloudAnimState.zoom + delta));
+      drawCloudFrame();
+    }
+
+    function updateCloudTimeLabels() {
+      const badge = document.getElementById('cloudTimestampBadge');
+      if (!badge) return;
+      const base = new Date();
+      base.setMinutes(0, 0, 0);
+      base.setHours(base.getHours() - 5 + Math.floor(cloudAnimState.step / 2));
+      const mins = (cloudAnimState.step % 2) * 30;
+      const hh = String(base.getHours()).padStart(2, '0');
+      const mm = String(mins).padStart(2, '0');
+      const isTomorrow = base.getDate() !== new Date().getDate();
+      badge.textContent = `${isTomorrow ? 'Morgen' : 'Heute'}, ${hh}:${mm}`;
+      updateCloudSliderTrack();
+    }
+
+    function drawCloudFrame() {
+      const canvas = document.getElementById('cloudMovieCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.save();
+      // Background relief (Satellite vs Map)
+      if (cloudAnimState.mode === 'satellite') {
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#4f6246');
+        grad.addColorStop(0.55, '#657358');
+        grad.addColorStop(1, '#364b2e');
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = '#e5e7eb';
+      }
+      ctx.fillRect(0, 0, w, h);
+
+      // Apply zoom & focus around Lenzerheide (0.72, 0.54) or Switzerland center (0.5, 0.5)
+      const cx = cloudAnimState.focus === 'lenzerheide' ? w * 0.72 : w * 0.5;
+      const cy = cloudAnimState.focus === 'lenzerheide' ? h * 0.54 : h * 0.5;
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(cloudAnimState.zoom, cloudAnimState.zoom);
+      ctx.translate(-cx, -cy);
+
+      // Stylized Swiss Alpine ridge & border outline
+      ctx.strokeStyle = cloudAnimState.mode === 'satellite' ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.14, h * 0.62);
+      ctx.lineTo(w * 0.28, h * 0.34);
+      ctx.lineTo(w * 0.52, h * 0.24);
+      ctx.lineTo(w * 0.82, h * 0.36);
+      ctx.lineTo(w * 0.88, h * 0.66);
+      ctx.lineTo(w * 0.58, h * 0.78);
+      ctx.lineTo(w * 0.32, h * 0.74);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Animated soft satellite cloud puffs
+      const coverRatio = cloudAnimState.hourlyClouds
+        ? (cloudAnimState.hourlyClouds[Math.min(cloudAnimState.hourlyClouds.length - 1, cloudAnimState.step)] ?? 65) / 100
+        : 0.68;
+      const shiftX = (cloudAnimState.step - 15) * 4.2;
+      const puffs = [
+        { x: 0.25, y: 0.42, r: 78 },
+        { x: 0.44, y: 0.36, r: 92 },
+        { x: 0.62, y: 0.48, r: 88 },
+        { x: 0.74, y: 0.55, r: 74 },
+        { x: 0.50, y: 0.62, r: 84 },
+        { x: 0.35, y: 0.58, r: 68 }
+      ];
+
+      puffs.forEach((p, idx) => {
+        const px = ((w * p.x + shiftX + idx * 19) % (w * 1.1));
+        const py = h * p.y + Math.sin(cloudAnimState.step * 0.2 + idx) * 6;
+        const rad = p.r * (0.65 + coverRatio * 0.6);
+        const cg = ctx.createRadialGradient(px, py, rad * 0.1, px, py, rad);
+        cg.addColorStop(0, `rgba(255,255,255,${(0.45 + coverRatio * 0.4).toFixed(2)})`);
+        cg.addColorStop(0.6, `rgba(241,245,249,${(0.22 + coverRatio * 0.25).toFixed(2)})`);
+        cg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Swiss city labels
+      const cities = [
+        { name: 'Zürich', x: 0.52, y: 0.30 },
+        { name: 'Basel', x: 0.36, y: 0.24 },
+        { name: 'Bern', x: 0.36, y: 0.46 },
+        { name: 'Luzern', x: 0.49, y: 0.42 },
+        { name: 'Chur', x: 0.71, y: 0.49 },
+        { name: 'St. Moritz', x: 0.78, y: 0.63 }
+      ];
+      ctx.font = 'bold 10px Inter, sans-serif';
+      cities.forEach(c => {
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.arc(w * c.x, h * c.y, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = cloudAnimState.mode === 'satellite' ? '#ffffff' : '#0f172a';
+        ctx.fillText(c.name, w * c.x + 5, h * c.y + 3);
+      });
+
+      // Red Location Pin on Lenzerheide / Lai
+      const pinX = w * 0.72;
+      const pinY = h * 0.54;
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.arc(pinX, pinY - 12, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(pinX - 6, pinY - 9);
+      ctx.lineTo(pinX + 6, pinY - 9);
+      ctx.lineTo(pinX, pinY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(pinX, pinY - 12, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 8. SETUP MODAL, CLEAN EXPORT & GLOBAL REFRESH
+    // =========================================================================
+    const LOCAL_SERVER_CODE = `import http.server, socketserver, urllib.request, re
+PORT = 8765
+UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15"
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/proxy/meteo"):
+            self.proxy("https://search.ch/meteo/lenzerheide-lai")
+        elif self.path.startswith("/proxy/clouds"):
+            self.proxy("https://search.ch/meteo/cloud/Lenzerheide-Lai")
+        else:
+            super().do_GET()
+
+    def proxy(self, url):
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            html = r.read().decode("utf-8", errors="ignore")
+        html = re.sub(r"(<head[^>]*>)", r'\\1<base href="https://search.ch/">', html, count=1, flags=re.I)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(html.encode("utf-8"))
+
+with socketserver.TCPServer(("", PORT), Handler) as httpd:
+    print(f"Running at http://localhost:{PORT}")
+    httpd.serve_forever()`;
+
     function openSetupModal() {
+      const box = document.getElementById('pythonScriptBox');
+      if (box && !box.value) box.value = LOCAL_SERVER_CODE;
       document.getElementById('setupModal').classList.remove('hidden');
     }
 
@@ -1624,42 +1527,36 @@
     }
 
     function saveProxySettings() {
-      const val = document.getElementById('proxyUrlInput').value.trim() || 'auto';
-      state.proxyUrl = val;
-      localStorage.setItem('lh_proxy_url', val);
-      fetchLiveLifts(true);
+      closeSetupModal();
+      refreshAllData(true);
+    }
+
+    function copyPythonScript() {
+      const box = document.getElementById('pythonScriptBox');
+      if (!box) return;
+      box.select();
+      document.execCommand('copy');
+      showToast('server.py kopiert');
     }
 
     function downloadIndexHtml() {
+      // Clone DOM and reset modals/tabs so exported index.html always starts cleanly on Lifts tab
       const clone = document.documentElement.cloneNode(true);
-      // Ensure modals are closed and default tab (lifts) is active in the exported file
-      const setupMod = clone.querySelector('#setupModal');
-      if (setupMod) setupMod.classList.add('hidden');
-      const webcamMod = clone.querySelector('#webcamModal');
-      if (webcamMod) webcamMod.classList.add('hidden');
-      const toastEl = clone.querySelector('#toast');
-      if (toastEl) toastEl.classList.add('hidden');
-
-      ['lifts', 'webcams', 'meteo', 'clouds'].forEach(t => {
-        const sec = clone.querySelector(`#tab-${t}`);
-        if (sec) sec.classList.toggle('hidden', t !== 'lifts');
-        const nav = clone.querySelector(`#nav-${t}`);
-        if (nav) {
-          nav.classList.toggle('text-sky-400', t === 'lifts');
-          nav.classList.toggle('text-slate-400', t !== 'lifts');
-        }
-      });
-
-      // Remove any preview-environment injected scripts or tokens before exporting
       clone.querySelectorAll('script').forEach(s => {
-        const src = s.getAttribute('src') || '';
-        const txt = s.textContent || '';
-        if (txt.includes('AIza') || src.includes('gstatic') || src.includes('googleapis')) {
-          s.remove();
-        }
+        if (s.textContent && s.textContent.includes('AIza')) s.remove();
       });
-      const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const setupModal = clone.querySelector('#setupModal');
+      if (setupModal) setupModal.classList.add('hidden');
+      const webcamModal = clone.querySelector('#webcamModal');
+      if (webcamModal) webcamModal.classList.add('hidden');
+
+      ['lifts', 'webcams', 'meteo', 'clouds'].forEach(id => {
+        const sec = clone.querySelector(`#tab-${id}`);
+        if (sec) sec.classList.toggle('hidden', id !== 'lifts');
+      });
+
+      const cleanHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([cleanHtml], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1668,166 +1565,41 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Saubere index.html heruntergeladen ✓');
+      showToast('Saubere index.html heruntergeladen');
     }
 
-    function getPythonServerCode() {
-      return `import http.server, socketserver, urllib.request, urllib.parse, json, re, socket
-
-PORT = 8765
-UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
-SOURCE_URL = "https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht"
-WEBCAMS_PAGE = "https://arosalenzerheide.swiss/de/Lenzerheide/Aktuell/Webcams"
-AROSA_SKIP = ("arosa", "hörnli-express", "hoernli", "carmenna", "plattenhorn", "tschuggen", "brüggerhorn", "kulm", "weisshornbahn")
-
-WEBCAM_SLUGS = {
-    "alpstaetz": ("alpstaetz", "alp stätz", "stätz"),
-    "rothorn": ("rothorn", "parpaner rothorn"),
-    "scalottas": ("scalottas", "piz scalottas"),
-    "talstation": ("talstation", "canols")
-}
-
-class Handler(http.server.SimpleHTTPRequestHandler):
-    def do_HEAD(self):
-        if self.path.startswith(("/proxy/", "/api/")):
-            self.send_response(200)
-            self.end_headers()
-        else:
-            super().do_HEAD()
-
-    def do_GET(self):
-        parsed = urllib.parse.urlparse(self.path)
-        path = parsed.path
-        qs = ("?" + parsed.query) if parsed.query else ""
-        params = urllib.parse.parse_qs(parsed.query)
-        if path == "/api/lifts":
-            self.serve_lifts()
-        elif path == "/proxy/webcam":
-            cam_id = params.get("cam", ["alpstaetz"])[0]
-            self.proxy_webcam(cam_id)
-        elif path == "/proxy/meteo":
-            self.proxy_search_ch("https://search.ch/meteo/lenzerheide-lai")
-        elif path == "/proxy/clouds":
-            self.proxy_search_ch("https://search.ch/meteo/cloud/Lenzerheide-Lai")
-        elif path.startswith(("/meteo/", "/img/", "/js/", "/css/", "/tiles/", "/api/")):
-            self.proxy_asset("https://search.ch" + path + qs)
-        else:
-            super().do_GET()
-
-    def proxy_webcam(self, cam_id):
-        slugs = WEBCAM_SLUGS.get(cam_id, (cam_id,))
-        candidates = []
-        # 1. Versucht Live-Bild-URL direkt aus der offiziellen Lenzerheide Webcam-Seite aufzulösen
-        try:
-            req = urllib.request.Request(WEBCAMS_PAGE, headers={"User-Agent": UA})
-            html = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore")
-            for img_url in re.findall(r'https?://[^"\\'>\\s]+\\.(?:jpg|jpeg|png)(?:\\?[^"\\'>\\s]*)?', html, flags=re.I):
-                if any(s in img_url.lower() for s in slugs):
-                    candidates.append(img_url)
-        except Exception:
-            pass
-        # 2. Ergänzt direkte Roundshot-Snapshot-Endpunkte
-        primary_slug = slugs[0]
-        candidates.extend([
-            f"https://lenzerheide.roundshot.com/{primary_slug}/thumbnail.jpg",
-            f"https://lenzerheide.roundshot.com/{primary_slug}/default.jpg",
-            f"https://backend.roundshot.com/cams/{primary_slug}/default"
-        ])
-        for url in candidates:
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://arosalenzerheide.swiss/"})
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    data = resp.read()
-                    ctype = resp.headers.get("Content-Type", "image/jpeg")
-                    if data and len(data) > 1500 and "image" in ctype:
-                        self.send_response(200)
-                        self.send_header("Content-Type", ctype)
-                        self.send_header("Cache-Control", "no-store")
-                        self.send_header("Access-Control-Allow-Origin", "*")
-                        self.end_headers()
-                        self.wfile.write(data)
-                        return
-            except Exception:
-                continue
-        self.send_response(404)
-        self.end_headers()
-
-    def proxy_asset(self, target_url):
-        try:
-            req = urllib.request.Request(target_url, headers={"User-Agent": UA, "Referer": "https://search.ch/"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = resp.read()
-                ctype = resp.headers.get("Content-Type", "application/octet-stream")
-            self.send_response(200)
-            self.send_header("Content-Type", ctype)
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.end_headers()
-            self.wfile.write(data)
-        except Exception:
-            self.send_response(404)
-            self.end_headers()
-
-    def proxy_search_ch(self, target_url):
-        try:
-            req = urllib.request.Request(target_url, headers={"User-Agent": UA})
-            html = urllib.request.urlopen(req, timeout=10).read().decode("utf-8", "ignore")
-            inject = '<style>header,nav,footer,.s-header,.s-footer,.ad-banner,[id*="ad"]{display:none!important;}body{margin:0!important;background:#070b14!important;}</style>'
-            html = re.sub(r"(<head[^>]*>)", r"\\1" + inject, html, count=1, flags=re.I)
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(html.encode("utf-8"))
-        except Exception as e:
-            self.send_response(502)
-            self.end_headers()
-            self.wfile.write(f"Proxy Fehler: {e}".encode("utf-8"))
-
-    def serve_lifts(self):
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.end_headers()
-        try:
-            req = urllib.request.Request(SOURCE_URL, headers={"User-Agent": UA})
-            html = urllib.request.urlopen(req, timeout=8).read().decode("utf-8", "ignore")
-            lifts = []
-            for m in re.finditer(r'(?is)<tr[^>]*>(.*?)</tr>', html):
-                row = re.sub(r'\\s+', ' ', re.sub(r'<[^>]+>', ' ', m.group(1))).strip()
-                if any(k in row.lower() for k in ("bahn", "lift", "rothorn", "scalottas", "stätz", "motta", "heimberg", "urden")):
-                    if not any(a in row.lower() for a in AROSA_SKIP):
-                        status = "open" if "offen" in row.lower() else ("standby" if "bereitschaft" in row.lower() else "closed")
-                        sector = "east" if any(e in row.lower() for e in ("rothorn", "motta", "heimberg", "weisshorn", "urden")) else "west"
-                        lifts.append({"name": row[:48], "route": "Lenzerheide Live", "sector": sector, "type": "LIVE", "elevation": "Lenzerheide", "status": status})
-            self.wfile.write(json.dumps({"lifts": lifts[:22]}).encode("utf-8"))
-        except Exception as e:
-            self.wfile.write(json.dumps({"lifts": [], "error": str(e)}).encode("utf-8"))
-
-ip = socket.gethostbyname(socket.gethostname())
-print(f"Lenzerheide Live läuft auf: http://{ip}:{PORT}")
-with socketserver.TCPServer(("", PORT), Handler) as httpd:
-    httpd.serve_forever()`;
+    async function refreshAllData(manual = false) {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('animate-spin');
+      await Promise.all([
+        fetchLiveLifts(manual),
+        fetchOpenMeteoData()
+      ]);
+      renderWebcams();
+      if (icon) setTimeout(() => icon.classList.remove('animate-spin'), 450);
     }
 
-    function copyPythonScript() {
-      const box = document.getElementById('pythonScriptBox');
-      box.select();
-      box.setSelectionRange(0, 99999);
-      document.execCommand('copy');
-      const btn = document.getElementById('copyPyBtn');
-      btn.textContent = 'Kopiert ✓';
-      showToast('server.py in Zwischenablage kopiert');
-      setTimeout(() => { btn.textContent = 'Code kopieren'; }, 2000);
-    }
+    // =========================================================================
+    // 9. BOOTSTRAP ON LOAD & VISIBILITY RESUME (iPhone Home Screen App)
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('officialLiftsLink').href = URLS.liftsSource;
+      document.getElementById('officialWebcamsLink').href = URLS.webcamsSource;
+      document.getElementById('meteoExternalLink').href = URLS.meteoDaily;
+      document.getElementById('cloudsExternalLink').href = URLS.meteoCloud;
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2600);
-    }
+      renderLifts();
+      renderWebcams();
+      initWeatherViews();
+      fetchLiveLifts(false);
+
+      // Auto-refresh whenever the user re-opens the PWA on iPhone
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          refreshAllData(false);
+        }
+      });
+    });
   </script>
 </body>
 </html>
