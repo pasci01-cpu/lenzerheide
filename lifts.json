@@ -1,0 +1,1097 @@
+{
+  "updated": "2026-12-11T16:37:52.294Z",
+  "lifts": [
+    {
+      "name": "Weisshorn 1. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn 1. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn 1. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn 1. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn 1. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:20-16:20",
+      "status": "closed"
+    },
+    {
+      "name": "Weisshorn 2. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn 2. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn 2. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn 2. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:10",
+      "status": "closed"
+    },
+    {
+      "name": "Hörnli-Express",
+      "status": "open"
+    },
+    {
+      "name": "Hörnli-Express",
+      "status": "open"
+    },
+    {
+      "name": "Hörnli-Express",
+      "status": "open"
+    },
+    {
+      "name": "Hörnli-Express",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:40-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Urdenbahn",
+      "status": "open"
+    },
+    {
+      "name": "Urdenbahn",
+      "status": "open"
+    },
+    {
+      "name": "Urdenbahn",
+      "status": "open"
+    },
+    {
+      "name": "Urdenbahn",
+      "status": "open"
+    },
+    {
+      "name": "Urdenbahn",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:15",
+      "status": "closed"
+    },
+    {
+      "name": "Hörnli",
+      "status": "open"
+    },
+    {
+      "name": "Hörnli",
+      "status": "open"
+    },
+    {
+      "name": "Hörnli",
+      "status": "open"
+    },
+    {
+      "name": "Hörnli",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Plattenhorn",
+      "status": "open"
+    },
+    {
+      "name": "Plattenhorn",
+      "status": "open"
+    },
+    {
+      "name": "Plattenhorn",
+      "status": "open"
+    },
+    {
+      "name": "Plattenhorn",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Carmenna",
+      "status": "open"
+    },
+    {
+      "name": "Carmenna",
+      "status": "open"
+    },
+    {
+      "name": "Carmenna",
+      "status": "open"
+    },
+    {
+      "name": "Carmenna",
+      "status": "open"
+    },
+    {
+      "name": "Carmenna",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Kulm",
+      "status": "open"
+    },
+    {
+      "name": "Kulm",
+      "status": "open"
+    },
+    {
+      "name": "Kulm",
+      "status": "open"
+    },
+    {
+      "name": "Kulm",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:20-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Ried",
+      "status": "open"
+    },
+    {
+      "name": "Ried",
+      "status": "open"
+    },
+    {
+      "name": "Ried",
+      "status": "open"
+    },
+    {
+      "name": "Ried",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 09:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Tschuggen Ost",
+      "status": "open"
+    },
+    {
+      "name": "Tschuggen Ost",
+      "status": "open"
+    },
+    {
+      "name": "Tschuggen Ost",
+      "status": "open"
+    },
+    {
+      "name": "Tschuggen Ost",
+      "status": "open"
+    },
+    {
+      "name": "Tschuggen Ost",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:20-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Brüggerhorn",
+      "status": "open"
+    },
+    {
+      "name": "Brüggerhorn",
+      "status": "open"
+    },
+    {
+      "name": "Brüggerhorn",
+      "status": "open"
+    },
+    {
+      "name": "Brüggerhorn",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Tomeli",
+      "status": "open"
+    },
+    {
+      "name": "Tomeli",
+      "status": "open"
+    },
+    {
+      "name": "Tomeli",
+      "status": "open"
+    },
+    {
+      "name": "Tomeli",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Tschuggen West",
+      "status": "open"
+    },
+    {
+      "name": "Tschuggen West",
+      "status": "open"
+    },
+    {
+      "name": "Tschuggen West",
+      "status": "open"
+    },
+    {
+      "name": "Tschuggen West",
+      "status": "open"
+    },
+    {
+      "name": "Tschuggen West",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Prätschli",
+      "status": "open"
+    },
+    {
+      "name": "Prätschli",
+      "status": "open"
+    },
+    {
+      "name": "Prätschli",
+      "status": "open"
+    },
+    {
+      "name": "Prätschli",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Tgantieni",
+      "status": "open"
+    },
+    {
+      "name": "Tgantieni",
+      "status": "open"
+    },
+    {
+      "name": "Tgantieni",
+      "status": "open"
+    },
+    {
+      "name": "Tgantieni",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Scalottas",
+      "status": "open"
+    },
+    {
+      "name": "Scalottas",
+      "status": "open"
+    },
+    {
+      "name": "Scalottas",
+      "status": "open"
+    },
+    {
+      "name": "Scalottas",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:40-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Fadail 1",
+      "status": "open"
+    },
+    {
+      "name": "Fadail 1",
+      "status": "open"
+    },
+    {
+      "name": "Fadail 1",
+      "status": "open"
+    },
+    {
+      "name": "Fadail 1",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Fadail 2",
+      "status": "open"
+    },
+    {
+      "name": "Fadail 2",
+      "status": "open"
+    },
+    {
+      "name": "Fadail 2",
+      "status": "open"
+    },
+    {
+      "name": "Fadail 2",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Pedra Grossa",
+      "status": "open"
+    },
+    {
+      "name": "Pedra Grossa",
+      "status": "open"
+    },
+    {
+      "name": "Pedra Grossa",
+      "status": "open"
+    },
+    {
+      "name": "Pedra Grossa",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Proschieri",
+      "status": "open"
+    },
+    {
+      "name": "Proschieri",
+      "status": "open"
+    },
+    {
+      "name": "Proschieri",
+      "status": "open"
+    },
+    {
+      "name": "Proschieri",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Stätzertäli",
+      "status": "open"
+    },
+    {
+      "name": "Stätzertäli",
+      "status": "open"
+    },
+    {
+      "name": "Stätzertäli",
+      "status": "open"
+    },
+    {
+      "name": "Stätzertäli",
+      "status": "open"
+    },
+    {
+      "name": "Stätzertäli",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Obertor",
+      "status": "open"
+    },
+    {
+      "name": "Obertor",
+      "status": "open"
+    },
+    {
+      "name": "Obertor",
+      "status": "open"
+    },
+    {
+      "name": "Obertor",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Panoramabahn Heidbüel",
+      "status": "open"
+    },
+    {
+      "name": "Panoramabahn Heidbüel",
+      "status": "open"
+    },
+    {
+      "name": "Panoramabahn Heidbüel",
+      "status": "open"
+    },
+    {
+      "name": "Panoramabahn Heidbüel",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Heimberg",
+      "status": "open"
+    },
+    {
+      "name": "Heimberg",
+      "status": "open"
+    },
+    {
+      "name": "Heimberg",
+      "status": "open"
+    },
+    {
+      "name": "Heimberg",
+      "status": "open"
+    },
+    {
+      "name": "Heimberg",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Motta",
+      "status": "open"
+    },
+    {
+      "name": "Motta",
+      "status": "open"
+    },
+    {
+      "name": "Motta",
+      "status": "open"
+    },
+    {
+      "name": "Motta",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:40-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Urdenfürggli",
+      "status": "open"
+    },
+    {
+      "name": "Urdenfürggli",
+      "status": "open"
+    },
+    {
+      "name": "Urdenfürggli",
+      "status": "open"
+    },
+    {
+      "name": "Urdenfürggli",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:45-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Pradafenz",
+      "status": "open"
+    },
+    {
+      "name": "Pradafenz",
+      "status": "open"
+    },
+    {
+      "name": "Pradafenz",
+      "status": "open"
+    },
+    {
+      "name": "Pradafenz",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Crestas",
+      "status": "open"
+    },
+    {
+      "name": "Crestas",
+      "status": "open"
+    },
+    {
+      "name": "Crestas",
+      "status": "open"
+    },
+    {
+      "name": "Crestas",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:20-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Gertrud",
+      "status": "open"
+    },
+    {
+      "name": "Gertrud",
+      "status": "open"
+    },
+    {
+      "name": "Gertrud",
+      "status": "open"
+    },
+    {
+      "name": "Gertrud",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:40-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Lavoz",
+      "status": "open"
+    },
+    {
+      "name": "Lavoz",
+      "status": "open"
+    },
+    {
+      "name": "Lavoz",
+      "status": "open"
+    },
+    {
+      "name": "Lavoz",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:40-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Valbella",
+      "status": "open"
+    },
+    {
+      "name": "Valbella",
+      "status": "open"
+    },
+    {
+      "name": "Valbella",
+      "status": "open"
+    },
+    {
+      "name": "Valbella",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Cumascheals",
+      "status": "open"
+    },
+    {
+      "name": "Cumascheals",
+      "status": "open"
+    },
+    {
+      "name": "Cumascheals",
+      "status": "open"
+    },
+    {
+      "name": "Cumascheals",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:40-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Stätzerhorn",
+      "status": "open"
+    },
+    {
+      "name": "Stätzerhorn",
+      "status": "open"
+    },
+    {
+      "name": "Stätzerhorn",
+      "status": "open"
+    },
+    {
+      "name": "Stätzerhorn",
+      "status": "open"
+    },
+    {
+      "name": "Stätzerhorn",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Pradaschier",
+      "status": "open"
+    },
+    {
+      "name": "Pradaschier",
+      "status": "open"
+    },
+    {
+      "name": "Pradaschier",
+      "status": "open"
+    },
+    {
+      "name": "Pradaschier",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Windegga",
+      "status": "open"
+    },
+    {
+      "name": "Windegga",
+      "status": "open"
+    },
+    {
+      "name": "Windegga",
+      "status": "open"
+    },
+    {
+      "name": "Windegga",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Rothorn 1. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Rothorn 1. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Rothorn 1. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Rothorn 1. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Rothorn 2. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Rothorn 2. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Rothorn 2. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Rothorn 2. Sektion",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:40-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Scharmoin",
+      "status": "open"
+    },
+    {
+      "name": "Scharmoin",
+      "status": "open"
+    },
+    {
+      "name": "Scharmoin",
+      "status": "open"
+    },
+    {
+      "name": "Scharmoin",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:40-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Crappa Grossa",
+      "status": "open"
+    },
+    {
+      "name": "Crappa Grossa",
+      "status": "open"
+    },
+    {
+      "name": "Crappa Grossa",
+      "status": "open"
+    },
+    {
+      "name": "Crappa Grossa",
+      "status": "open"
+    },
+    {
+      "name": "Crappa Grossa",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:45-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Weisshorn Speed",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn Speed",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn Speed",
+      "status": "open"
+    },
+    {
+      "name": "Weisshorn Speed",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:40-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Fastatsch",
+      "status": "open"
+    },
+    {
+      "name": "Fastatsch",
+      "status": "open"
+    },
+    {
+      "name": "Fastatsch",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Dieschen",
+      "status": "open"
+    },
+    {
+      "name": "Dieschen",
+      "status": "open"
+    },
+    {
+      "name": "Dieschen",
+      "status": "open"
+    },
+    {
+      "name": "Dieschen",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:15",
+      "status": "closed"
+    },
+    {
+      "name": "Lantsch Lenz",
+      "status": "open"
+    },
+    {
+      "name": "Lantsch Lenz",
+      "status": "open"
+    },
+    {
+      "name": "Lantsch Lenz",
+      "status": "open"
+    },
+    {
+      "name": "Betriebszeiten: -",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:30-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 10:00-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 18:00-22:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 10:00-23:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:40",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-20:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 11:00-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 10:00-16:45",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 07:30-23:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-23:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 10:30-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 10:30-18:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 11:30-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:00-23:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 15:00-23:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: -",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: -",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:00-22:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-18:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-22:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:00-23:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 07:30-23:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 14:00-18:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 10:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:30-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 10:00-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:00-21:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 13:00-18:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 08:30-16:30",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 09:00-17:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 10:00-20:00",
+      "status": "closed"
+    },
+    {
+      "name": "Betriebszeiten: 10:30-17:00",
+      "status": "closed"
+    }
+  ]
+}
