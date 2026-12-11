@@ -1,0 +1,47 @@
+name: Update Lenzerheide Lifts
+on:
+  schedule:
+    - cron: '*/15 7-17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npx playwright install chromium && npm install playwright
+      - run: |
+          node -e '
+          const { chromium } = require("playwright");
+          const fs = require("fs");
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage();
+            await page.goto("https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#lifts", { waitUntil: "networkidle" });
+            await page.waitForTimeout(3500);
+            const lifts = await page.evaluate(() => {
+              const items = [];
+              document.querySelectorAll("li, tr, div").forEach(el => {
+                const t = (el.innerText || "").trim();
+                const h = el.innerHTML.toLowerCase();
+                if (t.length < 220 && t.includes("Betriebszeiten:")) {
+                  const name = t.split("\n")[0].trim();
+                  const status = h.includes("open") || h.includes("check") ? "open" : h.includes("prep") ? "standby" : "closed";
+                  items.push({ name, status });
+                }
+              });
+              return items;
+            });
+            fs.writeFileSync("lifts.json", JSON.stringify({ updated: new Date().toISOString(), lifts }, null, 2));
+            await browser.close();
+          })();
+          '
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add lifts.json && git commit -m "Update live lifts" || exit 0
+          git push
