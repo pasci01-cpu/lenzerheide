@@ -828,10 +828,14 @@
     const PILL_ACTIVE = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0';
     const PILL_INACTIVE = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
 
-    // "open" toggles the only-open filter; "all" / "east" / "west" choose the sector.
+    // "open" toggles the only-open filter; "east" / "west" choose the sector.
+    // "all" really shows everything: both sides, including closed lifts.
     function setLiftFilter(filter) {
       if (filter === 'open') onlyOpenLifts = !onlyOpenLifts;
-      else currentLiftSector = filter;
+      else {
+        currentLiftSector = filter;
+        if (filter === 'all') onlyOpenLifts = false;
+      }
       renderLifts();
     }
 
