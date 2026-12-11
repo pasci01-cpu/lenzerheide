@@ -911,77 +911,39 @@
     }
 
     function detectStatusFromElement(el) {
-      // Only inspect the exact table row (<tr>) or compact lift card (<= 260 chars), never broad wrapper divs
       const row = el.tagName === 'TR' ? el : el.closest('tr');
       const scope = row || el;
       const cleanText = (scope.textContent || '').replace(/\s+/g, ' ').trim();
       if (!row && cleanText.length > 260) return null;
 
-      // Ignore filter dropdowns or legend rows
-      if (scope.querySelector('select, option') || cleanText.toLowerCase().includes('legende')) {
-        return null;
+      // Exact infosnow.ch / MySwitzerland explicit state text
+      const zustandMatch = cleanText.match(/Zustand:\s*(Offen|Geschlossen|In Vorbereitung)/i);
+      if (zustandMatch) {
+        const st = zustandMatch[1].toLowerCase();
+        if (st === 'offen') return 'open';
+        if (st === 'in vorbereitung') return 'standby';
+        if (st === 'geschlossen') return 'closed';
       }
 
       const html = (scope.outerHTML || '').toLowerCase();
-
-      // 1. Bergfex exact status icon classes inside this specific row (icon-status0 vs icon-status1 vs icon-status2)
-      if (/icon[-_]status[-_]?0\b/.test(html) || html.includes('title="geschlossen"') || html.includes('alt="geschlossen"')) {
-        return 'closed';
-      }
-      if (/icon[-_]status[-_]?2\b/.test(html) || html.includes('title="in vorbereitung"') || html.includes('title="bereitschaft"')) {
-        return 'standby';
-      }
-      if (/icon[-_]status[-_]?1\b/.test(html) || html.includes('title="geöffnet"') || html.includes('title="offen"')) {
-        return 'open';
-      }
-
-      // 2. ArosaLenzerheide / MySwitzerland explicit status classes inside this specific item
-      if (
-        html.includes('status--closed') ||
-        html.includes('status-closed') ||
-        html.includes('icon-closed') ||
-        html.includes('is-closed') ||
-        html.includes('#closed') ||
-        html.includes('icon-cross')
-      ) {
-        return 'closed';
-      }
-
-      if (
-        html.includes('status--preparation') ||
-        html.includes('status--standby') ||
-        html.includes('icon-preparation')
-      ) {
-        return 'standby';
-      }
-
-      if (
-        html.includes('status--open') ||
-        html.includes('status-open') ||
-        html.includes('icon-open') ||
-        html.includes('is-open') ||
-        html.includes('#open') ||
-        html.includes('icon-check') ||
-        html.includes('#check')
-      ) {
-        return 'open';
-      }
+      if (html.includes('status--closed') || html.includes('status-closed')) return 'closed';
+      if (html.includes('status--preparation') || html.includes('status--standby')) return 'standby';
+      if (html.includes('status--open') || html.includes('status-open')) return 'open';
 
       return null;
     }
 
     function extractStatusesFromEmbeddedJson(rawHtml) {
       const statusMap = {};
-      // Match JSON objects containing a facility name and status/state field
       const jsonPattern = /"name"\s*:\s*"([^"]+)"[^}]{0,300}?"(?:status|state|operatingState)"\s*:\s*"?([a-zA-Z0-9_-]+)"?/gi;
       let match;
       while ((match = jsonPattern.exec(rawHtml)) !== null) {
         const rawName = match[1].toLowerCase();
         const rawState = match[2].toLowerCase();
         let mapped = null;
-        if (['open', 'opened', '1', 'true', 'running', 'offen'].includes(rawState)) mapped = 'open';
-        else if (['closed', '0', 'false', 'geschlossen'].includes(rawState)) mapped = 'closed';
-        else if (['preparation', 'standby', '2', 'vorbereitung'].includes(rawState)) mapped = 'standby';
+        if (['open', 'opened', 'running', 'offen'].includes(rawState)) mapped = 'open';
+        else if (['closed', 'geschlossen'].includes(rawState)) mapped = 'closed';
+        else if (['preparation', 'standby', 'vorbereitung'].includes(rawState)) mapped = 'standby';
 
         if (mapped) {
           for (const meta of LENZERHEIDE_LIFT_META) {
@@ -995,7 +957,6 @@
     }
 
     async function fetchLiveLifts(manual = false) {
-      // Official Arosa Lenzerheide Wintersportbericht & underlying infosnow.ch / MySwitzerland live feed
       const arosaUrl = 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht';
       const infosnowFeedUrl = 'https://snow.myswitzerland.com/schneebericht/arosa-lenzerheide-66/';
       const ts = Date.now();
@@ -1031,10 +992,16 @@
           } else {
             body = await res.text();
           }
-          if (body && body.length > 2000 && (body.toLowerCase().includes('lenzerheide') || body.toLowerCase().includes('stätzerhorn'))) {
+          // Must contain actual lift data (Zustand: or Betriebszeiten:) and not a bot/captcha page
+          if (
+            body &&
+            body.length > 3000 &&
+            (body.includes('Zustand:') || body.includes('Betriebszeiten:')) &&
+            body.toLowerCase().includes('stätzerhorn')
+          ) {
             return { kind: 'html', body, source: candidate.source };
           }
-          throw new Error('Invalid body');
+          throw new Error('Invalid or captcha body');
         } catch (err) {
           clearTimeout(timer);
           throw err;
@@ -1077,12 +1044,11 @@
         let detectedAny = false;
 
         if (result.source === 'infosnow') {
-          // Exact plain-text parsing of the official Arosa Lenzerheide / infosnow.ch Anlagen block
           const fullText = (doc.body ? doc.body.textContent : fetchedHtml).replace(/\s+/g, ' ');
           const anlagenStart = fullText.indexOf('Anlagen (heute offen/total)');
           const pisteStart = fullText.indexOf('Piste Details anzeigen', anlagenStart > -1 ? anlagenStart : 0);
           const liftsSectionText = anlagenStart > -1
-            ? fullText.slice(anlagenStart, pisteStart > anlagenStart ? pisteStart : anlagenStart + 12000)
+            ? fullText.slice(anlagenStart, pisteStart > anlagenStart ? pisteStart : anlagenStart + 14000)
             : fullText;
 
           const updated = liftsState.map(lift => {
@@ -1101,12 +1067,11 @@
             return {
               ...lift,
               hours: lift.elevation,
-              status: detectedStatus || (lift.status === 'loading' ? 'unknown' : lift.status)
+              status: detectedStatus || 'unknown'
             };
           });
           liftsState = sortLiftsByPriority(updated);
         } else {
-          // Direct arosalenzerheide.swiss HTML / embedded JSON parser
           const jsonStatuses = extractStatusesFromEmbeddedJson(fetchedHtml);
           const lenzerheideIdx = fetchedHtml.search(/<h[1-4][^>]*>\s*Lenzerheide\s*<\/h[1-4]>/i);
           const scopedHtml = lenzerheideIdx > -1 ? fetchedHtml.slice(lenzerheideIdx) : fetchedHtml;
@@ -1138,7 +1103,7 @@
             return {
               ...lift,
               hours: detectedHours || lift.elevation,
-              status: detectedStatus || (lift.status === 'loading' ? 'unknown' : lift.status)
+              status: detectedStatus || 'unknown'
             };
           });
           liftsState = sortLiftsByPriority(updated);
@@ -1151,7 +1116,7 @@
           if (badge) {
             badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
           }
-          if (manual) showToast('Live-Status von Arosa Lenzerheide geladen');
+          if (manual) showToast('Live-Status aktualisiert');
         } else {
           if (badgeText) badgeText.textContent = 'Quelle prüfen';
           if (manual) showToast('Bitte Quelle ↗ prüfen');
@@ -1160,7 +1125,7 @@
         liftsState = liftsState.map(l => ({
           ...l,
           hours: l.elevation,
-          status: l.status === 'loading' ? 'unknown' : l.status
+          status: 'unknown'
         }));
         const badgeText = document.getElementById('connectionBadgeText');
         if (badgeText) badgeText.textContent = 'Offline';
