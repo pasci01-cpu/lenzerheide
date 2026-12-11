@@ -730,14 +730,14 @@
       },
       {
         id: 'scalottas',
-        camId: '186',
+        camId: 'pizscalottas',
         name: 'Scalottas',
         elevation: "2'323 m",
         location: 'Westseite • Piz Scalottas',
-        temp: '-5°C',
-        roundshotUrl: 'https://lenzerheide.roundshot.com/scalottas/',
-        directImgUrl: 'https://backend.roundshot.com/cams/186/medium',
-        fullImgUrl: 'https://backend.roundshot.com/cams/186/default'
+        temp: '-4°C',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/pizscalottas/',
+        directImgUrl: 'https://lenzerheide.roundshot.com/pizscalottas/thumbnail.jpg',
+        fullImgUrl: 'https://lenzerheide.roundshot.com/pizscalottas/'
       },
       {
         id: 'talstation',
@@ -1003,15 +1003,17 @@
     }
 
     async function fetchLiveLifts(manual = false) {
-      const targetUrl = 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht';
+      const arosaUrl = 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht';
+      const bergfexUrl = 'https://www.bergfex.ch/lenzerheide/schneebericht/';
       const ts = Date.now();
       const proxyCandidates = [
-        { url: `./lifts.json?t=${ts}`, type: 'json' },
-        { url: `/api/lifts?t=${ts}`, type: 'text' },
-        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}&_=${ts}`, type: 'allorigins' },
-        { url: `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`, type: 'text' },
-        { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, type: 'text' },
-        { url: `https://thingproxy.freeboard.io/fetch/${targetUrl}`, type: 'text' }
+        { url: `./lifts.json?t=${ts}`, type: 'json', source: 'github' },
+        { url: `/api/lifts?t=${ts}`, type: 'text', source: 'local' },
+        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(bergfexUrl)}&_=${ts}`, type: 'allorigins', source: 'bergfex' },
+        { url: `https://corsproxy.io/?${encodeURIComponent(bergfexUrl)}`, type: 'text', source: 'bergfex' },
+        { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(bergfexUrl)}`, type: 'text', source: 'bergfex' },
+        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(arosaUrl)}&_=${ts}`, type: 'allorigins', source: 'arosa' },
+        { url: `https://corsproxy.io/?${encodeURIComponent(arosaUrl)}`, type: 'text', source: 'arosa' }
       ];
 
       async function tryFetchCandidate(candidate) {
@@ -1035,8 +1037,8 @@
           } else {
             body = await res.text();
           }
-          if (body && body.length > 2000 && body.toLowerCase().includes('lenzerheide')) {
-            return { kind: 'html', body };
+          if (body && body.length > 2000 && (body.toLowerCase().includes('lenzerheide') || body.toLowerCase().includes('stätzerhorn'))) {
+            return { kind: 'html', body, source: candidate.source };
           }
           throw new Error('Invalid body');
         } catch (err) {
@@ -1079,17 +1081,16 @@
       if (fetchedHtml) {
         const jsonStatuses = extractStatusesFromEmbeddedJson(fetchedHtml);
         const doc = new DOMParser().parseFromString(fetchedHtml, 'text/html');
-        // Slice only the Lenzerheide section so Arosa lifts are excluded (except Urdenbahn link)
         const lenzerheideIdx = fetchedHtml.search(/<h[1-4][^>]*>\s*Lenzerheide\s*<\/h[1-4]>/i);
-        const scopedHtml = lenzerheideIdx > -1 ? fetchedHtml.slice(lenzerheideIdx) : fetchedHtml;
+        const scopedHtml = (result.source === 'arosa' && lenzerheideIdx > -1) ? fetchedHtml.slice(lenzerheideIdx) : fetchedHtml;
         const scopedDoc = new DOMParser().parseFromString(scopedHtml, 'text/html');
 
         let detectedAny = false;
 
         const updated = liftsState.map(lift => {
           const meta = LENZERHEIDE_LIFT_META.find(m => m.key === lift.id.replace(/_/g, ' ')) || lift;
-          const searchDoc = lift.id.includes('urdenbahn') ? doc : scopedDoc;
-          const candidates = Array.from(searchDoc.querySelectorAll('li, tr, article, div, span, td'));
+          const searchDoc = (result.source === 'bergfex' || lift.id.includes('urdenbahn')) ? doc : scopedDoc;
+          const candidates = Array.from(searchDoc.querySelectorAll('tr, li, article, div, span, td'));
 
           let detectedStatus = jsonStatuses[meta.key] || null;
           let detectedHours = null;
@@ -1125,7 +1126,7 @@
           if (badge) {
             badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
           }
-          if (manual) showToast('Live-Status von arosalenzerheide.swiss geladen');
+          if (manual) showToast('Live-Status aktualisiert');
         } else {
           if (badgeText) badgeText.textContent = 'Quelle prüfen';
           if (manual) showToast('Seitenstruktur erkannt, bitte Quelle ↗ prüfen');
