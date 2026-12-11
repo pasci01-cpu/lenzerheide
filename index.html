@@ -878,11 +878,16 @@
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>Lädt…
             </span>`;
-        } else {
+        } else if (lift.status === 'closed') {
           badgeHtml = `
             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen
             </span>`;
+        } else {
+          badgeHtml = `
+            <a href="${URLS.liftsSource}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/15 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Live ↗
+            </a>`;
         }
 
         return `
@@ -999,24 +1004,23 @@
 
     async function fetchLiveLifts(manual = false) {
       const targetUrl = 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht';
+      const ts = Date.now();
       const proxyCandidates = [
-        { url: `/api/lifts`, type: 'text' },
-        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, type: 'allorigins' },
+        { url: `/api/lifts?t=${ts}`, type: 'text' },
+        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}&_=${ts}`, type: 'allorigins' },
+        { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}&_=${ts}`, type: 'text' },
         { url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, type: 'text' },
         { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, type: 'text' },
-        { url: `https://thingproxy.freeboard.io/fetch/${targetUrl}`, type: 'text' }
+        { url: `https://cors.bridged.cc/${targetUrl}`, type: 'text' }
       ];
 
-      let fetchedHtml = null;
-
-      for (const candidate of proxyCandidates) {
+      async function tryFetchCandidate(candidate) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 11000);
         try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 9000);
           const res = await fetch(candidate.url, { signal: controller.signal, cache: 'no-store' });
           clearTimeout(timer);
-          if (!res.ok) continue;
-
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           let body = '';
           if (candidate.type === 'allorigins') {
             const json = await res.json();
@@ -1024,14 +1028,21 @@
           } else {
             body = await res.text();
           }
-
           if (body && body.length > 2000 && body.toLowerCase().includes('lenzerheide')) {
-            fetchedHtml = body;
-            break;
+            return body;
           }
-        } catch (_) {
-          // Try next proxy
+          throw new Error('Invalid body');
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
         }
+      }
+
+      let fetchedHtml = null;
+      try {
+        fetchedHtml = await Promise.any(proxyCandidates.map(c => tryFetchCandidate(c)));
+      } catch (_) {
+        fetchedHtml = null;
       }
 
       const now = new Date();
