@@ -1614,7 +1614,24 @@ jobs:
     // =========================================================================
     // 9. BOOTSTRAP ON LOAD & VISIBILITY RESUME (iPhone Home Screen App)
     // =========================================================================
+    // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
+    // version with version.json (fetched uncached) and reload once if a newer one is published.
+    // When you change index.html, bump APP_VERSION here AND in version.json.
+    const APP_VERSION = '2026-12-11-2';
+    async function checkForAppUpdate() {
+      try {
+        const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const { version } = await res.json();
+        if (version && version !== APP_VERSION && sessionStorage.getItem('reloadedFor') !== version) {
+          sessionStorage.setItem('reloadedFor', version);   // avoid reload loops
+          location.replace(location.pathname + '?v=' + encodeURIComponent(version));
+        }
+      } catch (_) { /* offline: keep running the current version */ }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      checkForAppUpdate();
       document.getElementById('officialLiftsLink').href = URLS.liftsSource;
       document.getElementById('officialWebcamsLink').href = URLS.webcamsSource;
       document.getElementById('meteoExternalLink').href = URLS.meteoDaily;
@@ -1628,6 +1645,7 @@ jobs:
       // Auto-refresh whenever the user re-opens the PWA on iPhone
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
+          checkForAppUpdate();
           refreshAllData(false);
         }
       });
