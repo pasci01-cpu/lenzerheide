@@ -717,8 +717,16 @@
     let liftsState = [...INITIAL_LIFTS];
     // Two independent filters: sector (all / east / west) and "only open".
     // Default: west side, only open lifts.
-    let currentLiftSector = 'west';
-    let onlyOpenLifts = true;
+    const DEFAULT_LIFT_SECTOR = 'west';
+    const DEFAULT_ONLY_OPEN = true;
+    let currentLiftSector = DEFAULT_LIFT_SECTOR;
+    let onlyOpenLifts = DEFAULT_ONLY_OPEN;
+
+    function resetLiftFilters() {
+      currentLiftSector = DEFAULT_LIFT_SECTOR;
+      onlyOpenLifts = DEFAULT_ONLY_OPEN;
+      renderLifts();
+    }
 
     // =========================================================================
     // 3. NAVIGATION, TOAST & IFRAME HELPERS
@@ -1600,7 +1608,9 @@ jobs:
       showToast('update-lifts.yml heruntergeladen');
     }
 
+    // manual = user pressed ↻ or pulled down: also reset the lift filters to West + Offen.
     async function refreshAllData(manual = false) {
+      if (manual) resetLiftFilters();
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('animate-spin');
       await Promise.all([
@@ -1617,7 +1627,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-11-2';
+    const APP_VERSION = '2026-12-11-3';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -1630,8 +1640,42 @@ jobs:
       } catch (_) { /* offline: keep running the current version */ }
     }
 
+    // Pull-to-refresh: the iOS home-screen app has none of its own.
+    function initPullToRefresh() {
+      const THRESHOLD = 70;
+      const pill = document.createElement('div');
+      pill.id = 'pullToRefresh';
+      pill.className = 'fixed left-1/2 z-50 px-3 py-1.5 rounded-full bg-slate-800/95 text-white text-xs font-semibold border border-white/15 shadow-xl pointer-events-none transition-opacity';
+      pill.style.cssText = 'top: calc(var(--sat) + 64px); transform: translateX(-50%); opacity: 0;';
+      document.body.appendChild(pill);
+      let startY = null, startX = 0, dy = 0, pulling = false;
+      window.addEventListener('touchstart', e => {
+        if (window.scrollY > 0 || e.touches.length !== 1) { startY = null; return; }
+        startY = e.touches[0].clientY; startX = e.touches[0].clientX; dy = 0; pulling = false;
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (startY === null) return;
+        dy = e.touches[0].clientY - startY;
+        const dx = Math.abs(e.touches[0].clientX - startX);
+        if (!pulling && (dy < 10 || dx > dy)) { if (dx > dy) startY = null; return; } // ignore horizontal swipes
+        pulling = true;
+        pill.textContent = dy > THRESHOLD ? '↻ Loslassen zum Aktualisieren' : '↓ Zum Aktualisieren ziehen';
+        pill.style.opacity = String(Math.min(1, dy / THRESHOLD));
+      }, { passive: true });
+      window.addEventListener('touchend', () => {
+        if (pulling && dy > THRESHOLD) {
+          pill.textContent = 'Aktualisiere…';
+          refreshAllData(true).finally(() => { pill.style.opacity = '0'; });
+        } else {
+          pill.style.opacity = '0';
+        }
+        startY = null; pulling = false; dy = 0;
+      }, { passive: true });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       checkForAppUpdate();
+      initPullToRefresh();
       document.getElementById('officialLiftsLink').href = URLS.liftsSource;
       document.getElementById('officialWebcamsLink').href = URLS.webcamsSource;
       document.getElementById('meteoExternalLink').href = URLS.meteoDaily;
