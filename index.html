@@ -756,7 +756,10 @@
     ];
 
     let liftsState = [...INITIAL_LIFTS];
-    let currentLiftFilter = 'all';
+    // Two independent filters: sector (all / east / west) and "only open".
+    // Default: west side, only open lifts.
+    let currentLiftSector = 'west';
+    let onlyOpenLifts = true;
 
     // =========================================================================
     // 3. NAVIGATION, TOAST & IFRAME HELPERS
@@ -822,15 +825,23 @@
     // =========================================================================
     // 4. LENZERHEIDE LIFTS RENDERING & LIVE PARSER (NO AROSA)
     // =========================================================================
+    const PILL_ACTIVE = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0';
+    const PILL_INACTIVE = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
+
+    // "open" toggles the only-open filter; "all" / "east" / "west" choose the sector.
     function setLiftFilter(filter) {
-      currentLiftFilter = filter;
-      document.querySelectorAll('.filter-pill').forEach(btn => {
-        const active = btn.dataset.filter === filter;
-        btn.className = active
-          ? 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0'
-          : 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
-      });
+      if (filter === 'open') onlyOpenLifts = !onlyOpenLifts;
+      else currentLiftSector = filter;
       renderLifts();
+    }
+
+    function updateFilterPills() {
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const f = btn.dataset.filter;
+        const active = f === 'open' ? onlyOpenLifts : f === currentLiftSector;
+        btn.className = active ? PILL_ACTIVE : PILL_INACTIVE;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
     }
 
     function renderLifts() {
@@ -848,17 +859,17 @@
       if (kpiTotal) kpiTotal.textContent = totalCount;
       if (allBtn) allBtn.textContent = `Alle (${totalCount})`;
 
+      updateFilterPills();
       const filtered = sorted.filter(lift => {
-        if (currentLiftFilter === 'open') return lift.status === 'open';
-        if (currentLiftFilter === 'east') return lift.sector === 'east';
-        if (currentLiftFilter === 'west') return lift.sector === 'west';
+        if (onlyOpenLifts && lift.status !== 'open') return false;
+        if (currentLiftSector !== 'all' && lift.sector !== currentLiftSector) return false;
         return true;
       });
 
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
-            Keine Anlagen für diesen Filter gefunden.
+            ${onlyOpenLifts ? 'Zurzeit keine offenen Anlagen für diesen Filter. Tippe auf «Nur Offen», um alle zu sehen.' : 'Keine Anlagen für diesen Filter gefunden.'}
           </div>
         `;
         return;
