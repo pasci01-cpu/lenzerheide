@@ -551,6 +551,9 @@
           <button onclick="downloadIndexHtml()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
             <span>⬇ Fertige index.html herunterladen</span>
           </button>
+          <button onclick="downloadWorkflowYaml()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/25 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>⬇ Optional: update-lifts.yml (GitHub Auto-Sync)</span>
+          </button>
         </div>
 
         <!-- Step 2: Live Data Mode -->
@@ -909,9 +912,20 @@
 
     function detectStatusFromElement(el) {
       // Inspect the element and its immediate wrapper/siblings for status icons, classes, or colors
-      const scope = el.closest('li, tr, article, [class*="lift"], [class*="facility"], [class*="item"]') || el;
+      const scope = el.closest('tr, li, article, [class*="lift"], [class*="facility"], [class*="item"]') || el;
       const html = (scope.outerHTML || '').toLowerCase();
       const text = (scope.textContent || '').toLowerCase();
+
+      // 0. Bergfex / MySwitzerland numeric status icons (icon-status-1 = open, icon-status-0 = closed, icon-status-2 = standby)
+      if (html.includes('icon-status-1') || html.includes('icon_status_1') || html.includes('status-1') || html.includes('title="geöffnet"') || html.includes('title="offen"')) {
+        return 'open';
+      }
+      if (html.includes('icon-status-0') || html.includes('icon_status_0') || html.includes('status-0') || html.includes('title="geschlossen"')) {
+        return 'closed';
+      }
+      if (html.includes('icon-status-2') || html.includes('icon_status_2') || html.includes('status-2') || html.includes('title="in vorbereitung"')) {
+        return 'standby';
+      }
 
       // 1. Check explicit closed markers first
       if (
@@ -928,7 +942,7 @@
         return 'closed';
       }
 
-      // 2. Check standby / preparation markers
+      // 3. Check standby / preparation markers
       if (
         html.includes('status--preparation') ||
         html.includes('status--standby') ||
@@ -941,7 +955,7 @@
         return 'standby';
       }
 
-      // 3. Check open markers (classes, SVG use hrefs, green colors, checkmarks)
+      // 4. Check open markers (classes, SVG use hrefs, green colors, checkmarks)
       if (
         html.includes('status--open') ||
         html.includes('status-open') ||
@@ -960,7 +974,7 @@
         return 'open';
       }
 
-      // 4. Inspect inline SVG fill/stroke colors (green vs red vs yellow)
+      // 5. Inspect inline SVG fill/stroke colors (green vs red vs yellow)
       const svgs = scope.querySelectorAll('svg, img, span[class*="status"], i[class*="status"]');
       for (const node of svgs) {
         const attr = ((node.getAttribute('class') || '') + ' ' + (node.getAttribute('src') || '') + ' ' + (node.getAttribute('style') || '')).toLowerCase();
@@ -1009,11 +1023,12 @@
       const proxyCandidates = [
         { url: `./lifts.json?t=${ts}`, type: 'json', source: 'github' },
         { url: `/api/lifts?t=${ts}`, type: 'text', source: 'local' },
+        { url: `https://corsproxy.io/?url=${encodeURIComponent(bergfexUrl)}`, type: 'text', source: 'bergfex' },
+        { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(bergfexUrl)}&_=${ts}`, type: 'text', source: 'bergfex' },
         { url: `https://api.allorigins.win/get?url=${encodeURIComponent(bergfexUrl)}&_=${ts}`, type: 'allorigins', source: 'bergfex' },
-        { url: `https://corsproxy.io/?${encodeURIComponent(bergfexUrl)}`, type: 'text', source: 'bergfex' },
         { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(bergfexUrl)}`, type: 'text', source: 'bergfex' },
-        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(arosaUrl)}&_=${ts}`, type: 'allorigins', source: 'arosa' },
-        { url: `https://corsproxy.io/?${encodeURIComponent(arosaUrl)}`, type: 'text', source: 'arosa' }
+        { url: `https://corsproxy.io/?url=${encodeURIComponent(arosaUrl)}`, type: 'text', source: 'arosa' },
+        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(arosaUrl)}&_=${ts}`, type: 'allorigins', source: 'arosa' }
       ];
 
       async function tryFetchCandidate(candidate) {
@@ -1686,6 +1701,67 @@ with socketserver.TCPServer(("", PORT), Handler) as httpd:
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('Saubere index.html heruntergeladen');
+    }
+
+    function downloadWorkflowYaml() {
+      const yamlContent = `name: Update Lenzerheide Lifts
+on:
+  schedule:
+    - cron: '*/15 7-17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npx playwright install chromium && npm install playwright
+      - run: |
+          node -e '
+          const { chromium } = require("playwright");
+          const fs = require("fs");
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage();
+            await page.goto("https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#lifts", { waitUntil: "networkidle" });
+            await page.waitForTimeout(3500);
+            const lifts = await page.evaluate(() => {
+              const items = [];
+              document.querySelectorAll("li, tr, div").forEach(el => {
+                const t = (el.innerText || "").trim();
+                const h = el.innerHTML.toLowerCase();
+                if (t.length < 220 && t.includes("Betriebszeiten:")) {
+                  const name = t.split("\\n")[0].trim();
+                  const status = h.includes("open") || h.includes("check") ? "open" : h.includes("prep") ? "standby" : "closed";
+                  items.push({ name, status });
+                }
+              });
+              return items;
+            });
+            fs.writeFileSync("lifts.json", JSON.stringify({ updated: new Date().toISOString(), lifts }, null, 2));
+            await browser.close();
+          })();
+          '
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add lifts.json && git commit -m "Update live lifts" || exit 0
+          git push
+`;
+      const blob = new Blob([yamlContent], { type: 'text/yaml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'update-lifts.yml';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('update-lifts.yml heruntergeladen');
     }
 
     async function refreshAllData(manual = false) {
