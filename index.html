@@ -1023,12 +1023,16 @@
       if (result && result.kind === 'json') {
         const map = {};
         result.data.lifts.forEach(item => {
-          map[(item.key || item.name || '').toLowerCase()] = item;
+          map[(item.key || item.name || '').toLowerCase().trim()] = item;
         });
+        // Exact name match: "contains" would e.g. match Arosa's "Weisshorn 1. Sektion" for "weisshorn".
+        const SOURCE_NAMES = { 'weisshorn': 'weisshorn speed', 'rothorn 1': 'rothorn 1. sektion', 'rothorn 2': 'rothorn 2. sektion' };
         liftsState = sortLiftsByPriority(liftsState.map(lift => {
           const key = lift.id.replace(/_/g, ' ');
-          const match = Object.values(map).find(m => (m.name || '').toLowerCase().includes(key));
-          return match ? { ...lift, status: match.status, hours: match.hours || lift.elevation } : lift;
+          const match = map[SOURCE_NAMES[key] || key];
+          return match
+            ? { ...lift, status: match.status || 'unknown', hours: match.hours || lift.elevation }
+            : { ...lift, status: 'unknown', hours: lift.elevation };
         }));
         document.getElementById('connectionBadgeText').textContent = 'Live';
         document.getElementById('connectionBadge').className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
