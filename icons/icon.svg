@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1a3d"/>
+      <stop offset="0.55" stop-color="#1b5fb4"/>
+      <stop offset="1" stop-color="#6cc0f4"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff6d6"/>
+      <stop offset="0.55" stop-color="#ffd978" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffd978" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="snowL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e3edf8"/>
+    </linearGradient>
+    <linearGradient id="snowR" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9daee"/>
+      <stop offset="1" stop-color="#9fbbdc"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="770" cy="250" r="170" fill="url(#sun)"/>
+  <circle cx="770" cy="250" r="62" fill="#fff4cf"/>
+  <!-- distant range -->
+  <path d="M0 700 L150 560 L250 630 L360 520 L470 640 L0 1024 Z" fill="#2f69b0" opacity="0.75"/>
+  <path d="M600 640 L760 530 L880 610 L1024 520 L1024 1024 L560 1024 Z" fill="#2f69b0" opacity="0.75"/>
+  <!-- main peak -->
+  <path d="M60 1024 L520 300 L980 1024 Z" fill="url(#snowL)"/>
+  <path d="M520 300 L980 1024 L660 1024 L610 820 L640 700 L560 520 Z" fill="url(#snowR)"/>
+  <!-- rock bands -->
+  <path d="M520 300 L470 380 L505 372 L540 420 L560 360 Z" fill="#0f2d57" opacity="0.18"/>
+  <!-- left shoulder -->
+  <path d="M-60 1024 L230 660 L520 1024 Z" fill="#f2f7fc"/>
+  <path d="M230 660 L520 1024 L380 1024 L330 860 Z" fill="#c9daee"/>
+  <!-- cable car -->
+  <line x1="30" y1="660" x2="498" y2="330" stroke="#0a1a3d" stroke-width="14" stroke-linecap="round"/>
+  <line x1="262" y1="497" x2="262" y2="548" stroke="#0a1a3d" stroke-width="12" stroke-linecap="round"/>
+  <rect x="212" y="542" width="100" height="78" rx="20" fill="#e11d48"/>
+  <rect x="230" y="558" width="64" height="26" rx="8" fill="#ffe4ea"/>
+</svg>

@@ -12,6 +12,9 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#090d16" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <title>Lenzerheide Live • Ski & Weather</title>
 
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -167,12 +170,8 @@
   <header class="glass-header sticky top-0 z-40 safe-top px-4 pb-3">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Alpine Peak Emblem -->
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 19l6.5-11 4.5 7 3-4.5L21 19H3z" />
-          </svg>
-        </div>
+        <!-- App logo (same artwork as the home screen icon) -->
+        <img src="icons/icon.svg" alt="" width="36" height="36" class="w-9 h-9 rounded-[10px] shadow-lg shadow-sky-900/40 ring-1 ring-white/10 shrink-0" />
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-base font-extrabold tracking-tight text-white truncate">Lenzerheide Live</h1>
@@ -234,7 +233,7 @@
             Alle (18)
           </button>
           <button data-filter="open" onclick="setLiftFilter('open')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
-            Nur Offen
+            Offen
           </button>
           <button data-filter="east" onclick="setLiftFilter('east')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
             Ost (Rothorn)
@@ -245,18 +244,11 @@
         </div>
       </div>
 
-      <!-- Info Banner about Source & Local Proxy -->
-      <div class="rounded-2xl bg-slate-900/90 border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-        <div class="text-slate-300 leading-snug">
-          <span class="font-semibold text-sky-400">Filter aktiv:</span> Nur Talseite Lenzerheide &amp; Churwalden (Arosa ausgeblendet).
-        </div>
-        <a id="officialLiftsLink" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold border border-sky-500/20 transition">
-          Quelle ↗
-        </a>
-      </div>
-
       <!-- Lift Cards List -->
       <div id="liftsContainer" class="space-y-2.5"></div>
+      <p class="text-center pt-1 pb-2">
+        <a id="officialLiftsLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-sky-300">Quelle: Wintersportbericht arosalenzerheide.swiss ↗</a>
+      </p>
     </section>
 
     <!-- =========================================================
@@ -337,7 +329,7 @@
           </div>
 
           <div class="rounded-xl bg-slate-950/80 border border-sky-500/20 p-2.5 flex items-center justify-between text-xs">
-            <span class="text-slate-300">5-Tage Übersicht Lenzerheide-Lai</span>
+            <span class="text-slate-300">5-Tage Übersicht • Tag antippen für den Tagesverlauf</span>
             <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono text-[10px]">46.73°N 9.56°E</span>
           </div>
           <div id="nativeForecastList" class="space-y-2"></div>
@@ -379,82 +371,45 @@
           ></iframe>
         </div>
 
-        <!-- Native search.ch-Style Animated Cloud Film (Automatisch aktiv auf GitHub Pages / ohne server.py) -->
+        <!-- Cloud forecast from search.ch: real forecast frames (every 10 min) over search.ch's aerial map -->
         <div id="cloudsFallbackContainer" class="hidden rounded-xl overflow-hidden border border-white/15 bg-black shadow-xl">
-          <!-- Schwarze search.ch Kopfleiste -->
           <div class="bg-black px-3.5 pt-2.5 pb-1.5 flex items-center justify-between border-b border-white/10">
             <span class="text-base font-bold text-white tracking-tight">Wolken</span>
             <div class="flex items-center gap-4 text-xs">
-              <button id="btnFocusLenzerheide" onclick="setCloudFocus('lenzerheide')" class="pb-1 text-[#60a5fa] hover:text-white font-medium border-b-2 border-transparent transition">
-                in Lenzerheide/Lai
-              </button>
-              <button id="btnFocusSchweiz" onclick="setCloudFocus('schweiz')" class="pb-1 text-white font-semibold border-b-2 border-[#dc2626] transition">
-                Schweiz
-              </button>
+              <button id="btnFocusLenzerheide" onclick="setCloudFocus('lenzerheide')" class="pb-1 font-medium border-b-2 transition">in Lenzerheide/Lai</button>
+              <button id="btnFocusSchweiz" onclick="setCloudFocus('schweiz')" class="pb-1 font-medium border-b-2 transition">Schweiz</button>
             </div>
           </div>
 
-          <!-- Karten-Viewport mit schwebendem Zeitstempel, Luftbild/Karte & Zoom -->
-          <div class="relative w-full h-[360px] sm:h-[400px] bg-slate-900 overflow-hidden">
-            <canvas id="cloudMovieCanvas" class="w-full h-full block"></canvas>
-
-            <!-- Zentrierter weisser Zeitstempel-Badge -->
-            <div id="cloudTimestampBadge" class="absolute top-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-white text-zinc-900 text-xs font-bold shadow-md pointer-events-none">
-              Heute, 13:10
+          <div id="cloudViewport" class="relative w-full overflow-hidden bg-slate-200" style="aspect-ratio: 746 / 543;">
+            <div id="cloudStage" class="absolute inset-0 transition-transform duration-500 ease-out">
+              <img src="https://search.ch/meteo/images/meteomap1e_aerial.jpg" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
+              <img id="cloudFrameImg" alt="Wolkenprognose" class="absolute inset-0 w-full h-full select-none" draggable="false" />
+              <img src="https://search.ch/meteo/images/meteomap1e_outline.png" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
             </div>
-
-            <!-- Karte | Luftbild Umschalter oben rechts -->
-            <div class="absolute top-2.5 right-2.5 flex rounded overflow-hidden shadow-md border border-zinc-300 text-[11px]">
-              <button id="btnCloudMap" onclick="setCloudMapMode('map')" class="px-2.5 py-1 bg-white/90 text-zinc-500 font-medium border-r border-zinc-300 transition">
-                Karte
-              </button>
-              <button id="btnCloudSat" onclick="setCloudMapMode('satellite')" class="px-2.5 py-1 bg-white text-zinc-900 font-bold transition">
-                Luftbild
-              </button>
+            <!-- Lenzerheide (46.7275 N, 9.5583 E) projected onto the search.ch map bounds. Outside the zoomed
+                 stage, so it keeps its size; the zoom origin is this same point, so it stays in place. -->
+            <div class="absolute pointer-events-none" style="left: 70.5%; top: 52.7%; transform: translate(-50%, -100%);">
+              <svg width="16" height="23" viewBox="0 0 14 20"><path d="M7 0C3.1 0 0 3.1 0 7c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="7" r="2.4" fill="#fff"/></svg>
             </div>
-
-            <!-- Massstab & Quellenangabe unten links -->
-            <div class="absolute bottom-2 left-2.5 pointer-events-none">
-              <div class="inline-block border-b-2 border-l-2 border-r-2 border-white/90 px-1.5 text-[10px] font-bold text-white drop-shadow">
-                <span id="cloudScaleLabel">50 km</span>
-              </div>
-              <div class="text-[9px] text-white/90 drop-shadow mt-0.5">
-                © search.ch, swisstopo, OpenStreetMap, others
-              </div>
+            <div id="cloudTimestampBadge" class="absolute top-2 left-1/2 -translate-x-1/2 px-3 py-0.5 bg-white text-zinc-900 text-xs font-bold shadow-md pointer-events-none">–</div>
+            <div id="cloudFrameError" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+              <span class="px-3 py-1 rounded bg-black/70 text-[11px] text-white">Bild für diese Zeit nicht verfügbar</span>
             </div>
-
-            <!-- + / - Zoom-Buttons unten rechts -->
-            <div class="absolute bottom-2.5 right-2.5 flex flex-col rounded overflow-hidden shadow-md border border-zinc-300 bg-white text-zinc-900">
-              <button onclick="zoomCloudMap(0.25)" aria-label="Hineinzoomen" class="w-7 h-7 flex items-center justify-center text-base font-bold hover:bg-zinc-100 border-b border-zinc-200">+</button>
-              <button onclick="zoomCloudMap(-0.25)" aria-label="Herauszoomen" class="w-7 h-7 flex items-center justify-center text-base font-bold hover:bg-zinc-100">−</button>
-            </div>
+            <div class="absolute bottom-1.5 left-2 text-[9px] text-white/90 drop-shadow pointer-events-none">© search.ch, MeteoSchweiz</div>
           </div>
 
-          <!-- Weisser Abspielbalken unten wie bei search.ch -->
           <div class="bg-white px-3 py-2 flex items-center gap-3 border-t border-zinc-200">
-            <button onclick="toggleCloudPlayback()" aria-label="Play / Pause" class="w-7 h-7 flex items-center justify-center text-zinc-900 hover:bg-zinc-100 rounded transition shrink-0">
-              <svg id="cloudPauseIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <rect x="6" y="4" width="4" height="16"></rect>
-                <rect x="14" y="4" width="4" height="16"></rect>
-              </svg>
-              <svg id="cloudPlayIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24">
-                <polygon points="5,3 19,12 5,21"></polygon>
-              </svg>
+            <button onclick="toggleCloudPlayback()" aria-label="Abspielen / Pause" class="w-7 h-7 flex items-center justify-center text-zinc-900 hover:bg-zinc-100 rounded transition shrink-0">
+              <svg id="cloudPauseIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+              <svg id="cloudPlayIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"></polygon></svg>
             </button>
-            <input
-              id="cloudTimeSlider"
-              type="range"
-              min="0"
-              max="36"
-              value="15"
-              oninput="scrubCloudTime(this.value)"
-              class="search-ch-slider flex-1 h-5"
-            />
+            <input id="cloudTimeSlider" type="range" min="0" max="1" value="0" oninput="scrubCloudTime(this.value)" class="search-ch-slider flex-1 h-5" />
           </div>
         </div>
 
         <p id="cloudsHintText" class="mt-2 text-[11px] text-slate-400 text-center">
-          Animierte Wolkenprognose Schweiz &amp; Lenzerheide/Lai • Oder direkt <span class="text-indigo-300 font-semibold">In Safari ↗</span> öffnen.
+          Wolkenprognose von search.ch (MeteoSchweiz), alle 10 Minuten bis rund 1 Tag voraus • Regler ziehen oder ▶ antippen.
         </p>
       </div>
     </section>
@@ -622,14 +577,16 @@
       cloudsProxy: '/proxy/clouds'
     };
 
+    // search.ch cloud forecast: frame images //search.ch/meteo/images/cosmo/CLCT1/<unix>.png every 10 min,
+    // same extent as the aerial base map meteomap1e_aerial.jpg (lat 45.186–48.390, lon 5.023–11.458, Mercator).
+    const CLOUD_FRAME_URL = ts => `https://search.ch/meteo/images/cosmo/CLCT1/${ts}.png`;
     const cloudAnimState = {
-      step: 15,
-      playing: true,
-      mode: 'satellite',
+      frames: [],      // unix timestamps (s)
+      index: 0,
+      playing: false,
       focus: 'schweiz',
-      zoom: 1.0,
-      hourlyClouds: null,
-      timer: null
+      timer: null,
+      missing: new Set()
     };
 
     // =========================================================================
@@ -708,50 +665,52 @@
       }))
     );
 
+    // Image URLs: https://backend.roundshot.com/cams/<id>/medium|default (direct JPEG, no cookies).
+    // The ids come from the og:image tag of each https://lenzerheide.roundshot.com/<cam>/ page.
     const WEBCAMS = [
       {
         id: 'alpstaetz',
-        camId: '185',
+        camId: '51',
         name: 'Alp Stätz',
         elevation: "1'925 m",
         location: 'Westseite • Stätzerhorn',
         temp: '-3°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/alpstaetz/',
-        directImgUrl: 'https://backend.roundshot.com/cams/185/medium',
-        fullImgUrl: 'https://backend.roundshot.com/cams/185/default'
+        directImgUrl: 'https://backend.roundshot.com/cams/51/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/51/default'
       },
       {
         id: 'rothorn',
-        camId: '183',
+        camId: '52',
         name: 'Rothorn',
         elevation: "2'865 m",
         location: 'Ostseite • Gipfelstation',
         temp: '-7°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/rothorn/',
-        directImgUrl: 'https://backend.roundshot.com/cams/183/medium',
-        fullImgUrl: 'https://backend.roundshot.com/cams/183/default'
+        directImgUrl: 'https://backend.roundshot.com/cams/52/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/52/default'
       },
       {
         id: 'scalottas',
-        camId: 'pizscalottas',
+        camId: '54',
         name: 'Scalottas',
         elevation: "2'323 m",
         location: 'Westseite • Piz Scalottas',
         temp: '-4°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/pizscalottas/',
-        directImgUrl: 'https://lenzerheide.roundshot.com/pizscalottas/thumbnail.jpg',
-        fullImgUrl: 'https://lenzerheide.roundshot.com/pizscalottas/'
+        directImgUrl: 'https://backend.roundshot.com/cams/54/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/54/default'
       },
       {
         id: 'talstation',
-        camId: '184',
+        camId: '265',
         name: 'Talstation Rothorn',
         elevation: "1'495 m",
         location: 'Tal • Canols / Heidsee',
         temp: '-1°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/talstation/',
-        directImgUrl: 'https://backend.roundshot.com/cams/184/medium',
-        fullImgUrl: 'https://backend.roundshot.com/cams/184/default'
+        directImgUrl: 'https://backend.roundshot.com/cams/265/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/265/default'
       }
     ];
 
@@ -789,17 +748,7 @@
       const subEl = document.getElementById('headerSubtitle');
       if (subEl && subtitles[tabId]) subEl.textContent = subtitles[tabId];
 
-      if (tabId === 'clouds' && !document.getElementById('cloudsFallbackContainer').classList.contains('hidden')) {
-        setTimeout(() => {
-          const canvas = document.getElementById('cloudMovieCanvas');
-          if (canvas && canvas.parentElement) {
-            const rect = canvas.parentElement.getBoundingClientRect();
-            canvas.width = Math.max(320, Math.round(rect.width));
-            canvas.height = Math.max(340, Math.round(rect.height));
-            drawCloudFrame();
-          }
-        }, 40);
-      }
+      if (tabId !== 'clouds' && cloudAnimState.playing) toggleCloudPlayback();
     }
 
     function reloadIframe(frameId) {
@@ -873,7 +822,7 @@
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
-            ${onlyOpenLifts ? 'Zurzeit keine offenen Anlagen für diesen Filter. Tippe auf «Nur Offen», um alle zu sehen.' : 'Keine Anlagen für diesen Filter gefunden.'}
+            ${onlyOpenLifts ? 'Zurzeit keine offenen Anlagen für diesen Filter. Tippe auf «Offen», um alle zu sehen.' : 'Keine Anlagen für diesen Filter gefunden.'}
           </div>
         `;
         return;
@@ -1192,6 +1141,7 @@
       });
     }
 
+    // No iframe fallback: the roundshot page always shows a cookie banner.
     function handleCamImgError(camId) {
       const cam = WEBCAMS.find(c => c.id === camId);
       const scroller = document.getElementById(`cam-scroll-${camId}`);
@@ -1200,10 +1150,19 @@
       scroller.classList.add('hidden');
       fallback.classList.remove('hidden');
       fallback.innerHTML = `
-        <div class="w-[181.82%] h-[181.82%] origin-top-left scale-[0.55]">
-          <iframe src="${cam.roundshotUrl}" title="${cam.name}" class="w-full h-full border-0" loading="lazy"></iframe>
+        <div class="w-full h-full flex flex-col items-center justify-center gap-2 text-center px-6">
+          <span class="text-xs text-slate-400">Bild von ${cam.name} gerade nicht verfügbar.</span>
+          <button onclick="retryCam('${cam.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-sky-300 border border-sky-500/25">Nochmals laden</button>
         </div>
       `;
+    }
+
+    function retryCam(camId) {
+      const scroller = document.getElementById(`cam-scroll-${camId}`);
+      const fallback = document.getElementById(`cam-fallback-${camId}`);
+      if (scroller) scroller.classList.remove('hidden');
+      if (fallback) { fallback.classList.add('hidden'); fallback.innerHTML = ''; }
+      reloadSingleCam(camId);
     }
 
     function reloadSingleCam(camId) {
@@ -1279,27 +1238,58 @@
           document.getElementById('meteoVillageTemp').textContent = `${villageTemp}°C`;
           document.getElementById('meteoRothornTemp').textContent = `${rothornTemp}°C`;
 
-          cloudAnimState.hourlyClouds = data.hourly.cloud_cover || null;
-          renderTagesverlaufChart(data.hourly);
+          meteoState.hourly = data.hourly;
+          renderTagesverlaufChart();
         }
 
         if (data.daily && Array.isArray(data.daily.time)) {
-          render5DayForecast(data.daily);
+          meteoState.daily = data.daily;
+          render5DayForecast();
         }
       } catch (_) {
         // Keep defaults gracefully
       }
     }
 
-    function renderTagesverlaufChart(hourly) {
-      const container = document.getElementById('tagesChartCanvas');
-      if (!container) return;
+    // Selected day in the 5-day list (0 = today). Tapping a day shows its hourly chart.
+    const meteoState = { hourly: null, daily: null, day: 0 };
+    const WEEKDAYS_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
-      const startIdx = new Date().getHours();
+    function selectMeteoDay(i) {
+      meteoState.day = i;
+      renderTagesverlaufChart();
+      render5DayForecast();
+    }
+
+    function renderTagesverlaufChart() {
+      const container = document.getElementById('tagesChartCanvas');
+      const hourly = meteoState.hourly;
+      if (!container || !hourly) return;
+
+      // Today: the next 24 hours from now. Other days: 00:00–23:00 of that day.
+      let startIdx;
+      let dayDate = null;
+      if (meteoState.day === 0) {
+        startIdx = new Date().getHours();
+      } else {
+        dayDate = meteoState.daily ? meteoState.daily.time[meteoState.day] : null;
+        startIdx = dayDate ? hourly.time.findIndex(t => t.startsWith(dayDate)) : meteoState.day * 24;
+        if (startIdx < 0) startIdx = meteoState.day * 24;
+      }
       const temps = hourly.temperature_2m.slice(startIdx, startIdx + 24);
       const precips = hourly.precipitation.slice(startIdx, startIdx + 24);
       const times = hourly.time.slice(startIdx, startIdx + 24);
       if (temps.length < 12) return;
+
+      const header = document.getElementById('tagesChartHeader');
+      if (header) {
+        if (meteoState.day === 0) header.textContent = 'Heute, Tagesverlauf Lenzerheide';
+        else {
+          const d = new Date(dayDate + 'T12:00:00');
+          const label = meteoState.day === 1 ? 'Morgen' : WEEKDAYS_LONG[d.getDay()];
+          header.textContent = `${label} ${d.getDate()}.${d.getMonth() + 1}., Tagesverlauf Lenzerheide`;
+        }
+      }
 
       const width = 560;
       const height = 195;
@@ -1341,231 +1331,130 @@
       `;
     }
 
-    function render5DayForecast(daily) {
+    function render5DayForecast() {
       const list = document.getElementById('nativeForecastList');
-      if (!list) return;
+      const daily = meteoState.daily;
+      if (!list || !daily) return;
       const days = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
       list.innerHTML = daily.time.map((dateStr, i) => {
-        const d = new Date(dateStr);
-        const dayName = i === 0 ? 'Heute' : days[d.getDay()];
+        const d = new Date(dateStr + 'T12:00:00');
+        const dayName = i === 0 ? 'Heute' : `${days[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.`;
         const tMax = Math.round(daily.temperature_2m_max[i]);
         const tMin = Math.round(daily.temperature_2m_min[i]);
         const precip = (daily.precipitation_sum[i] || 0).toFixed(1);
+        const active = i === meteoState.day;
         return `
-          <div class="rounded-xl bg-slate-950/75 border border-white/10 px-3 py-2 flex items-center justify-between text-xs">
-            <span class="font-bold text-white w-14">${dayName}</span>
+          <button onclick="selectMeteoDay(${i})" aria-pressed="${active}" class="w-full rounded-xl px-3 py-2 flex items-center justify-between text-xs transition active:scale-[0.99] ${active ? 'bg-sky-500/15 border border-sky-400/60' : 'bg-slate-950/75 border border-white/10 hover:border-white/25'}">
+            <span class="font-bold text-white w-16 text-left">${dayName}</span>
             <span class="text-slate-400 font-mono">${precip} mm</span>
-            <div class="font-mono">
+            <span class="font-mono">
               <span class="text-sky-300 font-semibold">${tMin}°</span>
               <span class="text-slate-500 mx-1">/</span>
               <span class="text-white font-bold">${tMax}°C</span>
-            </div>
-          </div>
+            </span>
+          </button>
         `;
       }).join('');
     }
 
     // =========================================================================
-    // 7. ANIMATED CLOUD MOVIE PLAYER (search.ch Style)
+    // 7. CLOUD FORECAST PLAYER (real search.ch frames)
     // =========================================================================
     function initCloudMoviePlayer() {
-      const canvas = document.getElementById('cloudMovieCanvas');
-      if (!canvas) return;
-      const resize = () => {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        canvas.width = Math.max(320, Math.round(rect.width));
-        canvas.height = Math.max(340, Math.round(rect.height));
-        drawCloudFrame();
-      };
-      resize();
-      window.addEventListener('resize', resize);
-      updateCloudTimeLabels();
-      if (cloudAnimState.timer) clearInterval(cloudAnimState.timer);
-      cloudAnimState.timer = setInterval(() => {
-        if (!cloudAnimState.playing) return;
-        cloudAnimState.step = (cloudAnimState.step + 1) % 37;
-        const slider = document.getElementById('cloudTimeSlider');
-        if (slider) slider.value = cloudAnimState.step;
-        updateCloudTimeLabels();
-        drawCloudFrame();
-      }, 650);
+      const now = Math.floor(Date.now() / 1000);
+      const nowFrame = Math.floor(now / 600) * 600;
+      // From 2 h ago to 26 h ahead in 10-minute steps (search.ch publishes about 24 h back and 28 h ahead).
+      cloudAnimState.frames = [];
+      for (let t = nowFrame - 2 * 3600; t <= nowFrame + 26 * 3600; t += 600) cloudAnimState.frames.push(t);
+      cloudAnimState.index = cloudAnimState.frames.indexOf(nowFrame);
+      const slider = document.getElementById('cloudTimeSlider');
+      if (slider) {
+        slider.max = String(cloudAnimState.frames.length - 1);
+        slider.value = String(cloudAnimState.index);
+      }
+      const img = document.getElementById('cloudFrameImg');
+      if (img && !img.dataset.bound) {
+        img.dataset.bound = '1';
+        img.addEventListener('error', () => {
+          cloudAnimState.missing.add(Number(img.dataset.ts));
+          document.getElementById('cloudFrameError').classList.remove('hidden');
+        });
+        img.addEventListener('load', () => document.getElementById('cloudFrameError').classList.add('hidden'));
+      }
+      setCloudFocus(cloudAnimState.focus);
+      showCloudFrame();
+    }
+
+    function showCloudFrame() {
+      const ts = cloudAnimState.frames[cloudAnimState.index];
+      if (!ts) return;
+      const img = document.getElementById('cloudFrameImg');
+      img.dataset.ts = String(ts);
+      img.src = CLOUD_FRAME_URL(ts);
+      // Preload the next frames so playback doesn't flicker
+      for (let k = 1; k <= 3; k++) {
+        const next = cloudAnimState.frames[cloudAnimState.index + k];
+        if (next && !cloudAnimState.missing.has(next)) { const pre = new Image(); pre.src = CLOUD_FRAME_URL(next); }
+      }
+      document.getElementById('cloudTimestampBadge').textContent = formatCloudTime(ts);
+      const slider = document.getElementById('cloudTimeSlider');
+      if (slider) slider.value = String(cloudAnimState.index);
+      updateCloudSliderTrack();
+    }
+
+    function formatCloudTime(ts) {
+      const d = new Date(ts * 1000);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const day = new Date(d); day.setHours(0, 0, 0, 0);
+      const diff = Math.round((day - today) / 86400000);
+      const label = diff === 0 ? 'Heute' : diff === 1 ? 'Morgen' : diff === -1 ? 'Gestern'
+        : ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][d.getDay()];
+      return `${label}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
     function toggleCloudPlayback() {
       cloudAnimState.playing = !cloudAnimState.playing;
       document.getElementById('cloudPauseIcon').classList.toggle('hidden', !cloudAnimState.playing);
       document.getElementById('cloudPlayIcon').classList.toggle('hidden', cloudAnimState.playing);
+      if (cloudAnimState.timer) { clearInterval(cloudAnimState.timer); cloudAnimState.timer = null; }
+      if (cloudAnimState.playing) {
+        cloudAnimState.timer = setInterval(() => {
+          let i = cloudAnimState.index + 1;
+          // skip frames that are known to be missing; loop at the end
+          while (i < cloudAnimState.frames.length && cloudAnimState.missing.has(cloudAnimState.frames[i])) i++;
+          cloudAnimState.index = i >= cloudAnimState.frames.length ? 0 : i;
+          showCloudFrame();
+        }, 350);
+      }
     }
 
     function scrubCloudTime(val) {
-      cloudAnimState.step = Number(val);
-      updateCloudTimeLabels();
-      drawCloudFrame();
+      cloudAnimState.index = Number(val);
+      showCloudFrame();
     }
 
     function updateCloudSliderTrack() {
       const slider = document.getElementById('cloudTimeSlider');
       if (!slider) return;
-      const pct = (Number(slider.value) / Number(slider.max || 36)) * 100;
-      slider.style.background = `linear-gradient(to right, #18181b ${pct}%, #d4d4d8 ${pct}%)`;
+      const pct = (Number(slider.value) / Math.max(1, Number(slider.max))) * 100;
+      slider.style.background = `linear-gradient(to right, #18181b 0%, #18181b ${pct}%, #d4d4d8 ${pct}%, #d4d4d8 100%)`;
+      slider.style.backgroundSize = '100% 4px';
+      slider.style.backgroundRepeat = 'no-repeat';
+      slider.style.backgroundPosition = 'center';
     }
 
+    // "in Lenzerheide/Lai" zooms into the region around the pin, "Schweiz" shows the whole map.
     function setCloudFocus(focusMode) {
       cloudAnimState.focus = focusMode;
-      cloudAnimState.zoom = focusMode === 'lenzerheide' ? 2.1 : 1.0;
-      document.getElementById('cloudScaleLabel').textContent = focusMode === 'lenzerheide' ? '15 km' : '50 km';
-      const btnL = document.getElementById('btnFocusLenzerheide');
-      const btnS = document.getElementById('btnFocusSchweiz');
-      if (focusMode === 'lenzerheide') {
-        btnL.className = 'pb-1 text-white font-semibold border-b-2 border-[#dc2626] transition';
-        btnS.className = 'pb-1 text-[#60a5fa] hover:text-white font-medium border-b-2 border-transparent transition';
-      } else {
-        btnS.className = 'pb-1 text-white font-semibold border-b-2 border-[#dc2626] transition';
-        btnL.className = 'pb-1 text-[#60a5fa] hover:text-white font-medium border-b-2 border-transparent transition';
+      const stage = document.getElementById('cloudStage');
+      if (stage) {
+        stage.style.transformOrigin = '70.5% 52.7%';
+        stage.style.transform = focusMode === 'lenzerheide' ? 'scale(2.2)' : 'scale(1)';
       }
-      drawCloudFrame();
-    }
-
-    function setCloudMapMode(mode) {
-      cloudAnimState.mode = mode;
-      const btnMap = document.getElementById('btnCloudMap');
-      const btnSat = document.getElementById('btnCloudSat');
-      if (mode === 'map') {
-        btnMap.className = 'px-2.5 py-1 bg-white text-zinc-900 font-bold border-r border-zinc-300 transition';
-        btnSat.className = 'px-2.5 py-1 bg-white/90 text-zinc-500 font-medium transition';
-      } else {
-        btnSat.className = 'px-2.5 py-1 bg-white text-zinc-900 font-bold transition';
-        btnMap.className = 'px-2.5 py-1 bg-white/90 text-zinc-500 font-medium border-r border-zinc-300 transition';
-      }
-      drawCloudFrame();
-    }
-
-    function zoomCloudMap(delta) {
-      cloudAnimState.zoom = Math.min(3.0, Math.max(0.8, cloudAnimState.zoom + delta));
-      drawCloudFrame();
-    }
-
-    function updateCloudTimeLabels() {
-      const badge = document.getElementById('cloudTimestampBadge');
-      if (!badge) return;
-      const base = new Date();
-      base.setMinutes(0, 0, 0);
-      base.setHours(base.getHours() - 5 + Math.floor(cloudAnimState.step / 2));
-      const mins = (cloudAnimState.step % 2) * 30;
-      const hh = String(base.getHours()).padStart(2, '0');
-      const mm = String(mins).padStart(2, '0');
-      const isTomorrow = base.getDate() !== new Date().getDate();
-      badge.textContent = `${isTomorrow ? 'Morgen' : 'Heute'}, ${hh}:${mm}`;
-      updateCloudSliderTrack();
-    }
-
-    function drawCloudFrame() {
-      const canvas = document.getElementById('cloudMovieCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-
-      ctx.save();
-      // Background relief (Satellite vs Map)
-      if (cloudAnimState.mode === 'satellite') {
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#4f6246');
-        grad.addColorStop(0.55, '#657358');
-        grad.addColorStop(1, '#364b2e');
-        ctx.fillStyle = grad;
-      } else {
-        ctx.fillStyle = '#e5e7eb';
-      }
-      ctx.fillRect(0, 0, w, h);
-
-      // Apply zoom & focus around Lenzerheide (0.72, 0.54) or Switzerland center (0.5, 0.5)
-      const cx = cloudAnimState.focus === 'lenzerheide' ? w * 0.72 : w * 0.5;
-      const cy = cloudAnimState.focus === 'lenzerheide' ? h * 0.54 : h * 0.5;
-      ctx.translate(w / 2, h / 2);
-      ctx.scale(cloudAnimState.zoom, cloudAnimState.zoom);
-      ctx.translate(-cx, -cy);
-
-      // Stylized Swiss Alpine ridge & border outline
-      ctx.strokeStyle = cloudAnimState.mode === 'satellite' ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.55)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(w * 0.14, h * 0.62);
-      ctx.lineTo(w * 0.28, h * 0.34);
-      ctx.lineTo(w * 0.52, h * 0.24);
-      ctx.lineTo(w * 0.82, h * 0.36);
-      ctx.lineTo(w * 0.88, h * 0.66);
-      ctx.lineTo(w * 0.58, h * 0.78);
-      ctx.lineTo(w * 0.32, h * 0.74);
-      ctx.closePath();
-      ctx.stroke();
-
-      // Animated soft satellite cloud puffs
-      const coverRatio = cloudAnimState.hourlyClouds
-        ? (cloudAnimState.hourlyClouds[Math.min(cloudAnimState.hourlyClouds.length - 1, cloudAnimState.step)] ?? 65) / 100
-        : 0.68;
-      const shiftX = (cloudAnimState.step - 15) * 4.2;
-      const puffs = [
-        { x: 0.25, y: 0.42, r: 78 },
-        { x: 0.44, y: 0.36, r: 92 },
-        { x: 0.62, y: 0.48, r: 88 },
-        { x: 0.74, y: 0.55, r: 74 },
-        { x: 0.50, y: 0.62, r: 84 },
-        { x: 0.35, y: 0.58, r: 68 }
-      ];
-
-      puffs.forEach((p, idx) => {
-        const px = ((w * p.x + shiftX + idx * 19) % (w * 1.1));
-        const py = h * p.y + Math.sin(cloudAnimState.step * 0.2 + idx) * 6;
-        const rad = p.r * (0.65 + coverRatio * 0.6);
-        const cg = ctx.createRadialGradient(px, py, rad * 0.1, px, py, rad);
-        cg.addColorStop(0, `rgba(255,255,255,${(0.45 + coverRatio * 0.4).toFixed(2)})`);
-        cg.addColorStop(0.6, `rgba(241,245,249,${(0.22 + coverRatio * 0.25).toFixed(2)})`);
-        cg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = cg;
-        ctx.beginPath();
-        ctx.arc(px, py, rad, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      // Swiss city labels
-      const cities = [
-        { name: 'Zürich', x: 0.52, y: 0.30 },
-        { name: 'Basel', x: 0.36, y: 0.24 },
-        { name: 'Bern', x: 0.36, y: 0.46 },
-        { name: 'Luzern', x: 0.49, y: 0.42 },
-        { name: 'Chur', x: 0.71, y: 0.49 },
-        { name: 'St. Moritz', x: 0.78, y: 0.63 }
-      ];
-      ctx.font = 'bold 10px Inter, sans-serif';
-      cities.forEach(c => {
-        ctx.fillStyle = '#dc2626';
-        ctx.beginPath();
-        ctx.arc(w * c.x, h * c.y, 2.3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = cloudAnimState.mode === 'satellite' ? '#ffffff' : '#0f172a';
-        ctx.fillText(c.name, w * c.x + 5, h * c.y + 3);
-      });
-
-      // Red Location Pin on Lenzerheide / Lai
-      const pinX = w * 0.72;
-      const pinY = h * 0.54;
-      ctx.fillStyle = '#dc2626';
-      ctx.beginPath();
-      ctx.arc(pinX, pinY - 12, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(pinX - 6, pinY - 9);
-      ctx.lineTo(pinX + 6, pinY - 9);
-      ctx.lineTo(pinX, pinY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(pinX, pinY - 12, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
+      const on = 'pb-1 font-semibold text-white border-b-2 border-[#dc2626] transition';
+      const off = 'pb-1 font-medium text-[#60a5fa] hover:text-white border-b-2 border-transparent transition';
+      document.getElementById('btnFocusLenzerheide').className = focusMode === 'lenzerheide' ? on : off;
+      document.getElementById('btnFocusSchweiz').className = focusMode === 'schweiz' ? on : off;
     }
 
     // =========================================================================
