@@ -258,7 +258,6 @@
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-base font-bold text-white">Live Webcams Lenzerheide</h2>
-          <p class="text-xs text-slate-400">Auswahl: Alp Stätz, Rothorn, Scalottas &amp; Talstation</p>
         </div>
         <a id="officialWebcamsLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 border border-sky-500/25 transition">
           Alle Cams ↗
@@ -328,9 +327,6 @@
             </div>
           </div>
 
-          <div class="rounded-xl bg-slate-950/80 border border-sky-500/20 p-2.5 flex items-center justify-between text-xs">
-            <span class="text-slate-300">5-Tage Übersicht • Tag antippen für den Tagesverlauf</span>
-          </div>
           <div id="nativeForecastList" class="space-y-2"></div>
         </div>
 
@@ -1629,7 +1625,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-11-5';
+    const APP_VERSION = '2026-12-11-6';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
