@@ -1320,13 +1320,9 @@
         reloadIframe('cloudsFrame');
       }
       LENZERHEIDE_WEBCAMS.forEach(cam => {
-        const img = document.getElementById(`cam-img-${cam.id}`);
-        const fallbackBox = document.getElementById(`cam-fallback-${cam.id}`);
-        if (fallbackBox) fallbackBox.classList.add('hidden');
-        if (img) {
-          img.classList.remove('hidden');
-          img.dataset.attempt = '0';
-          img.src = `${getWebcamImageUrls(cam).primary}&r=${Date.now()}`;
+        const frame = document.getElementById(`cam-frame-${cam.id}`);
+        if (frame) {
+          frame.src = `${getWebcamEmbedUrl(cam)}?t=${Date.now()}`;
         }
       });
       if (manual) {
