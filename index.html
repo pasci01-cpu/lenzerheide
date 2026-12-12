@@ -551,6 +551,8 @@
     // =========================================================================
     const URLS = {
       liftsSource: 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#lifts',
+      // Cloudflare Worker (source in cloudflare-worker/), passes apps.lenzerheide.swiss through with CORS
+      liftsWorker: 'https://lenzerheide-lifts.pasci01.workers.dev/lifts',
       webcamsSource: 'https://arosalenzerheide.swiss/de/Lenzerheide/Aktuell/Webcams',
       roundshotBase: 'https://lenzerheide.roundshot.com/',
       meteoDaily: 'https://search.ch/meteo/lenzerheide-lai',
@@ -979,11 +981,17 @@
         }
       }
 
+      // 1st choice: our Cloudflare Worker (live panorama-map data, cached 60 s, CORS enabled).
+      // Only if it fails: lifts.json from the GitHub Action and the CORS-proxy fallbacks.
       let result = null;
       try {
-        result = await Promise.any(proxyCandidates.map(c => tryFetchCandidate(c)));
+        result = await tryFetchCandidate({ url: `${URLS.liftsWorker}?t=${Math.floor(ts / 30000)}`, type: 'json', source: 'worker' });
       } catch (_) {
-        result = null;
+        try {
+          result = await Promise.any(proxyCandidates.map(c => tryFetchCandidate(c)));
+        } catch (_) {
+          result = null;
+        }
       }
 
       const now = new Date();
@@ -1625,7 +1633,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-11-6';
+    const APP_VERSION = '2026-12-12-1';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
