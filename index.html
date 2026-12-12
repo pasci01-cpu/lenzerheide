@@ -162,6 +162,14 @@
       border: 3.5px solid #18181b;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
+    .cam-strip {
+      background-image: repeating-linear-gradient(90deg, rgba(203,213,225,0.55) 0 2px, transparent 2px 8px);
+      background-size: 8px 60%;
+      background-repeat: repeat-x;
+      background-position: 0 50%;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    }
   </style>
 </head>
 <body class="flex flex-col min-h-screen select-none">
@@ -651,6 +659,8 @@
 
     // Image URLs: https://backend.roundshot.com/cams/<id>/medium|default (direct JPEG, no cookies).
     // The ids come from the og:image tag of each https://lenzerheide.roundshot.com/<cam>/ page.
+    // Archive (time slider): <storage>/<YYYY-MM-DD>/<HH-MM-SS>/<YYYY-MM-DD-HH-MM-SS>_medium|default.jpg, every 10 min.
+    // /cams/<id>/medium redirects to the newest archive image, which tells us storage and latest frame time.
     const WEBCAMS = [
       {
         id: 'alpstaetz',
@@ -661,7 +671,8 @@
         temp: '-3°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/alpstaetz/',
         directImgUrl: 'https://backend.roundshot.com/cams/51/medium',
-        fullImgUrl: 'https://backend.roundshot.com/cams/51/default'
+        fullImgUrl: 'https://backend.roundshot.com/cams/51/default',
+        storage: 'https://storage4.roundshot.com/53aa8d33466fa9.62099805'
       },
       {
         id: 'rothorn',
@@ -672,7 +683,8 @@
         temp: '-7°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/rothorn/',
         directImgUrl: 'https://backend.roundshot.com/cams/52/medium',
-        fullImgUrl: 'https://backend.roundshot.com/cams/52/default'
+        fullImgUrl: 'https://backend.roundshot.com/cams/52/default',
+        storage: 'https://storage4.roundshot.com/53aa8e920dd9e7.40757090'
       },
       {
         id: 'scalottas',
@@ -683,7 +695,8 @@
         temp: '-4°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/pizscalottas/',
         directImgUrl: 'https://backend.roundshot.com/cams/54/medium',
-        fullImgUrl: 'https://backend.roundshot.com/cams/54/default'
+        fullImgUrl: 'https://backend.roundshot.com/cams/54/default',
+        storage: 'https://storage4.roundshot.com/53aa8fcedea3b9.09671656'
       },
       {
         id: 'talstation',
@@ -694,7 +707,8 @@
         temp: '-1°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/talstation/',
         directImgUrl: 'https://backend.roundshot.com/cams/265/medium',
-        fullImgUrl: 'https://backend.roundshot.com/cams/265/default'
+        fullImgUrl: 'https://backend.roundshot.com/cams/265/default',
+        storage: 'https://storage4.roundshot.com/54788dfab13ae0.67443619'
       }
     ];
 
@@ -1079,8 +1093,8 @@
 
             <!-- Top Overlay Badges -->
             <div class="absolute top-2.5 left-2.5 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-white">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
-              <span>LIVE • ${timeStr}</span>
+              <span id="cam-dot-${cam.id}" class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+              <span id="cam-badge-${cam.id}">LIVE • ${timeStr}</span>
             </div>
             <div class="absolute top-2.5 right-2.5 pointer-events-none flex items-center gap-1.5">
               <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/30 text-[10px] font-semibold text-emerald-200">
@@ -1105,6 +1119,20 @@
             </button>
           </div>
 
+          <!-- Time slider (roundshot archive): drag the strip or use the arrows, tap the time to go back to live -->
+          <div class="px-2.5 pt-2.5">
+            <div class="flex items-stretch rounded-xl bg-slate-800/80 border border-white/10 select-none overflow-hidden">
+              <button onpointerdown="camStepHold('${cam.id}', 1, event)" aria-label="10 Minuten zurück" class="px-3 text-slate-300 hover:text-white text-lg font-bold active:bg-white/10">‹</button>
+              <div id="cam-strip-${cam.id}" class="cam-strip relative flex-1 h-12 touch-none cursor-ew-resize">
+                <button onclick="camGoLive('${cam.id}')" class="absolute inset-y-1 left-1/2 -translate-x-1/2 px-3 rounded-lg bg-slate-900/90 flex flex-col items-center justify-center leading-tight">
+                  <span id="cam-time-${cam.id}" class="text-sm font-extrabold font-mono text-white">${timeStr}</span>
+                  <span id="cam-date-${cam.id}" class="text-[10px] font-mono text-slate-400">Live</span>
+                </button>
+              </div>
+              <button onpointerdown="camStepHold('${cam.id}', -1, event)" aria-label="10 Minuten vor" class="px-3 text-slate-300 hover:text-white text-lg font-bold active:bg-white/10">›</button>
+            </div>
+          </div>
+
           <!-- Card Footer -->
           <div class="p-3.5 flex items-center justify-between gap-2">
             <div>
@@ -1121,6 +1149,8 @@
         </article>
       `).join('');
 
+      WEBCAMS.forEach(cam => initCamTimeline(cam));
+
       // Center each panorama initially so the main mountain view is visible
       WEBCAMS.forEach(cam => {
         const img = document.getElementById(`cam-img-${cam.id}`);
@@ -1131,6 +1161,139 @@
           };
         }
       });
+    }
+
+    // ---- Time slider -------------------------------------------------------
+    const CAM_STEP = 600;                 // seconds between archive images
+    const CAM_MAX_STEPS = 30 * 24 * 6;    // 30 days back
+    const camTime = {};                   // id -> { latest, offset, timer, drag }
+
+    const pad2 = n => String(n).padStart(2, '0');
+    function camArchiveUrl(cam, ts, size = 'medium') {
+      const d = new Date(ts * 1000);
+      const day = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      const tm = `${pad2(d.getHours())}-${pad2(d.getMinutes())}-00`;
+      return `${cam.storage}/${day}/${tm}/${day}-${tm}_${size}.jpg`;
+    }
+
+    function initCamTimeline(cam) {
+      const st = camTime[cam.id] = { latest: Math.floor(Date.now() / 1000 / CAM_STEP) * CAM_STEP - CAM_STEP, offset: 0, timer: null, loadTimer: null };
+      // Newest archive image from the redirect target of the live URL
+      fetch(`${cam.directImgUrl}?t=${Math.floor(Date.now() / 60000)}`, { method: 'HEAD' }).then(r => {
+        const m = r.url.match(/^(https:\/\/[^/]+\/[^/]+)\/(\d{4})-(\d\d)-(\d\d)\/(\d\d)-(\d\d)-\d\d\//);
+        if (!m) return;
+        cam.storage = m[1];
+        st.latest = new Date(+m[2], +m[3] - 1, +m[4], +m[5], +m[6]).getTime() / 1000;
+        if (st.offset === 0) updateCamLabel(cam.id);
+      }).catch(() => {});
+      updateCamLabel(cam.id);
+
+      const strip = document.getElementById(`cam-strip-${cam.id}`);
+      if (!strip) return;
+      let startX = 0, startOffset = 0, dragging = false, moved = false;
+      strip.addEventListener('pointerdown', e => {
+        if (e.target.closest('button') && e.pointerType === 'mouse') return;
+        dragging = true; moved = false; startX = e.clientX; startOffset = st.offset;
+        strip.setPointerCapture(e.pointerId);
+      });
+      strip.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) moved = true;
+        strip.style.backgroundPositionX = `${dx}px`;
+        // Drag right = back in time (past is on the left), 8 px per 10 minutes
+        setCamOffset(cam.id, startOffset + Math.round(dx / 8));
+      });
+      const end = e => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) { e.preventDefault(); strip.dataset.justDragged = '1'; setTimeout(() => delete strip.dataset.justDragged, 50); }
+      };
+      strip.addEventListener('pointerup', end);
+      strip.addEventListener('pointercancel', end);
+      strip.addEventListener('click', e => { if (strip.dataset.justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+    }
+
+    function updateCamLabel(camId) {
+      const st = camTime[camId];
+      if (!st) return;
+      const ts = st.latest - st.offset * CAM_STEP;
+      const d = new Date(ts * 1000);
+      const live = st.offset === 0;
+      const t = document.getElementById(`cam-time-${camId}`);
+      const dt = document.getElementById(`cam-date-${camId}`);
+      const badge = document.getElementById(`cam-badge-${camId}`);
+      const dot = document.getElementById(`cam-dot-${camId}`);
+      const hhmm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      if (t) t.textContent = hhmm;
+      if (dt) dt.textContent = live ? 'Live' : `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+      if (badge) badge.textContent = live ? `LIVE • ${hhmm}` : `ARCHIV • ${hhmm}`;
+      if (dot) dot.className = live ? 'w-2 h-2 rounded-full bg-emerald-400 live-dot' : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    function setCamOffset(camId, offset) {
+      const st = camTime[camId];
+      const cam = WEBCAMS.find(c => c.id === camId);
+      if (!st || !cam) return;
+      offset = Math.max(0, Math.min(CAM_MAX_STEPS, offset));
+      if (offset === st.offset) return;
+      st.offset = offset;
+      updateCamLabel(camId);
+      // Load the image only when the slider rests briefly (smooth dragging)
+      clearTimeout(st.loadTimer);
+      st.loadTimer = setTimeout(() => loadCamFrame(camId), 160);
+    }
+
+    function loadCamFrame(camId, tries = 0) {
+      const st = camTime[camId];
+      const cam = WEBCAMS.find(c => c.id === camId);
+      const img = document.getElementById(`cam-img-${camId}`);
+      const scroller = document.getElementById(`cam-scroll-${camId}`);
+      if (!st || !cam || !img) return;
+      const wanted = st.offset;
+      const ratio = scroller && scroller.scrollWidth > scroller.clientWidth
+        ? scroller.scrollLeft / (scroller.scrollWidth - scroller.clientWidth) : 0.5;
+      const src = wanted === 0 ? `${cam.directImgUrl}?t=${Date.now()}` : camArchiveUrl(cam, st.latest - wanted * CAM_STEP);
+      const pre = new Image();
+      pre.onload = () => {
+        if (st.offset !== wanted) return;
+        img.onload = () => { if (scroller) scroller.scrollLeft = ratio * Math.max(0, scroller.scrollWidth - scroller.clientWidth); };
+        img.src = src;
+      };
+      pre.onerror = () => {
+        // Some 10-minute slots are missing: use the next older image (up to 30 min)
+        if (st.offset !== wanted || wanted === 0 || tries >= 3) { if (tries >= 3) showToast('Für diese Zeit gibt es kein Bild'); return; }
+        st.offset = wanted + 1;
+        updateCamLabel(camId);
+        loadCamFrame(camId, tries + 1);
+      };
+      pre.src = src;
+    }
+
+    // Arrow buttons: tap = 10 minutes, hold = keeps going and gets faster
+    function camStepHold(camId, dir, e) {
+      e.preventDefault();
+      const st = camTime[camId];
+      if (!st) return;
+      setCamOffset(camId, st.offset + dir);
+      let n = 0;
+      clearInterval(st.timer);
+      const stop = () => { clearInterval(st.timer); st.timer = null; window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); };
+      window.addEventListener('pointerup', stop);
+      window.addEventListener('pointercancel', stop);
+      st.timer = setInterval(() => {
+        n++;
+        if (n < 4) return;                       // short delay before repeating
+        setCamOffset(camId, st.offset + dir * (n > 25 ? 6 : 1));   // after a while: 1 hour per tick
+      }, 90);
+    }
+
+    function camGoLive(camId) {
+      const strip = document.getElementById(`cam-strip-${camId}`);
+      if (strip && strip.dataset.justDragged) return;
+      const st = camTime[camId];
+      if (!st || st.offset === 0) return;
+      setCamOffset(camId, 0);
     }
 
     // No iframe fallback: the roundshot page always shows a cookie banner.
@@ -1161,6 +1324,7 @@
       const cam = WEBCAMS.find(c => c.id === camId);
       const img = document.getElementById(`cam-img-${camId}`);
       if (cam && img) {
+        if (camTime[camId]) { camTime[camId].offset = 0; updateCamLabel(camId); }
         img.src = `${cam.directImgUrl}?t=${Date.now()}`;
         showToast(`${cam.name} aktualisiert`);
       }
@@ -1175,7 +1339,7 @@
       document.getElementById('modalCamViewport').innerHTML = `
         <div id="modalCamScroller" class="w-full h-[55vh] sm:h-[65vh] bg-slate-950 overflow-x-auto no-scrollbar flex items-center">
           <img
-            src="${cam.fullImgUrl}?t=${Date.now()}"
+            src="${camTime[cam.id] && camTime[cam.id].offset ? camArchiveUrl(cam, camTime[cam.id].latest - camTime[cam.id].offset * CAM_STEP, 'default') : `${cam.fullImgUrl}?t=${Date.now()}`}"
             alt="${cam.name} HD Panorama"
             onload="this.parentElement.scrollLeft = Math.max(0, (this.scrollWidth - this.parentElement.clientWidth) / 2)"
             class="h-full max-w-none w-auto object-cover"
@@ -1689,7 +1853,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-12-2';
+    const APP_VERSION = '2026-12-12-3';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
