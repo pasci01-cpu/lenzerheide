@@ -1097,9 +1097,6 @@
               <span id="cam-badge-${cam.id}">LIVE • ${timeStr}</span>
             </div>
             <div class="absolute top-2.5 right-2.5 pointer-events-none flex items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-400/30 text-[10px] font-semibold text-emerald-200">
-                Ohne Cookies
-              </span>
               <span class="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-sky-300">
                 ${cam.temp}
               </span>
@@ -1947,7 +1944,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-12-4';
+    const APP_VERSION = '2026-12-12-5';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
