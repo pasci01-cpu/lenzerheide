@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-11T17:01:09.906Z",
+  "updated": "2026-12-12T08:35:07.597Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "11.12.2026 18:00",
+  "sourceUpdatedAt": "12.12.2026 09:35",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -125,9 +125,9 @@
     },
     {
       "name": "Pradafenz",
-      "status": "standby",
-      "stateLabel": "In Vorbereitung",
-      "hours": null,
+      "status": "open",
+      "stateLabel": "Offen",
+      "hours": "08:30-16:30",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -135,7 +135,7 @@
       "name": "Pradaschier",
       "status": "closed",
       "stateLabel": "Geschlossen",
-      "hours": null,
+      "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -189,8 +189,8 @@
     },
     {
       "name": "Stätzertäli",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "standby",
+      "stateLabel": "In Vorbereitung",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -231,7 +231,7 @@
       "name": "Windegga",
       "status": "closed",
       "stateLabel": "Geschlossen",
-      "hours": null,
+      "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -247,7 +247,7 @@
       "name": "Carmenna",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": "09:00-16:30",
+      "hours": "09:00-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
