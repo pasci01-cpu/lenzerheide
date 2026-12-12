@@ -260,7 +260,7 @@
     </section>
 
     <!-- =========================================================
-         TAB 2: WEBCAMS (Strictly 4 Lenzerheide Cams)
+         TAB 2: WEBCAMS (9 Lenzerheide cams)
          ========================================================= -->
     <section id="tab-webcams" class="hidden space-y-3.5">
       <div class="flex items-center justify-between">
@@ -668,8 +668,8 @@
         name: 'Alp Stätz',
         elevation: "1'925 m",
         location: 'Westseite • Stätzerhorn',
-        temp: '-3°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/alpstaetz/',
+        lat: 46.745, lon: 9.54, alt: 1925,
         directImgUrl: 'https://backend.roundshot.com/cams/51/medium',
         fullImgUrl: 'https://backend.roundshot.com/cams/51/default',
         storage: 'https://storage4.roundshot.com/53aa8d33466fa9.62099805'
@@ -680,8 +680,8 @@
         name: 'Rothorn',
         elevation: "2'865 m",
         location: 'Ostseite • Gipfelstation',
-        temp: '-7°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/rothorn/',
+        lat: 46.739, lon: 9.616, alt: 2865,
         directImgUrl: 'https://backend.roundshot.com/cams/52/medium',
         fullImgUrl: 'https://backend.roundshot.com/cams/52/default',
         storage: 'https://storage4.roundshot.com/53aa8e920dd9e7.40757090'
@@ -692,8 +692,8 @@
         name: 'Scalottas',
         elevation: "2'323 m",
         location: 'Westseite • Piz Scalottas',
-        temp: '-4°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/pizscalottas/',
+        lat: 46.712, lon: 9.531, alt: 2323,
         directImgUrl: 'https://backend.roundshot.com/cams/54/medium',
         fullImgUrl: 'https://backend.roundshot.com/cams/54/default',
         storage: 'https://storage4.roundshot.com/53aa8fcedea3b9.09671656'
@@ -704,11 +704,72 @@
         name: 'Talstation Rothorn',
         elevation: "1'495 m",
         location: 'Tal • Canols / Heidsee',
-        temp: '-1°C',
         roundshotUrl: 'https://lenzerheide.roundshot.com/talstation/',
+        lat: 46.728, lon: 9.562, alt: 1495,
         directImgUrl: 'https://backend.roundshot.com/cams/265/medium',
         fullImgUrl: 'https://backend.roundshot.com/cams/265/default',
         storage: 'https://storage4.roundshot.com/54788dfab13ae0.67443619'
+      },
+      {
+        id: 'heidbuel',
+        camId: '1058',
+        name: 'Heidbüel',
+        elevation: "1'928 m",
+        location: 'Westseite • Churwalden',
+        roundshotUrl: 'https://churwalden.roundshot.com/',
+        lat: 46.7950, lon: 9.5400, alt: 1928,
+        directImgUrl: 'https://backend.roundshot.com/cams/1058/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/1058/default',
+        storage: 'https://storage2.roundshot.com/5dea16af08e466.09129814'
+      },
+      {
+        id: 'heimberg',
+        camId: '257',
+        name: 'Heimberg Parpan',
+        elevation: "1'502 m",
+        location: 'Westseite • Talstation Parpan',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/parpan/',
+        lat: 46.7630, lon: 9.5550, alt: 1502,
+        directImgUrl: 'https://backend.roundshot.com/cams/257/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/257/default',
+        storage: 'https://storage4.roundshot.com/545ce166cfcab0.97806627'
+      },
+      {
+        id: 'scharmoin',
+        camId: '1639',
+        name: 'Scharmoin',
+        elevation: "1'905 m",
+        location: 'Ostseite • Mittelstation Rothorn',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/scharmoin/',
+        lat: 46.7350, lon: 9.5900, alt: 1905,
+        directImgUrl: 'https://backend.roundshot.com/cams/1639/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/1639/default',
+        storage: 'https://storage4.roundshot.com/661699dfcc1b47.95762935'
+      },
+      {
+        id: 'bargias',
+        camId: '180',
+        name: 'Heidsee Bargias',
+        elevation: "1'485 m",
+        location: 'Tal • Heidsee',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/bargias/',
+        lat: 46.7510, lon: 9.5520, alt: 1485,
+        directImgUrl: 'https://backend.roundshot.com/cams/180/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/180/default',
+        storage: 'https://storage4.roundshot.com/541151ad734342.21140197'
+      },
+      {
+        // Plain JPEG from the hotel (no roundshot archive: no time slider, no panorama)
+        id: 'seehof',
+        name: 'Hotel Seehof',
+        elevation: "1'485 m",
+        location: 'Tal • Valbella / Heidsee',
+        roundshotUrl: 'https://seehof-valbella.ch/news/web-cam/',
+        linkLabel: 'Webseite ↗',
+        lat: 46.7550, lon: 9.5560, alt: 1485,
+        panorama: false,
+        directImgUrl: 'https://seehof-valbella.ch/webcam2020/seehof.jpg',
+        fullImgUrl: 'https://seehof-valbella.ch/webcam2020/seehof.jpg'
       }
     ];
 
@@ -1084,7 +1145,7 @@
                 alt="Live Webcam ${cam.name}"
                 loading="lazy"
                 onerror="handleCamImgError('${cam.id}')"
-                class="h-full max-w-none w-auto object-cover select-none"
+                class="${cam.panorama === false ? 'w-full h-full object-cover' : 'h-full max-w-none w-auto object-cover'} select-none"
               />
             </div>
 
@@ -1094,11 +1155,11 @@
             <!-- Top Overlay Badges -->
             <div class="absolute top-2.5 left-2.5 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-white">
               <span id="cam-dot-${cam.id}" class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
-              <span id="cam-badge-${cam.id}">LIVE • ${timeStr}</span>
+              <span id="cam-badge-${cam.id}">${cam.storage ? `LIVE • ${timeStr}` : 'LIVE'}</span>
             </div>
             <div class="absolute top-2.5 right-2.5 pointer-events-none flex items-center gap-1.5">
-              <span class="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-sky-300">
-                ${cam.temp}
+              <span id="cam-temp-${cam.id}" class="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-sky-300">
+                ${camTemps[cam.id] != null ? `${camTemps[cam.id]}°C` : '–'}
               </span>
             </div>
 
@@ -1108,14 +1169,15 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
             </button>
-            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 pointer-events-none px-2.5 py-1 rounded-full bg-slate-950/65 text-[10px] font-medium text-slate-200 backdrop-blur-sm">
+            ${cam.panorama === false ? '' : `<div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 pointer-events-none px-2.5 py-1 rounded-full bg-slate-950/65 text-[10px] font-medium text-slate-200 backdrop-blur-sm">
               ← Panorama wischen →
-            </div>
+            </div>`}
             <button onclick="openWebcamModal('${cam.id}')" class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 text-xs font-bold text-white border border-white/15 backdrop-blur-md active:scale-95 transition">
               Vollbild ⤢
             </button>
           </div>
 
+          ${cam.storage ? `
           <!-- Time slider (roundshot archive): drag the strip or use the arrows, tap the time to go back to live -->
           <div class="px-2.5 pt-2.5">
             <div class="flex items-stretch rounded-xl bg-slate-800/80 border border-white/10 select-none overflow-hidden">
@@ -1130,6 +1192,7 @@
             </div>
           </div>
 
+          ` : ''}
           <!-- Card Footer -->
           <div class="p-3.5 flex items-center justify-between gap-2">
             <div>
@@ -1140,13 +1203,14 @@
               <p class="text-xs text-slate-400 mt-0.5">${cam.location}</p>
             </div>
             <a href="${cam.roundshotUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-sky-500/25 transition shrink-0">
-              360° App ↗
+              ${cam.linkLabel || '360° App ↗'}
             </a>
           </div>
         </article>
       `).join('');
 
       WEBCAMS.forEach(cam => initCamTimeline(cam));
+      updateCamTemps();
 
       // Center each panorama initially so the main mountain view is visible
       WEBCAMS.forEach(cam => {
@@ -1173,7 +1237,31 @@
       return `${cam.storage}/${day}/${tm}/${day}-${tm}_${size}.jpg`;
     }
 
+    // Live air temperature at each camera (Open-Meteo, corrected to the camera's altitude)
+    const camTemps = {};
+    let camTempsAt = 0;
+    async function updateCamTemps() {
+      const show = () => WEBCAMS.forEach(c => {
+        const el = document.getElementById(`cam-temp-${c.id}`);
+        if (el && camTemps[c.id] != null) el.textContent = `${camTemps[c.id]}°C`;
+      });
+      if (Date.now() - camTempsAt < 10 * 60000) return show();
+      try {
+        const q = k => WEBCAMS.map(c => c[k]).join(',');
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q('lat')}&longitude=${q('lon')}&elevation=${q('alt')}&current=temperature_2m&timezone=Europe%2FZurich`);
+        const data = await r.json();
+        const list = Array.isArray(data) ? data : [data];
+        list.forEach((d, i) => {
+          const t = d && d.current && d.current.temperature_2m;
+          if (typeof t === 'number' && WEBCAMS[i]) camTemps[WEBCAMS[i].id] = Math.round(t);
+        });
+        camTempsAt = Date.now();
+        show();
+      } catch (_) {}
+    }
+
     function initCamTimeline(cam) {
+      if (!cam.storage) return;   // no archive for this camera
       const st = camTime[cam.id] = { latest: Math.floor(Date.now() / 1000 / CAM_STEP) * CAM_STEP - CAM_STEP, offset: 0, timer: null, loadTimer: null };
       // Newest archive image from the redirect target of the live URL
       fetch(`${cam.directImgUrl}?t=${Math.floor(Date.now() / 60000)}`, { method: 'HEAD' }).then(r => {
@@ -1944,7 +2032,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-12-5';
+    const APP_VERSION = '2026-12-12-6';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
