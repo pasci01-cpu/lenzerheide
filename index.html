@@ -260,7 +260,7 @@
     </section>
 
     <!-- =========================================================
-         TAB 2: WEBCAMS (9 Lenzerheide cams)
+         TAB 2: WEBCAMS (8 Lenzerheide cams)
          ========================================================= -->
     <section id="tab-webcams" class="hidden space-y-3.5">
       <div class="flex items-center justify-between">
@@ -757,19 +757,6 @@
         directImgUrl: 'https://backend.roundshot.com/cams/180/medium',
         fullImgUrl: 'https://backend.roundshot.com/cams/180/default',
         storage: 'https://storage4.roundshot.com/541151ad734342.21140197'
-      },
-      {
-        // Plain JPEG from the hotel (no roundshot archive: no time slider, no panorama)
-        id: 'seehof',
-        name: 'Hotel Seehof',
-        elevation: "1'485 m",
-        location: 'Tal • Valbella / Heidsee',
-        roundshotUrl: 'https://seehof-valbella.ch/news/web-cam/',
-        linkLabel: 'Webseite ↗',
-        lat: 46.7550, lon: 9.5560, alt: 1485,
-        panorama: false,
-        directImgUrl: 'https://seehof-valbella.ch/webcam2020/seehof.jpg',
-        fullImgUrl: 'https://seehof-valbella.ch/webcam2020/seehof.jpg'
       }
     ];
 
@@ -2032,7 +2019,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-12-6';
+    const APP_VERSION = '2026-12-12-7';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
