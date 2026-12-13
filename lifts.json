@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-12T08:35:07.597Z",
+  "updated": "2026-12-13T00:34:44.147Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "12.12.2026 09:35",
+  "sourceUpdatedAt": "13.12.2026 01:32",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -189,8 +189,8 @@
     },
     {
       "name": "Stätzertäli",
-      "status": "standby",
-      "stateLabel": "In Vorbereitung",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -271,7 +271,7 @@
       "name": "Kulm",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": "08:20-17:00",
+      "hours": "08:20-16:15",
       "lastUp": null,
       "resort": "Arosa"
     },
