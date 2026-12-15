@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-13T20:52:24.650Z",
+  "updated": "2026-12-15T00:26:05.154Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "13.12.2026 21:45",
+  "sourceUpdatedAt": "15.12.2026 01:16",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -87,7 +87,7 @@
       "name": "Lavoz",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": null,
+      "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -125,17 +125,17 @@
     },
     {
       "name": "Pradafenz",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:30",
+      "status": "closed",
+      "stateLabel": "Geschlossen",
+      "hours": null,
       "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
       "name": "Pradaschier",
       "status": "closed",
-      "stateLabel": "Geschlossen",
-      "hours": "08:30-16:00",
+      "stateLabel": "Ausser Betrieb",
+      "hours": null,
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -183,7 +183,7 @@
       "name": "Stätzerhorn",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": null,
+      "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -213,8 +213,8 @@
     },
     {
       "name": "Valbella",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": null,
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -230,8 +230,8 @@
     {
       "name": "Windegga",
       "status": "closed",
-      "stateLabel": "Geschlossen",
-      "hours": "08:30-16:00",
+      "stateLabel": "Ausser Betrieb",
+      "hours": null,
       "lastUp": null,
       "resort": "Lenzerheide"
     },
