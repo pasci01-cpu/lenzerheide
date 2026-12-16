@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-16T16:39:53.398Z",
+  "updated": "2026-12-16T23:15:09.574Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "16.12.2026 17:31",
+  "sourceUpdatedAt": "17.12.2026 00:02",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -151,8 +151,8 @@
       "name": "Rothorn 1. Sektion",
       "status": "closed",
       "stateLabel": "Ausser Betrieb",
-      "hours": null,
-      "lastUp": null,
+      "hours": "08:30-16:30",
+      "lastUp": "16:00",
       "resort": "Lenzerheide"
     },
     {
@@ -175,7 +175,7 @@
       "name": "Scharmoin",
       "status": "closed",
       "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
