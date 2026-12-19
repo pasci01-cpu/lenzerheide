@@ -1,351 +1,222 @@
 {
-  "updated": "2026-12-19T11:28:06.403Z",
-  "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "19.12.2026 12:19",
+  "updated": "2026-12-19T16:00:25.314Z",
+  "source": "https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht",
+  "sourceUpdatedAt": null,
   "lifts": [
-    {
-      "name": "Crappa Grossa",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": "08:45-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Crestas",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:20-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Cumascheals",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": null,
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Dieschen",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:15",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Fadail 1",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Fadail 2",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Fastatsch",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Gertrud",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": null,
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Heimberg",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Lantsch Lenz",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": null,
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Lavoz",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:40-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Motta",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:40-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Obertor",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:30",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Panoramabahn Heidbüel",
-      "status": "standby",
-      "stateLabel": "In Vorbereitung",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Pedra Grossa",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Pradafenz",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Pradaschier",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Proschieri",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:30",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Rothorn 1. Sektion",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:30",
-      "lastUp": "16:00",
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Rothorn 2. Sektion",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
-      "hours": "08:40-16:50",
-      "lastUp": "16:00",
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Scalottas",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:40-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Scharmoin",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:40-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Stätzerhorn",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Stätzertäli",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Tgantieni",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:10",
-      "lastUp": "16:00",
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Urdenfürggli",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
-      "hours": "08:45-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Valbella",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Weisshorn Speed",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": null,
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Windegga",
-      "status": "closed",
-      "stateLabel": "Geschlossen",
-      "hours": "08:30-16:00",
-      "lastUp": null,
-      "resort": "Lenzerheide"
-    },
-    {
-      "name": "Brüggerhorn",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:20-16:00",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Carmenna",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "09:00-16:00",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Hörnli",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
-      "hours": "09:00-16:00",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Hörnli-Express",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
-      "hours": "08:40-16:15",
-      "lastUp": "16:00",
-      "resort": "Arosa"
-    },
-    {
-      "name": "Kulm",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:20-16:15",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Plattenhorn",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
-      "hours": "09:00-16:00",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Prätschli",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "09:00-16:30",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Ried",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "09:30-16:00",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Tomeli",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:20-16:00",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Tschuggen Ost",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:20-16:00",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Tschuggen West",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": "09:00-16:00",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
-    {
-      "name": "Urdenbahn",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
-      "hours": "09:00-16:15",
-      "lastUp": null,
-      "resort": "Arosa"
-    },
     {
       "name": "Weisshorn 1. Sektion",
       "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:20-17:00",
-      "lastUp": "16:20",
-      "resort": "Arosa"
+      "hours": "08:20-16:20"
     },
     {
       "name": "Weisshorn 2. Sektion",
       "status": "open",
-      "stateLabel": "Offen",
-      "hours": "08:30-16:50",
-      "lastUp": "16:10",
-      "resort": "Arosa"
+      "hours": "08:30-16:10"
+    },
+    {
+      "name": "Hörnli-Express",
+      "status": "open",
+      "hours": "08:40-16:00"
+    },
+    {
+      "name": "Urdenbahn",
+      "status": "open",
+      "hours": "09:00-16:15"
+    },
+    {
+      "name": "Hörnli",
+      "status": "open",
+      "hours": "09:00-16:00"
+    },
+    {
+      "name": "Plattenhorn",
+      "status": "open",
+      "hours": "09:00-16:00"
+    },
+    {
+      "name": "Carmenna",
+      "status": "open",
+      "hours": "09:00-16:00"
+    },
+    {
+      "name": "Kulm",
+      "status": "open",
+      "hours": "08:20-16:15"
+    },
+    {
+      "name": "Tschuggen Ost",
+      "status": "open",
+      "hours": "08:20-16:00"
+    },
+    {
+      "name": "Brüggerhorn",
+      "status": "open",
+      "hours": "08:20-16:00"
+    },
+    {
+      "name": "Tomeli",
+      "status": "open",
+      "hours": "08:20-16:00"
+    },
+    {
+      "name": "Tschuggen West",
+      "status": "open",
+      "hours": "09:00-16:00"
+    },
+    {
+      "name": "Ried",
+      "status": "open",
+      "hours": "09:30-16:00"
+    },
+    {
+      "name": "Prätschli",
+      "status": "open",
+      "hours": "09:00-16:30"
+    },
+    {
+      "name": "Crestas",
+      "status": "open",
+      "hours": "08:20-16:00"
+    },
+    {
+      "name": "Tgantieni",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Scalottas",
+      "status": "open",
+      "hours": "08:40-16:00"
+    },
+    {
+      "name": "Fadail 1",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Fadail 2",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Pedra Grossa",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Lavoz",
+      "status": "open",
+      "hours": "08:40-16:00"
+    },
+    {
+      "name": "Valbella",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Proschieri",
+      "status": "open",
+      "hours": "08:30-16:30"
+    },
+    {
+      "name": "Stätzerhorn",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Stätzertäli",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Obertor",
+      "status": "open",
+      "hours": "08:30-16:30"
+    },
+    {
+      "name": "Panoramabahn Heidbüel",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Pradafenz",
+      "status": "open",
+      "hours": "08:30-16:30"
+    },
+    {
+      "name": "Pradaschier",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Rothorn 1. Sektion",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Rothorn 2. Sektion",
+      "status": "open",
+      "hours": "08:40-16:00"
+    },
+    {
+      "name": "Scharmoin",
+      "status": "open",
+      "hours": "08:40-16:00"
+    },
+    {
+      "name": "Heimberg",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Motta",
+      "status": "open",
+      "hours": "08:40-16:00"
+    },
+    {
+      "name": "Urdenfürggli",
+      "status": "open",
+      "hours": "08:45-16:00"
+    },
+    {
+      "name": "Fastatsch",
+      "status": "open",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Dieschen",
+      "status": "open",
+      "hours": "08:30-16:15"
+    },
+    {
+      "name": "Gertrud",
+      "status": "closed",
+      "hours": "08:40-16:00"
+    },
+    {
+      "name": "Cumascheals",
+      "status": "closed",
+      "hours": "08:40-16:00"
+    },
+    {
+      "name": "Windegga",
+      "status": "closed",
+      "hours": "08:30-16:00"
+    },
+    {
+      "name": "Crappa Grossa",
+      "status": "closed",
+      "hours": "08:45-16:00"
+    },
+    {
+      "name": "Weisshorn Speed",
+      "status": "closed",
+      "hours": "08:40-16:00"
+    },
+    {
+      "name": "Lantsch Lenz",
+      "status": "closed",
+      "hours": null
     }
   ]
 }
