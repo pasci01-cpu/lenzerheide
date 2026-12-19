@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-18T21:16:52.042Z",
+  "updated": "2026-12-19T11:28:06.403Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "18.12.2026 22:16",
+  "sourceUpdatedAt": "19.12.2026 12:19",
   "lifts": [
     {
       "name": "Crappa Grossa",
       "status": "closed",
       "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "hours": "08:45-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -15,7 +15,7 @@
       "name": "Crestas",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": null,
+      "hours": "08:20-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -55,7 +55,7 @@
       "name": "Fastatsch",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": null,
+      "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -109,8 +109,8 @@
     },
     {
       "name": "Panoramabahn Heidbüel",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "standby",
+      "stateLabel": "In Vorbereitung",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -127,7 +127,7 @@
       "name": "Pradafenz",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": null,
+      "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -135,7 +135,7 @@
       "name": "Pradaschier",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": null,
+      "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -157,8 +157,8 @@
     },
     {
       "name": "Rothorn 2. Sektion",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Wetterbedingt geschlossen",
       "hours": "08:40-16:50",
       "lastUp": "16:00",
       "resort": "Lenzerheide"
@@ -181,8 +181,8 @@
     },
     {
       "name": "Stätzerhorn",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Wetterbedingt geschlossen",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -205,8 +205,8 @@
     },
     {
       "name": "Urdenfürggli",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Wetterbedingt geschlossen",
       "hours": "08:45-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -229,17 +229,17 @@
     },
     {
       "name": "Windegga",
-      "status": "open",
-      "stateLabel": "Offen",
-      "hours": null,
+      "status": "closed",
+      "stateLabel": "Geschlossen",
+      "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
       "name": "Brüggerhorn",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "status": "open",
+      "stateLabel": "Offen",
+      "hours": "08:20-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
@@ -253,16 +253,16 @@
     },
     {
       "name": "Hörnli",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Wetterbedingt geschlossen",
       "hours": "09:00-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Hörnli-Express",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Wetterbedingt geschlossen",
       "hours": "08:40-16:15",
       "lastUp": "16:00",
       "resort": "Arosa"
@@ -277,17 +277,17 @@
     },
     {
       "name": "Plattenhorn",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Wetterbedingt geschlossen",
       "hours": "09:00-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Prätschli",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "status": "open",
+      "stateLabel": "Offen",
+      "hours": "09:00-16:30",
       "lastUp": null,
       "resort": "Arosa"
     },
@@ -301,32 +301,32 @@
     },
     {
       "name": "Tomeli",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "status": "open",
+      "stateLabel": "Offen",
+      "hours": "08:20-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Tschuggen Ost",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "status": "open",
+      "stateLabel": "Offen",
+      "hours": "08:20-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Tschuggen West",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "status": "open",
+      "stateLabel": "Offen",
+      "hours": "09:00-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Urdenbahn",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Wetterbedingt geschlossen",
       "hours": "09:00-16:15",
       "lastUp": null,
       "resort": "Arosa"
