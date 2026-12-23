@@ -342,54 +342,18 @@
     </section>
 
     <!-- =========================================================
-         TAB 4: CLOUDS ONLY (search.ch/meteo/cloud/Lenzerheide-Lai)
-         ========================================================= -->
-    <section id="tab-clouds" class="hidden space-y-3">
-      <div class="glass-card rounded-2xl p-3.5">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Wolken- &amp; Nebelfilm • search.ch</span>
-            <h2 class="text-base font-bold text-white">Wolkenprognose • Lenzerheide-Lai</h2>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="reloadIframe('cloudsFrame')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-white/10 active:scale-95 transition">
-              ↻
-            </button>
-            <a id="cloudsExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-xs font-bold text-white transition">
-              In Safari ↗
-            </a>
-          </div>
-        </div>
-
-        <!-- Embedded search.ch Cloud View (via local proxy when available) -->
-        <div id="cloudsProxyContainer" class="relative w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950" style="height: 68vh; min-height: 460px;">
-          <iframe
-            id="cloudsFrame"
-            title="search.ch Wolkenfilm Lenzerheide-Lai"
-            class="w-full h-full border-0"
-            loading="lazy"
-          ></iframe>
-        </div>
-
-        <!-- Cloud forecast from search.ch (player markup built by buildForecastPlayer) -->
-        <div id="cloudsFallbackContainer" class="hidden"><div id="cloudPlayer"></div></div>
-
-      </div>
-    </section>
-
-    <!-- =========================================================
-         TAB 5: PRECIPITATION (search.ch radar + forecast)
+         TAB 4: WEATHER MAP (search.ch clouds + radar/precipitation on one map)
          ========================================================= -->
     <section id="tab-precip" class="hidden space-y-3">
       <div class="glass-card rounded-2xl p-3.5">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Radar &amp; Prognose • search.ch</span>
-            <h2 class="text-base font-bold text-white">Niederschlag • Lenzerheide-Lai</h2>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Wolken, Radar &amp; Prognose • search.ch</span>
+            <h2 class="text-base font-bold text-white">Wetterkarte • Lenzerheide-Lai</h2>
           </div>
           <a href="https://search.ch/meteo/prognosis/Lenzerheide-Lai" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition shrink-0">In Safari ↗</a>
         </div>
-        <div id="precipPlayer"></div>
+        <div id="comboPlayer"></div>
         <div class="mt-2.5 grid grid-cols-9 text-center text-[10px] font-bold rounded-lg overflow-hidden">
           <span class="py-1 bg-[#b9a3c4] text-zinc-900">0.2</span><span class="py-1 bg-[#4f4ff5] text-white">1</span><span class="py-1 bg-[#3fb36f] text-zinc-900">2</span><span class="py-1 bg-[#4cf04c] text-zinc-900">4</span><span class="py-1 bg-[#f5f542] text-zinc-900">6</span><span class="py-1 bg-[#fbd040] text-zinc-900">10</span><span class="py-1 bg-[#f9a23b] text-zinc-900">20</span><span class="py-1 bg-[#f44336] text-white">40</span><span class="py-1 bg-[#c446d8] text-white">60</span>
         </div>
@@ -403,7 +367,7 @@
        BOTTOM IPHONE TAB BAR (4 Tabs)
        ========================================================= -->
   <nav class="glass-nav fixed bottom-0 inset-x-0 z-40 safe-bottom">
-    <div class="max-w-lg mx-auto grid grid-cols-5 px-1 pt-1.5">
+    <div class="max-w-lg mx-auto grid grid-cols-4 px-1 pt-1.5">
       <button onclick="switchTab('lifts')" id="nav-lifts" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-sky-400 transition">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 19L20 5M12 12v4m-3 0h6a2 2 0 012 2v1H7v-1a2 2 0 012-2z" />
@@ -425,18 +389,11 @@
         <span class="text-[11px] font-semibold">Meteo</span>
       </button>
 
-      <button onclick="switchTab('clouds')" id="nav-clouds" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-        </svg>
-        <span class="text-[11px] font-semibold">Wolken</span>
-      </button>
-
       <button onclick="switchTab('precip')" id="nav-precip" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 13a4 4 0 004 4h8a4 4 0 10-.6-7.96A5 5 0 006.1 10.1 3.5 3.5 0 004 13zM8 20l-1 2m5-2l-1 2m5-2l-1 2" />
         </svg>
-        <span class="text-[10px] font-semibold tracking-tight">Niederschlag</span>
+        <span class="text-[11px] font-semibold">Wetterkarte</span>
       </button>
     </div>
   </nav>
@@ -572,12 +529,20 @@
     // search.ch forecast maps. Frames: //search.ch/meteo/images/cosmo/<dir>/<unix>.png every 10 min, same
     // extent as the base maps (lat 45.186–48.390, lon 5.023–11.458, Mercator). Lenzerheide = 70.5% / 52.7%.
     const FORECAST_PLAYERS = {
-      clouds: { el: 'cloudPlayer', title: 'Wolken', dir: 'CLCT1', base: 'meteomap1e_aerial.jpg',
-                baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);',
-                frameStyle: 'filter: drop-shadow(0 0 2px rgba(15,23,42,0.55)) brightness(0.97);',
-                pastHours: 2, futureHours: 26, emptyMeansNothing: false },
-      precip: { el: 'precipPlayer', title: 'Niederschlag', dir: 'PREC1', base: 'meteomap1e.jpg',
-                pastHours: 6, futureHours: 33, emptyMeansNothing: true, radarLabel: true }
+      // Clouds + precipitation on one map (both search.ch frames are transparent PNGs).
+      combo: { el: 'comboPlayer', title: 'Wolken & Niederschlag', base: 'meteomap1e_aerial.jpg',
+               baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);',
+               pastHours: 6, futureHours: 33, radarLabel: true,
+               layers: [
+                 { dir: 'CLCT1', label: 'Wolken', style: 'filter: drop-shadow(0 0 2px rgba(15,23,42,0.55)) brightness(0.97); opacity: 0.85;' },
+                 { dir: 'PREC1', label: 'Niederschlag', emptyNote: 'Kein Niederschlag' }
+               ] }
+    };
+    // Players either list layers or use a single dir/frameStyle.
+    const playerLayers = key => {
+      const cfg = FORECAST_PLAYERS[key];
+      return cfg.layers || [{ dir: cfg.dir, style: cfg.frameStyle,
+        emptyNote: cfg.emptyMeansNothing ? 'Kein Niederschlag' : 'Bild für diese Zeit nicht verfügbar' }];
     };
     const playerState = {};
 
@@ -781,7 +746,7 @@
     // 3. NAVIGATION, TOAST & IFRAME HELPERS
     // =========================================================================
     function switchTab(tabId) {
-      ['lifts', 'webcams', 'meteo', 'clouds', 'precip'].forEach(id => {
+      ['lifts', 'webcams', 'meteo', 'precip'].forEach(id => {
         const section = document.getElementById(`tab-${id}`);
         const navBtn = document.getElementById(`nav-${id}`);
         if (section) section.classList.toggle('hidden', id !== tabId);
@@ -1533,14 +1498,10 @@
 
       if (isLocalServer) {
         document.getElementById('meteoFrame').src = URLS.meteoProxy;
-        document.getElementById('cloudsFrame').src = URLS.cloudsProxy;
       } else {
-        // GitHub Pages / standalone mode: show native search.ch-style daily chart & cloud movie
+        // GitHub Pages / standalone mode: show native search.ch-style daily chart
         document.getElementById('meteoProxyContainer').classList.add('hidden');
         document.getElementById('meteoFallbackContainer').classList.remove('hidden');
-        document.getElementById('cloudsProxyContainer').classList.add('hidden');
-        document.getElementById('cloudsFallbackContainer').classList.remove('hidden');
-        initCloudMoviePlayer();
       }
 
       await fetchOpenMeteoData();
@@ -1736,7 +1697,7 @@
     // =========================================================================
     // 7. FORECAST MAP PLAYERS (real search.ch frames: clouds + precipitation)
     // =========================================================================
-    const frameUrl = (key, ts) => `https://search.ch/meteo/images/cosmo/${FORECAST_PLAYERS[key].dir}/${ts}.png`;
+    const frameUrl = (dir, ts) => `https://search.ch/meteo/images/cosmo/${dir}/${ts}.png`;
 
     function buildForecastPlayer(key) {
       const cfg = FORECAST_PLAYERS[key];
@@ -1754,7 +1715,7 @@
           <div class="relative w-full overflow-hidden bg-slate-200" style="aspect-ratio: 746 / 543;">
             <div id="${key}-stage" class="absolute inset-0 transition-transform duration-500 ease-out" style="transform-origin: 70.5% 52.7%;">
               <img src="https://search.ch/meteo/images/${cfg.base}" alt="" class="absolute inset-0 w-full h-full select-none" style="${cfg.baseStyle || ''}" draggable="false" />
-              <img id="${key}-frame" alt="${cfg.title}" class="absolute inset-0 w-full h-full select-none" style="${cfg.frameStyle || ''}" draggable="false" />
+              ${playerLayers(key).map((l, i) => `<img id="${key}-frame-${i}" alt="${l.label || cfg.title}" class="absolute inset-0 w-full h-full select-none" style="${l.style || ''}" draggable="false" />`).join('')}
               <img src="https://search.ch/meteo/images/meteomap1e_outline.png" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
             </div>
             <div class="absolute pointer-events-none" style="left: 70.5%; top: 52.7%; transform: translate(-50%, -100%);">
@@ -1771,6 +1732,9 @@
             </button>
             <input id="${key}-slider" type="range" min="0" max="1" value="0" oninput="scrubPlayer('${key}', this.value)" class="search-ch-slider flex-1 h-5" />
           </div>
+          ${cfg.layers ? `<div class="bg-white px-3 pb-2.5 flex items-center gap-2">
+            ${cfg.layers.map((l, i) => `<button id="${key}-toggle-${i}" onclick="togglePlayerLayer('${key}', ${i})" aria-pressed="true" class="px-3 py-1 rounded-full text-xs font-bold border transition">${l.label}</button>`).join('')}
+          </div>` : ''}
         </div>`;
 
       const nowFrame = Math.floor(Date.now() / 600000) * 600;
@@ -1779,32 +1743,36 @@
       playerState[key] = { frames, index: frames.indexOf(nowFrame), nowFrame, playing: false, timer: null, focus: 'lenzerheide' };
       document.getElementById(`${key}-slider`).max = String(frames.length - 1);
 
-      const img = document.getElementById(`${key}-frame`);
+      playerState[key].hidden = {};
       const note = document.getElementById(`${key}-note`);
-      img.addEventListener('load', () => { img.style.visibility = 'visible'; note.classList.add('hidden'); });
-      img.addEventListener('error', () => {
-        // search.ch delivers frames without any precipitation as empty files
-        img.style.visibility = 'hidden';
-        note.textContent = cfg.emptyMeansNothing ? 'Kein Niederschlag' : 'Bild für diese Zeit nicht verfügbar';
-        note.classList.remove('hidden');
+      playerLayers(key).forEach((layer, i) => {
+        const img = document.getElementById(`${key}-frame-${i}`);
+        img.addEventListener('load', () => { img.style.visibility = 'visible'; if (layer.emptyNote) note.classList.add('hidden'); });
+        img.addEventListener('error', () => {
+          // search.ch delivers frames without any precipitation as empty files
+          img.style.visibility = 'hidden';
+          if (layer.emptyNote && !playerState[key].hidden[i]) { note.textContent = layer.emptyNote; note.classList.remove('hidden'); }
+        });
       });
+      if (cfg.layers) cfg.layers.forEach((_, i) => styleLayerToggle(key, i));
       setPlayerFocus(key, 'lenzerheide');
       showPlayerFrame(key);
     }
-
-    function initCloudMoviePlayer() { buildForecastPlayer('clouds'); }
 
     function showPlayerFrame(key) {
       const st = playerState[key];
       const ts = st && st.frames[st.index];
       if (!ts) return;
-      const img = document.getElementById(`${key}-frame`);
-      img.dataset.ts = String(ts);
-      img.src = frameUrl(key, ts);
-      for (let k = 1; k <= 3; k++) {
-        const next = st.frames[st.index + k];
-        if (next) { const pre = new Image(); pre.src = frameUrl(key, next); }
-      }
+      playerLayers(key).forEach((layer, i) => {
+        if (st.hidden[i]) return;
+        const img = document.getElementById(`${key}-frame-${i}`);
+        img.dataset.ts = String(ts);
+        img.src = frameUrl(layer.dir, ts);
+        for (let k = 1; k <= 3; k++) {
+          const next = st.frames[st.index + k];
+          if (next) { const pre = new Image(); pre.src = frameUrl(layer.dir, next); }
+        }
+      });
       const prefix = FORECAST_PLAYERS[key].radarLabel ? (ts <= st.nowFrame ? 'Radar ' : 'Prognose ') : '';
       document.getElementById(`${key}-badge`).textContent = prefix + formatForecastTime(ts, !!prefix);
       const slider = document.getElementById(`${key}-slider`);
@@ -1837,6 +1805,25 @@
           showPlayerFrame(key);
         }, 350);
       }
+    }
+
+    function styleLayerToggle(key, i) {
+      const on = !playerState[key].hidden[i];
+      const btn = document.getElementById(`${key}-toggle-${i}`);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.className = 'px-3 py-1 rounded-full text-xs font-bold border transition ' +
+        (on ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-500 border-zinc-300');
+    }
+
+    function togglePlayerLayer(key, i) {
+      const st = playerState[key];
+      if (!st) return;
+      st.hidden[i] = !st.hidden[i];
+      const img = document.getElementById(`${key}-frame-${i}`);
+      img.classList.toggle('hidden', st.hidden[i]);
+      if (st.hidden[i] && playerLayers(key)[i].emptyNote) document.getElementById(`${key}-note`).classList.add('hidden');
+      styleLayerToggle(key, i);
+      showPlayerFrame(key);
     }
 
     function scrubPlayer(key, val) {
@@ -1921,7 +1908,7 @@ with socketserver.TCPServer(("", PORT), Handler) as httpd:
       const webcamModal = clone.querySelector('#webcamModal');
       if (webcamModal) webcamModal.classList.add('hidden');
 
-      ['lifts', 'webcams', 'meteo', 'clouds', 'precip'].forEach(id => {
+      ['lifts', 'webcams', 'meteo', 'precip'].forEach(id => {
         const sec = clone.querySelector(`#tab-${id}`);
         if (sec) sec.classList.toggle('hidden', id !== 'lifts');
       });
@@ -2019,7 +2006,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-23-2';
+    const APP_VERSION = '2026-12-23-3';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -2068,13 +2055,12 @@ jobs:
     document.addEventListener('DOMContentLoaded', () => {
       checkForAppUpdate();
       initPullToRefresh();
-      buildForecastPlayer('precip');
+      buildForecastPlayer('combo');
       const vLabel = document.getElementById('appVersionLabel');
       if (vLabel) vLabel.textContent = APP_VERSION;
       document.getElementById('officialLiftsLink').href = URLS.liftsSource;
       document.getElementById('officialWebcamsLink').href = URLS.webcamsSource;
       document.getElementById('meteoExternalLink').href = URLS.meteoDaily;
-      document.getElementById('cloudsExternalLink').href = URLS.meteoCloud;
 
       renderLifts();
       renderWebcams();
