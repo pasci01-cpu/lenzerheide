@@ -818,22 +818,19 @@
       if (!container) return;
 
       const sorted = sortLiftsByPriority(liftsState);
-      const openCount = sorted.filter(l => l.status === 'open').length;
-      const totalCount = sorted.length;
+      // KPI follows the selected side (West/Ost/Alle): open lifts of that side / all lifts of that side.
+      const inSector = sorted.filter(lift => currentLiftSector === 'all' || lift.sector === currentLiftSector);
+      const openCount = inSector.filter(l => l.status === 'open').length;
 
       const kpiOpen = document.getElementById('kpiOpenCount');
       const kpiTotal = document.getElementById('kpiTotalCount');
       const allBtn = document.querySelector('.filter-pill[data-filter="all"]');
       if (kpiOpen) kpiOpen.textContent = openCount;
-      if (kpiTotal) kpiTotal.textContent = totalCount;
-      if (allBtn) allBtn.textContent = `Alle (${totalCount})`;
+      if (kpiTotal) kpiTotal.textContent = inSector.length;
+      if (allBtn) allBtn.textContent = `Alle (${sorted.length})`;
 
       updateFilterPills();
-      const filtered = sorted.filter(lift => {
-        if (onlyOpenLifts && lift.status !== 'open') return false;
-        if (currentLiftSector !== 'all' && lift.sector !== currentLiftSector) return false;
-        return true;
-      });
+      const filtered = inSector.filter(lift => !onlyOpenLifts || lift.status === 'open');
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -2010,7 +2007,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-23-4';
+    const APP_VERSION = '2026-12-23-5';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
