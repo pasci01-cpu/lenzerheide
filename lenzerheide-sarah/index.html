@@ -581,14 +581,16 @@
       combo: { el: 'comboPlayer', title: 'Wolken & Niederschlag', base: 'meteomap1e_aerial.jpg',
                baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);',
                pastHours: 6, futureHours: 33, radarLabel: true,
+               regional: { levels: [128, 256, 512], def: 256, baseStyle: 'opacity: 0.75;' },
                layers: [
-                 { dir: 'CLCT1', label: 'Wolken', style: 'filter: drop-shadow(0 0 2px rgba(15,23,42,0.55)) brightness(0.97); opacity: 0.85;' },
-                 { dir: 'PREC1', label: 'Niederschlag', emptyNote: 'Kein Niederschlag' }
+                 { dir: 'CLCT1', label: 'Wolken', style: 'filter: drop-shadow(0 0 2px rgba(15,23,42,0.55)) brightness(0.97); opacity: 0.85;',
+                   regionalStyle: 'filter: grayscale(1) brightness(0.62) contrast(1.15); opacity: 0.6;' },
+                 { dir: 'PREC1', label: 'Niederschlag', emptyNote: 'Kein Niederschlag', regionalStyle: 'opacity: 0.8;' }
                ] }
     };
     FORECAST_PLAYERS.wind = { el: 'windPlayer', title: 'Wind', dir: 'FF_10M1', base: 'meteomap1e_aerial.jpg',
       baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);', frameStyle: 'opacity: 0.82;',
-      pastHours: 2, futureHours: 27, emptyMeansNothing: false, arrows: true, localView: true, onFrame: ts => renderWindForFrame(ts) };
+      pastHours: 2, futureHours: 27, emptyMeansNothing: false, arrows: true, regional: { levels: [32, 64, 128], def: 32, baseStyle: '' }, onFrame: ts => renderWindForFrame(ts) };
     // Players either list layers or use a single dir/frameStyle.
     const playerLayers = key => {
       const cfg = FORECAST_PLAYERS[key];
@@ -1768,11 +1770,16 @@
               <img src="https://search.ch/meteo/images/meteomap1e_outline.png" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
               ${cfg.arrows ? `<svg id="${key}-arrows" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 585 426" preserveAspectRatio="none"></svg>` : ''}
             </div>
-            ${cfg.localView ? `<div id="${key}-local" class="hidden absolute inset-0 bg-[#eef2e6]">
-              <img src="${WIND_LOCAL.map('sym')}" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
-              <canvas id="${key}-cells" class="absolute inset-0 w-full h-full"></canvas>
-              <canvas id="${key}-particles" class="absolute inset-0 w-full h-full"></canvas>
-              <img src="${WIND_LOCAL.map('fg,pois,ruler&pixelratio=2')}" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
+            ${cfg.regional ? `<div id="${key}-local" class="hidden absolute inset-0 overflow-hidden bg-white">
+              <img id="${key}-rbase" alt="" class="absolute inset-0 w-full h-full select-none" style="${cfg.regional.baseStyle}" draggable="false" />
+              ${cfg.arrows ? `<canvas id="${key}-cells" class="absolute inset-0 w-full h-full"></canvas>
+              <canvas id="${key}-particles" class="absolute inset-0 w-full h-full"></canvas>`
+              : playerLayers(key).map((l, i) => `<img id="${key}-rframe-${i}" alt="" class="absolute max-w-none select-none" style="${l.regionalStyle || l.style || ''}" draggable="false" />`).join('')}
+              <img id="${key}-rlabels" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
+            </div>
+            <div id="${key}-zoom" class="hidden absolute right-2 bottom-6 flex flex-col rounded-lg overflow-hidden shadow-md border border-zinc-300 bg-white">
+              <button id="${key}-zoom-in" onclick="zoomRegional('${key}', -1)" aria-label="Hineinzoomen" class="w-8 h-8 text-lg font-bold text-zinc-900 hover:bg-zinc-100 disabled:text-zinc-300">+</button>
+              <button id="${key}-zoom-out" onclick="zoomRegional('${key}', 1)" aria-label="Herauszoomen" class="w-8 h-8 text-lg font-bold text-zinc-900 hover:bg-zinc-100 border-t border-zinc-200 disabled:text-zinc-300">−</button>
             </div>` : ''}
             <div id="${key}-pin" class="absolute pointer-events-none" style="left: 70.5%; top: 52.7%; transform: translate(-50%, -100%);">
               <svg width="16" height="23" viewBox="0 0 14 20"><path d="M7 0C3.1 0 0 3.1 0 7c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="7" r="2.4" fill="#fff"/></svg>
@@ -1802,14 +1809,16 @@
       playerState[key].hidden = {};
       const note = document.getElementById(`${key}-note`);
       playerLayers(key).forEach((layer, i) => {
-        const img = document.getElementById(`${key}-frame-${i}`);
-        img.addEventListener('load', () => { img.style.visibility = 'visible'; if (layer.emptyNote) note.classList.add('hidden'); });
-        img.addEventListener('error', () => {
-          // search.ch delivers frames without any precipitation as empty files
-          img.style.visibility = 'hidden';
-          if (layer.emptyNote && !playerState[key].hidden[i]) { note.textContent = layer.emptyNote; note.classList.remove('hidden'); }
+        [`${key}-frame-${i}`, `${key}-rframe-${i}`].map(id => document.getElementById(id)).filter(Boolean).forEach(img => {
+          img.addEventListener('load', () => { img.style.visibility = 'visible'; if (layer.emptyNote) note.classList.add('hidden'); });
+          img.addEventListener('error', () => {
+            // search.ch delivers frames without any precipitation as empty files
+            img.style.visibility = 'hidden';
+            if (layer.emptyNote && !playerState[key].hidden[i]) { note.textContent = layer.emptyNote; note.classList.remove('hidden'); }
+          });
         });
       });
+      if (cfg.regional) { playerState[key].zd = cfg.regional.def; applyRegional(key); }
       if (cfg.layers) cfg.layers.forEach((_, i) => styleLayerToggle(key, i));
       setPlayerFocus(key, 'lenzerheide');
       showPlayerFrame(key);
@@ -1824,6 +1833,8 @@
         const img = document.getElementById(`${key}-frame-${i}`);
         img.dataset.ts = String(ts);
         img.src = frameUrl(layer.dir, ts);
+        const rimg = document.getElementById(`${key}-rframe-${i}`);
+        if (rimg) rimg.src = img.src;
         for (let k = 1; k <= 6; k++) {
           const next = st.frames[st.index + k];
           if (next) { const pre = new Image(); pre.src = frameUrl(layer.dir, next); }
@@ -1882,6 +1893,8 @@
       st.hidden[i] = !st.hidden[i];
       const img = document.getElementById(`${key}-frame-${i}`);
       img.classList.toggle('hidden', st.hidden[i]);
+      const rimg = document.getElementById(`${key}-rframe-${i}`);
+      if (rimg) rimg.classList.toggle('hidden', st.hidden[i]);
       if (st.hidden[i] && playerLayers(key)[i].emptyNote) document.getElementById(`${key}-note`).classList.add('hidden');
       styleLayerToggle(key, i);
       showPlayerFrame(key);
@@ -1895,22 +1908,74 @@
     const COMPASS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
     let windData = null;       // Switzerland overview (20 x 15 arrows)
     let windLocalData = null;  // region around Lenzerheide (model grid, 28 x 20 cells)
-    // Same regional map as search.ch: Swiss LV03 centre of Lenzerheide/Lai, 583 x 426 px at 32 m/px (~19 x 14 km).
-    const WIND_LOCAL = {
-      bounds: '9.430699,46.667567,9.679469,46.785622', w: 583, h: 426,
-      map: layer => `https://search.ch/map/chmap.png?layer=${layer}&base=761760,177233&w=583&h=426&zd=32`
-    };
+
+    // Regional maps like search.ch: static map around the Swiss LV03 centre of Lenzerheide/Lai, 583 x 426 px,
+    // zd = metres per pixel (32 ≈ 19 km wide … 512 ≈ 300 km wide).
+    const REGION_CENTER = { x: 761760, y: 177233 }, REGION_W = 583, REGION_H = 426;
+    function lv03ToWgs(y, x) {   // swisstopo approximation, good to a few metres
+      const yy = (y - 600000) / 1e6, xx = (x - 200000) / 1e6;
+      const lon = 2.6779094 + 4.728982 * yy + 0.791484 * yy * xx + 0.1306 * yy * xx * xx - 0.0436 * yy ** 3;
+      const lat = 16.9023892 + 3.238272 * xx - 0.270978 * yy * yy - 0.002528 * xx * xx - 0.0447 * yy * yy * xx - 0.0140 * xx ** 3;
+      return { lon: lon * 100 / 36, lat: lat * 100 / 36 };
+    }
+    function regionalView(zd) {
+      const hw = REGION_W / 2 * zd, hh = REGION_H / 2 * zd, c = REGION_CENTER;
+      const W = lv03ToWgs(c.x - hw, c.y).lon, E = lv03ToWgs(c.x + hw, c.y).lon;
+      const N = lv03ToWgs(c.x, c.y + hh).lat, S = lv03ToWgs(c.x, c.y - hh).lat;
+      return {
+        W, E, N, S, bounds: [W, S, E, N].map(v => v.toFixed(6)).join(','),
+        map: layer => `https://search.ch/map/chmap.png?layer=${layer}&base=${c.x},${c.y}&w=${REGION_W}&h=${REGION_H}&zd=${zd}`
+      };
+    }
+    // Position of the 585 x 426 forecast frames (Mercator, lon 5.023–11.458, lat 45.186–48.390) inside a regional view.
+    function frameCropStyle(v) {
+      const L0 = 5.023348, L1 = 11.457574, merc = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360));
+      const fx = lo => (lo - L0) / (L1 - L0) * 585, fy = la => (merc(48.389974) - merc(la)) / (merc(48.389974) - merc(45.18624)) * 426;
+      const x0 = fx(v.W), x1 = fx(v.E), y0 = fy(v.N), y1 = fy(v.S), cw = x1 - x0, ch = y1 - y0;
+      return `width:${(585 / cw * 100).toFixed(3)}%;height:${(426 / ch * 100).toFixed(3)}%;left:${(-x0 / cw * 100).toFixed(3)}%;top:${(-y0 / ch * 100).toFixed(3)}%;`;
+    }
+
+    function applyRegional(key) {
+      const cfg = FORECAST_PLAYERS[key], st = playerState[key];
+      const v = regionalView(st.zd);
+      document.getElementById(`${key}-rbase`).src = v.map('sym');
+      document.getElementById(`${key}-rlabels`).src = v.map('fg,pois,ruler&pixelratio=2');
+      const crop = frameCropStyle(v);
+      playerLayers(key).forEach((l, i) => {
+        const img = document.getElementById(`${key}-rframe-${i}`);
+        if (img) img.style.cssText = (l.regionalStyle || l.style || '') + crop;
+      });
+      const lv = cfg.regional.levels;
+      document.getElementById(`${key}-zoom-in`).disabled = st.zd === lv[0];
+      document.getElementById(`${key}-zoom-out`).disabled = st.zd === lv[lv.length - 1];
+      if (key === 'wind') loadWindLocal(v, st.zd);
+    }
+
+    function zoomRegional(key, dir) {
+      const st = playerState[key], lv = FORECAST_PLAYERS[key].regional.levels;
+      const i = Math.max(0, Math.min(lv.length - 1, lv.indexOf(st.zd) + dir));
+      if (lv[i] === st.zd) return;
+      st.zd = lv[i];
+      applyRegional(key);
+    }
+
+    function loadWindLocal(v, zd) {
+      const zoom = { 32: 11, 64: 10, 128: 9 }[zd] || 11;
+      fetch(`https://search.ch/meteo/api/wind.json?bounds=${v.bounds}&zoom=${zoom}&width=${REGION_W}&height=${REGION_H}&ua_full=true`)
+        .then(r => r.json()).then(d => {
+          if (!Array.isArray(d.FF_10M) || playerState.wind.zd !== zd) return;
+          windLocalData = d;
+          windParticles = [];
+          const c = document.getElementById('wind-particles');
+          if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height);
+          showPlayerFrame('wind');
+        }).catch(() => {});
+    }
     const WIND_RGB = ['255,255,255', '212,255,212', '228,255,195', '238,255,128', '255,255,76', '255,216,76',
       '255,164,76', '255,76,76', '199,76,230', '153,0,153', '102,0,102', '51,0,51', '0,0,0'];
 
     async function loadWindData() {
       try {
-        fetch(`https://search.ch/meteo/api/wind.json?bounds=${WIND_LOCAL.bounds}&zoom=11&width=${WIND_LOCAL.w}&height=${WIND_LOCAL.h}&ua_full=true`)
-          .then(r => r.json()).then(d => {
-            if (!Array.isArray(d.FF_10M)) return;
-            windLocalData = d;
-            if (playerState.wind) showPlayerFrame('wind');
-          }).catch(() => {});
         const q = 'bounds=5.023348,45.18624,11.457574,48.389974&zoom=6&width=585&height=426&ua_full=true&grid_points_full=20&grid_points_non_full=20';
         const res = await fetch(`https://search.ch/meteo/api/wind.json?${q}`);
         const d = await res.json();
@@ -2048,14 +2113,15 @@
       const local = document.getElementById(`${key}-local`);
       const pin = document.getElementById(`${key}-pin`);
       if (local) {
-        // Wind: "in Lenzerheide/Lai" = detailed search.ch regional map (like the original), "Schweiz" = overview.
+        // "in Lenzerheide/Lai" = detailed search.ch regional map with zoom (like the original), "Schweiz" = overview.
         const isLocal = focusMode === 'lenzerheide';
         local.classList.toggle('hidden', !isLocal);
+        document.getElementById(`${key}-zoom`).classList.toggle('hidden', !isLocal);
         stage.classList.toggle('invisible', isLocal);
         stage.style.transform = 'scale(1)';
         pin.style.left = isLocal ? '50%' : '70.5%';
         pin.style.top = isLocal ? '50%' : '52.7%';
-        if (isLocal) startWindParticles();
+        if (isLocal && key === 'wind') startWindParticles();
       } else if (stage) stage.style.transform = focusMode === 'lenzerheide' ? 'scale(2.2)' : 'scale(1)';
       const on = 'pb-1 font-semibold text-white border-b-2 border-[#dc2626] transition';
       const off = 'pb-1 font-medium text-[#60a5fa] hover:text-white border-b-2 border-transparent transition';
@@ -2225,7 +2291,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-24-2';
+    const APP_VERSION = '2026-12-24-3';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
