@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- iOS Safari PWA / Add to Home Screen Fullscreen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lenzerheide" />
+  <link rel="canonical" href="https://pasci01-cpu.github.io/lenzerheide/" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Lenzerheide Live • Ski & Weather</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            alpine: {
+              950: '#070b14',
+              900: '#0d1424',
+              850: '#131c31',
+              800: '#1a2540',
+              700: '#263559',
+              cyan: '#38bdf8',
+              emerald: '#10b981',
+              amber: '#f59e0b',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* iOS Safe Area & PWA Viewport Optimization */
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #070b14;
+      color: #f8fafc;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+
+    .safe-top {
+      padding-top: calc(var(--sat) + 0.75rem);
+    }
+    .safe-bottom {
+      padding-bottom: calc(var(--sab) + 0.5rem);
+    }
+    .main-scroll-area {
+      padding-bottom: calc(var(--sab) + 5.75rem);
+    }
+
+    /* Glassmorphism surfaces */
+    .glass-header {
+      background: rgba(9, 13, 22, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-nav {
+      background: rgba(9, 13, 22, 0.9);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(26, 37, 64, 0.55), rgba(13, 20, 36, 0.85));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Pulse indicator */
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot {
+      animation: livePulse 2.2s infinite ease-in-out;
+    }
+
+    /* Hide scrollbar for horizontal filter pills */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Exact search.ch Cloud Scrubber Slider Styling */
+    input[type="range"].search-ch-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].search-ch-slider::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 2px;
+    }
+    input[type="range"].search-ch-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3.5px solid #18181b;
+      margin-top: -8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    input[type="range"].search-ch-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3.5px solid #18181b;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .cam-strip {
+      background-image: repeating-linear-gradient(90deg, rgba(203,213,225,0.55) 0 2px, transparent 2px 8px);
+      background-size: 8px 60%;
+      background-repeat: repeat-x;
+      background-position: 0 50%;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen select-none">
+
+  <!-- Sticky Top App Header -->
+  <header class="glass-header sticky top-0 z-40 safe-top px-4 pb-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- App logo (same artwork as the home screen icon) -->
+        <img src="icons/icon.svg" alt="" width="36" height="36" class="w-9 h-9 rounded-[10px] shadow-lg shadow-sky-900/40 ring-1 ring-white/10 shrink-0" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base font-extrabold tracking-tight text-white truncate">Lenzerheide Live</h1>
+            <span id="connectionBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 live-dot"></span>
+              <span id="connectionBadgeText">Cached</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Actions: Refresh + iPhone/Server Setup -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="refreshBtn" onclick="refreshAllData(true)" aria-label="Aktualisieren" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 text-slate-200 border border-white/10 transition">
+          <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+        <button onclick="openSetupModal()" aria-label="iPhone & Server Setup" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 active:scale-95 text-sky-400 border border-sky-500/25 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-3 main-scroll-area">
+
+    <!-- =========================================================
+         TAB 1: LIFTS (Lenzerheide Side Only - Strictly No Arosa)
+         ========================================================= -->
+    <section id="tab-lifts" class="space-y-3.5">
+      <!-- KPI Summary Strip -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="glass-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-medium text-slate-400">Anlagen Offen</div>
+          <div class="mt-0.5 text-xl font-extrabold font-mono text-emerald-400">
+            <span id="kpiOpenCount">14</span><span class="text-xs text-slate-400 font-normal">/<span id="kpiTotalCount">18</span></span>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-medium text-slate-400">Betriebszeit</div>
+          <div class="mt-0.5 text-sm font-bold text-white leading-7">08:30–16:30</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3 text-center">
+          <div class="text-[11px] font-medium text-slate-400">Stand</div>
+          <div id="kpiUpdatedTime" class="mt-0.5 text-sm font-bold font-mono text-sky-300 leading-7">--:--</div>
+        </div>
+      </div>
+
+      <!-- Filter Pills + Source Link -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="liftFilters">
+          <button data-filter="all" onclick="setLiftFilter('all')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0">
+            Alle (18)
+          </button>
+          <button data-filter="open" onclick="setLiftFilter('open')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Offen
+          </button>
+          <button data-filter="east" onclick="setLiftFilter('east')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Ost (Rothorn)
+          </button>
+          <button data-filter="west" onclick="setLiftFilter('west')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            West (Stätz)
+          </button>
+        </div>
+      </div>
+
+      <!-- Lift Cards List -->
+      <div id="liftsContainer" class="space-y-2.5"></div>
+      <p class="text-center pt-1 pb-2">
+        <a id="officialLiftsLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-sky-300">Quelle: Wintersportbericht arosalenzerheide.swiss ↗</a>
+        <span class="block mt-1 text-[10px] text-slate-600">App-Version <span id="appVersionLabel"></span></span>
+      </p>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: WEBCAMS (8 Lenzerheide cams)
+         ========================================================= -->
+    <section id="tab-webcams" class="hidden space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white">Live Webcams Lenzerheide</h2>
+        </div>
+        <a id="officialWebcamsLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 border border-sky-500/25 transition">
+          Alle Cams ↗
+        </a>
+      </div>
+
+      <!-- 4 Webcam Cards Grid -->
+      <div id="webcamsContainer" class="grid grid-cols-1 gap-3.5"></div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: METEO (Daily View - search.ch/meteo/lenzerheide-lai)
+         ========================================================= -->
+    <section id="tab-meteo" class="hidden space-y-3">
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Tagesprognose • search.ch</span>
+            <h2 class="text-base font-bold text-white">Lenzerheide / Lai (1'473 m)</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="reloadIframe('meteoFrame')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-white/10 active:scale-95 transition">
+              ↻
+            </button>
+            <a id="meteoExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition">
+              In Safari ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Alpine Summary Strip -->
+        <div class="grid grid-cols-3 gap-2 mb-3 text-center">
+          <div class="rounded-xl bg-slate-950/70 border border-white/5 p-2">
+            <div class="text-[10px] text-slate-400">Rothorn 2'865m</div>
+            <div id="meteoRothornTemp" class="text-sm font-bold font-mono text-sky-300">-7°C</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/70 border border-white/5 p-2">
+            <div class="text-[10px] text-slate-400">Dorf 1'473m</div>
+            <div id="meteoVillageTemp" class="text-sm font-bold font-mono text-white">-1°C</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/70 border border-white/5 p-2">
+            <div class="text-[10px] text-slate-400">Schneefallgrenze</div>
+            <div id="meteoSnowLevel" class="text-sm font-bold font-mono text-emerald-400">1'100 m</div>
+          </div>
+        </div>
+
+        <!-- Embedded search.ch Daily Meteo View (via local proxy when available) -->
+        <div id="meteoProxyContainer" class="relative w-full rounded-xl overflow-hidden border border-white/10 bg-slate-950" style="height: 64vh; min-height: 440px;">
+          <iframe
+            id="meteoFrame"
+            title="search.ch Meteo Lenzerheide-Lai"
+            class="w-full h-full border-0"
+            loading="lazy"
+          ></iframe>
+        </div>
+
+        <!-- Native Open-Meteo Fallback (Automatically shown when running standalone without server.py) -->
+        <div id="meteoFallbackContainer" class="hidden space-y-3">
+          <!-- search.ch-style Tagesverlauf Grafik (Hourly Temperature Curve + Precip Bars + Wind/Weather Icons) -->
+          <div class="rounded-xl overflow-hidden border border-white/15 bg-slate-950 shadow-lg">
+            <div class="px-3 py-2 bg-black/90 flex items-center justify-between">
+              <span id="tagesChartHeader" class="text-xs font-bold text-white">Heute, Tagesverlauf Lenzerheide</span>
+              <span class="text-[10px] font-mono text-sky-300">Open-Meteo Live</span>
+            </div>
+            <div id="tagesChartCanvas" class="w-full overflow-x-auto no-scrollbar bg-gradient-to-b from-[#6ab8f7] via-[#89cafc] to-[#b5dffe]">
+              <!-- SVG Hourly Chart injected via JS -->
+            </div>
+          </div>
+
+          <div id="nativeForecastList" class="space-y-2"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB WIND (search.ch wind forecast, 10 m above ground)
+         ========================================================= -->
+    <section id="tab-wind" class="hidden space-y-3">
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Wind 10 m über Boden • search.ch</span>
+            <h2 class="text-base font-bold text-white">Wind • Lenzerheide-Lai</h2>
+          </div>
+          <a href="https://search.ch/meteo/wind/Lenzerheide-Lai" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition shrink-0">In Safari ↗</a>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mb-2.5">
+          <div class="rounded-xl bg-slate-950/75 border border-white/10 p-2 text-center">
+            <div class="text-[10px] text-slate-400">Windstärke</div>
+            <div id="windLocalBft" class="text-sm font-bold font-mono text-white">–</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/75 border border-white/10 p-2 text-center">
+            <div class="text-[10px] text-slate-400">Geschwindigkeit</div>
+            <div id="windLocalKmh" class="text-sm font-bold font-mono text-sky-300">–</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/75 border border-white/10 p-2 text-center">
+            <div class="text-[10px] text-slate-400">Richtung</div>
+            <div id="windLocalDir" class="text-sm font-bold font-mono text-emerald-300">–</div>
+          </div>
+        </div>
+        <div id="windPlayer"></div>
+        <div class="mt-2.5 grid grid-cols-13 text-center text-[10px] font-bold rounded-lg overflow-hidden" style="grid-template-columns: repeat(13, minmax(0, 1fr));">
+          <span class="py-1 bg-[rgb(255,255,255)] text-zinc-900">0</span><span class="py-1 bg-[rgb(212,255,212)] text-zinc-900">1</span><span class="py-1 bg-[rgb(228,255,195)] text-zinc-900">2</span><span class="py-1 bg-[rgb(238,255,128)] text-zinc-900">3</span><span class="py-1 bg-[rgb(255,255,76)] text-zinc-900">4</span><span class="py-1 bg-[rgb(255,216,76)] text-zinc-900">5</span><span class="py-1 bg-[rgb(255,164,76)] text-zinc-900">6</span><span class="py-1 bg-[rgb(255,76,76)] text-zinc-900">7</span><span class="py-1 bg-[rgb(199,76,230)] text-zinc-900">8</span><span class="py-1 bg-[rgb(153,0,153)] text-white">9</span><span class="py-1 bg-[rgb(102,0,102)] text-white">10</span><span class="py-1 bg-[rgb(51,0,51)] text-white">11</span><span class="py-1 bg-[rgb(0,0,0)] text-white">12</span>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-400 text-center">Farbskala in Beaufort • Pfeile = Windrichtung • Daten © MeteoSchweiz via search.ch</p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 4: WEATHER MAP (search.ch clouds + radar/precipitation on one map)
+         ========================================================= -->
+    <section id="tab-precip" class="hidden space-y-3">
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Wolken, Radar &amp; Prognose • search.ch</span>
+            <h2 class="text-base font-bold text-white">Wetterkarte • Lenzerheide-Lai</h2>
+          </div>
+          <a href="https://search.ch/meteo/prognosis/Lenzerheide-Lai" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition shrink-0">In Safari ↗</a>
+        </div>
+        <div id="comboPlayer"></div>
+        <div class="mt-2.5 grid grid-cols-9 text-center text-[10px] font-bold rounded-lg overflow-hidden">
+          <span class="py-1 bg-[#b9a3c4] text-zinc-900">0.2</span><span class="py-1 bg-[#4f4ff5] text-white">1</span><span class="py-1 bg-[#3fb36f] text-zinc-900">2</span><span class="py-1 bg-[#4cf04c] text-zinc-900">4</span><span class="py-1 bg-[#f5f542] text-zinc-900">6</span><span class="py-1 bg-[#fbd040] text-zinc-900">10</span><span class="py-1 bg-[#f9a23b] text-zinc-900">20</span><span class="py-1 bg-[#f44336] text-white">40</span><span class="py-1 bg-[#c446d8] text-white">60</span>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-400 text-center">Farbskala in mm/h • Vergangenheit = Radarbild, Zukunft = Prognose (alle 10 Minuten).</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       BOTTOM IPHONE TAB BAR (4 Tabs)
+       ========================================================= -->
+  <nav class="glass-nav fixed bottom-0 inset-x-0 z-40 safe-bottom">
+    <div class="max-w-lg mx-auto grid grid-cols-5 px-1 pt-1.5">
+      <button onclick="switchTab('lifts')" id="nav-lifts" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-sky-400 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 19L20 5M12 12v4m-3 0h6a2 2 0 012 2v1H7v-1a2 2 0 012-2z" />
+        </svg>
+        <span class="text-[11px] font-bold">Bahnen</span>
+      </button>
+
+      <button onclick="switchTab('webcams')" id="nav-webcams" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        <span class="text-[11px] font-semibold">Webcams</span>
+      </button>
+
+      <button onclick="switchTab('meteo')" id="nav-meteo" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <span class="text-[11px] font-semibold">Meteo</span>
+      </button>
+
+      <button onclick="switchTab('wind')" id="nav-wind" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8h10.5a2.5 2.5 0 10-2.5-2.5M3 12h15.5a2.5 2.5 0 11-2.5 2.5M3 16h7.5a2.5 2.5 0 11-2.5 2.5" />
+        </svg>
+        <span class="text-[11px] font-semibold">Wind</span>
+      </button>
+
+      <button onclick="switchTab('precip')" id="nav-precip" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 13a4 4 0 004 4h8a4 4 0 10-.6-7.96A5 5 0 006.1 10.1 3.5 3.5 0 004 13zM8 20l-1 2m5-2l-1 2m5-2l-1 2" />
+        </svg>
+        <span class="text-[11px] font-semibold">Wetterkarte</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       WEBCAM FULLSCREEN MODAL
+       ========================================================= -->
+  <div id="webcamModal" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-xl flex flex-col">
+    <div class="safe-top px-4 pb-3 flex items-center justify-between border-b border-white/10">
+      <div>
+        <h3 id="modalCamTitle" class="text-base font-bold text-white">Webcam</h3>
+        <p id="modalCamMeta" class="text-xs text-slate-400">Höhe &amp; Live-Stream</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="modalCamExternal" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold">
+          Roundshot ↗
+        </a>
+        <button onclick="closeWebcamModal()" class="p-2 rounded-xl bg-slate-800 text-white border border-white/10">
+          ✕
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 flex flex-col items-center justify-center p-4 overflow-hidden">
+      <div id="modalCamViewport" class="w-full max-w-2xl rounded-2xl overflow-hidden border border-white/15 bg-slate-900 shadow-2xl"></div>
+      <p class="mt-3 text-xs text-slate-400 text-center max-w-md">
+        Zoomen: mit zwei Fingern auseinanderziehen, doppelt tippen oder + / −.
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       GITHUB PAGES & IPHONE SETUP MODAL
+       ========================================================= -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-lg overflow-y-auto">
+    <div class="max-w-lg mx-auto min-h-screen px-4 safe-top pb-10 flex flex-col justify-between">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-white">GitHub Pages &amp; iPhone App Setup</h3>
+            <p class="text-xs text-slate-400">Hosting auf pasci01-cpu.github.io &amp; Live-Refresh</p>
+          </div>
+          <button onclick="closeSetupModal()" class="p-2 rounded-xl bg-slate-800 text-slate-200 border border-white/10">✕</button>
+        </div>
+
+        <!-- Step 1: GitHub Pages Hosting -->
+        <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">1. Auf GitHub Pages platzieren</span>
+            <a href="https://pasci01-cpu.github.io/lenzerheide/" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono text-sky-300 underline truncate">pasci01-cpu.github.io/lenzerheide ↗</a>
+          </div>
+          <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>Lade hier direkt die fertige Datei als <code class="text-emerald-300 font-bold">index.html</code> herunter.</li>
+            <li>Öffne dein GitHub-Repository <code class="text-white">pasci01-cpu.github.io</code> (oder das Repo <code class="text-white">lenzerheide</code>).</li>
+            <li>Erstelle den Ordner <code class="text-sky-300 font-bold">lenzerheide/</code> und lade <code class="text-emerald-300 font-bold">index.html</code> dort hinein (Commit).</li>
+            <li>Danach ist deine App unter <code class="text-sky-300">https://pasci01-cpu.github.io/lenzerheide</code> live.</li>
+          </ol>
+          <button onclick="downloadIndexHtml()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20 active:scale-95 transition">
+            <span>⬇ Fertige index.html herunterladen</span>
+          </button>
+          <button onclick="downloadWorkflowYaml()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/25 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+            <span>⬇ Optional: update-lifts.yml (GitHub Auto-Sync)</span>
+          </button>
+        </div>
+
+        <!-- Step 2: Live Data Mode -->
+        <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-emerald-400 uppercase tracking-wider">2. Automatischer Live-Abruf</span>
+            <span id="proxyStatusLabel" class="text-[11px] font-mono text-emerald-300">Auto (GitHub / Direct)</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Beim Starten der App auf dem iPhone und bei jedem Tippen auf den <strong class="text-white">Refresh-Button (↻)</strong> werden die neuesten Bergbahn-Daten, Webcams und Wetterdaten automatisch frisch vom Server geladen.
+          </p>
+          <div class="flex gap-2">
+            <input id="proxyUrlInput" type="text" value="auto" class="flex-1 bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-sky-400" />
+            <button onclick="saveProxySettings()" class="px-3.5 py-2 rounded-xl bg-sky-500 text-slate-950 text-xs font-bold active:scale-95 transition">
+              Jetzt neu laden
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: iPhone Fullscreen Instructions -->
+        <div class="glass-card rounded-2xl p-3.5 space-y-2">
+          <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">3. Auf dem iPhone als App installieren</span>
+          <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>Öffne <code class="text-sky-300">https://pasci01-cpu.github.io/lenzerheide</code> in <strong class="text-white">Safari</strong> auf deinem iPhone.</li>
+            <li>Tippe unten in Safari auf das <strong class="text-white">Teilen-Symbol</strong> (Viereck mit Pfeil nach oben).</li>
+            <li>Wähle <strong class="text-white">«Zum Home-Bildschirm»</strong> und tippe auf <strong class="text-white">Hinzufügen</strong>.</li>
+            <li>Beim Öffnen vom Homescreen holt sich die App automatisch die neuesten Daten.</li>
+          </ol>
+        </div>
+
+        <!-- Optional: Local Python Server Code -->
+        <details class="glass-card rounded-2xl p-3.5">
+          <summary class="text-xs font-bold text-slate-300 cursor-pointer flex items-center justify-between">
+            <span>Optional: Lokaler Python-Proxy (server.py)</span>
+            <span class="text-[10px] text-slate-400">Aufklappen ▾</span>
+          </summary>
+          <div class="mt-2.5 space-y-2">
+            <div class="flex justify-end">
+              <button onclick="copyPythonScript()" id="copyPyBtn" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-semibold active:scale-95 transition">
+                Code kopieren
+              </button>
+            </div>
+            <textarea id="pythonScriptBox" readonly rows="8" class="w-full bg-slate-950 border border-white/10 rounded-xl p-2.5 text-[11px] font-mono text-slate-200 leading-relaxed focus:outline-none"></textarea>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-800/95 text-white text-xs font-semibold border border-white/15 shadow-xl backdrop-blur-md">
+    Aktualisiert
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION & SOURCE ENDPOINTS
+    // =========================================================================
+    const URLS = {
+      liftsSource: 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#lifts',
+      // Cloudflare Worker (source in cloudflare-worker/), passes apps.lenzerheide.swiss through with CORS
+      liftsWorker: 'https://lenzerheide-lifts.pasci01.workers.dev/lifts',
+      webcamsSource: 'https://arosalenzerheide.swiss/de/Lenzerheide/Aktuell/Webcams',
+      roundshotBase: 'https://lenzerheide.roundshot.com/',
+      meteoDaily: 'https://search.ch/meteo/lenzerheide-lai',
+      meteoCloud: 'https://search.ch/meteo/cloud/Lenzerheide-Lai',
+      meteoProxy: '/proxy/meteo',
+      cloudsProxy: '/proxy/clouds'
+    };
+
+    // search.ch forecast maps. Frames: //search.ch/meteo/images/cosmo/<dir>/<unix>.png every 10 min, same
+    // extent as the base maps (lat 45.186–48.390, lon 5.023–11.458, Mercator). Lenzerheide = 70.5% / 52.7%.
+    const FORECAST_PLAYERS = {
+      // Clouds + precipitation on one map (both search.ch frames are transparent PNGs).
+      combo: { el: 'comboPlayer', title: 'Wolken & Niederschlag', base: 'meteomap1e_aerial.jpg',
+               baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);',
+               pastHours: 6, futureHours: 33, radarLabel: true,
+               layers: [
+                 { dir: 'CLCT1', label: 'Wolken', style: 'filter: drop-shadow(0 0 2px rgba(15,23,42,0.55)) brightness(0.97); opacity: 0.85;' },
+                 { dir: 'PREC1', label: 'Niederschlag', emptyNote: 'Kein Niederschlag' }
+               ] }
+    };
+    FORECAST_PLAYERS.wind = { el: 'windPlayer', title: 'Wind', dir: 'FF_10M1', base: 'meteomap1e_aerial.jpg',
+      baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);', frameStyle: 'opacity: 0.82;',
+      pastHours: 2, futureHours: 27, emptyMeansNothing: false, arrows: true, onFrame: ts => renderWindForFrame(ts) };
+    // Players either list layers or use a single dir/frameStyle.
+    const playerLayers = key => {
+      const cfg = FORECAST_PLAYERS[key];
+      return cfg.layers || [{ dir: cfg.dir, style: cfg.frameStyle,
+        emptyNote: cfg.emptyMeansNothing ? 'Kein Niederschlag' : 'Bild für diese Zeit nicht verfügbar' }];
+    };
+    const playerState = {};
+
+    // =========================================================================
+    // hours = default Betriebszeiten from arosalenzerheide.swiss Wintersportbericht (Dec 2026);
+    // live hours override them when available.
+    // 2. LENZERHEIDE LIFTS METADATA & PRIORITY SEQUENCE (1..9 + Rest)
+    // =========================================================================
+    const LIFT_PRIORITY_ORDER = [
+      'stätzerhorn',
+      'stätzertäli',
+      'cumascheals',
+      'lavoz',
+      'scalottas',
+      'tgantieni',
+      'weisshorn',
+      'motta',
+      'urdenbahn'
+    ];
+
+    const LENZERHEIDE_LIFT_META = [
+      { key: 'stätzerhorn', name: 'Stätzerhorn', route: 'Sartons – Stätzerhorn', sector: 'west', type: '6-CLD', elevation: "1'765 – 2'575 m", hours: '08:30-16:00' },
+      { key: 'stätzertäli', name: 'Stätzertäli', route: 'Alp Stätz – Stätzerhorn', sector: 'west', type: '4-CLD', elevation: "1'925 – 2'460 m", hours: '08:30-16:00' },
+      { key: 'cumascheals', name: 'Cumascheals', route: 'Cumascheals – Stätzerhorn', sector: 'west', type: '4-CLD', elevation: "1'820 – 2'340 m", hours: '08:40-16:00' },
+      { key: 'lavoz', name: 'Lavoz', route: 'Sporz – Lavoz', sector: 'west', type: '6-CLD', elevation: "1'895 – 2'330 m", hours: '08:40-16:00' },
+      { key: 'scalottas', name: 'Scalottas', route: 'Tgantieni – Piz Scalottas', sector: 'west', type: '3-CLF', elevation: "1'790 – 2'323 m", hours: '08:40-16:00' },
+      { key: 'tgantieni', name: 'Tgantieni', route: 'Val Sporz – Tgantieni', sector: 'west', type: '3-CLF', elevation: "1'580 – 1'790 m", hours: '08:30-16:00' },
+      { key: 'weisshorn', name: 'Weisshorn', route: 'Scharmoin – Weisshornmulde', sector: 'east', type: '6-CLD', elevation: "1'905 – 2'653 m", hours: '08:40-16:00' },
+      { key: 'motta', name: 'Motta', route: 'Motta – Urdenfürggli', sector: 'east', type: '6-CLD', elevation: "2'238 – 2'546 m", hours: '08:40-16:00' },
+      { key: 'urdenbahn', name: 'Urdenbahn', route: 'Urdenfürggli – Hörnli', sector: 'east', type: 'PB', elevation: "2'546 – 2'493 m", hours: '09:00-16:15' },
+      { key: 'urdenfürggli', name: 'Urdenfürggli', route: 'Motta – Urdenfürggli', sector: 'east', type: '6-CLD', elevation: "2'238 – 2'546 m", hours: '08:45-16:00' },
+      { key: 'rothorn 1', name: 'Rothorn 1', route: 'Canols – Scharmoin', sector: 'east', type: 'PB', elevation: "1'495 – 1'905 m", hours: '08:30-16:00' },
+      { key: 'rothorn 2', name: 'Rothorn 2', route: 'Scharmoin – Parpaner Rothorn', sector: 'east', type: 'PB', elevation: "1'905 – 2'865 m", hours: '08:40-16:00' },
+      { key: 'heimberg', name: 'Heimberg', route: 'Parpan – Heimberg', sector: 'east', type: '4-CLD', elevation: "1'515 – 2'245 m", hours: '08:30-16:00' },
+      { key: 'panoramabahn heidbüel', name: 'Heidbüel', route: 'Churwalden – Heidbüel', sector: 'west', type: '8-MGD', elevation: "1'230 – 1'930 m", hours: '08:30-16:00' },
+      { key: 'pedra grossa', name: 'Pedra Grossa', route: 'Pedra Grossa – Piz Scalottas', sector: 'west', type: '4-CLD', elevation: "1'760 – 2'290 m", hours: '08:30-16:00' },
+      { key: 'obertor', name: 'Obertor', route: 'Parpan – Obertor', sector: 'east', type: '4-CLD', elevation: "1'510 – 1'720 m", hours: '08:30-16:30' },
+      { key: 'fadail 1', name: 'Fadail 1', route: 'Valbella – Fadail', sector: 'west', type: 'SL', elevation: "1'540 – 1'680 m", hours: '08:30-16:00' },
+      { key: 'fadail 2', name: 'Fadail 2', route: 'Valbella – Fadail', sector: 'west', type: 'SL', elevation: "1'540 – 1'680 m", hours: '08:30-16:00' },
+      { key: 'proschieri', name: 'Proschieri', route: 'Parpan – Proschieri', sector: 'west', type: 'SL', elevation: "1'510 – 1'730 m", hours: '08:30-16:30' },
+      { key: 'pradafenz', name: 'Pradafenz', route: 'Churwalden – Pradafenz', sector: 'west', type: 'SL', elevation: "1'230 – 1'390 m", hours: '08:30-16:30' },
+      { key: 'crestas', name: 'Crestas', route: 'Valbella – Crestas', sector: 'west', type: 'SL', elevation: "1'540 – 1'765 m", hours: '08:20-16:00' },
+      { key: 'gertrud', name: 'Gertrud', route: 'Tgantieni – Gertrud', sector: 'west', type: 'SL', elevation: "1'790 – 2'090 m", hours: '08:40-16:00' },
+      { key: 'valbella', name: 'Valbella', route: 'Valbella – Sartons', sector: 'west', type: 'SL', elevation: "1'540 – 1'765 m", hours: '08:30-16:00' },
+      { key: 'pradaschier', name: 'Pradaschier', route: 'Churwalden – Pradaschier', sector: 'west', type: '4-CLD', elevation: "1'230 – 1'740 m", hours: '08:30-16:00' },
+      { key: 'windegga', name: 'Windegga', route: 'Pradaschier – Windegga', sector: 'west', type: 'SL', elevation: "1'740 – 2'225 m", hours: '08:30-16:00' },
+      { key: 'scharmoin', name: 'Scharmoin', route: 'Scharmoin', sector: 'east', type: 'SL', elevation: "1'905 – 2'020 m", hours: '08:40-16:00' },
+      { key: 'crappa grossa', name: 'Crappa Grossa', route: 'Scharmoin – Crappa Grossa', sector: 'east', type: 'SL', elevation: "1'905 – 2'160 m", hours: '08:45-16:00' },
+      { key: 'fastatsch', name: 'Fastatsch', route: 'Valbella – Fastatsch', sector: 'west', type: 'SL', elevation: "1'540 – 1'710 m", hours: '08:30-16:00' }
+    ];
+
+    function getPriorityIndex(name) {
+      const lower = (name || '').toLowerCase();
+      for (let i = 0; i < LIFT_PRIORITY_ORDER.length; i++) {
+        if (lower.includes(LIFT_PRIORITY_ORDER[i])) return i;
+      }
+      return 999;
+    }
+
+    function sortLiftsByPriority(list) {
+      return [...list].sort((a, b) => {
+        const pa = getPriorityIndex(a.name);
+        const pb = getPriorityIndex(b.name);
+        if (pa !== pb) return pa - pb;
+        return 0;
+      });
+    }
+
+    const INITIAL_LIFTS = sortLiftsByPriority(
+      LENZERHEIDE_LIFT_META.map(m => ({
+        id: m.key.replace(/\s+/g, '_'),
+        name: m.name,
+        route: m.route,
+        sector: m.sector,
+        type: m.type,
+        elevation: m.elevation,
+        defaultHours: m.hours,
+        hours: m.hours,
+        status: 'loading'
+      }))
+    );
+
+    // Image URLs: https://backend.roundshot.com/cams/<id>/medium|default (direct JPEG, no cookies).
+    // The ids come from the og:image tag of each https://lenzerheide.roundshot.com/<cam>/ page.
+    // Archive (time slider): <storage>/<YYYY-MM-DD>/<HH-MM-SS>/<YYYY-MM-DD-HH-MM-SS>_medium|default.jpg, every 10 min.
+    // /cams/<id>/medium redirects to the newest archive image, which tells us storage and latest frame time.
+    const WEBCAMS = [
+      {
+        id: 'alpstaetz',
+        camId: '51',
+        name: 'Alp Stätz',
+        elevation: "1'925 m",
+        location: 'Westseite • Stätzerhorn',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/alpstaetz/',
+        lat: 46.745, lon: 9.54, alt: 1925,
+        directImgUrl: 'https://backend.roundshot.com/cams/51/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/51/default',
+        storage: 'https://storage4.roundshot.com/53aa8d33466fa9.62099805'
+      },
+      {
+        id: 'rothorn',
+        camId: '52',
+        name: 'Rothorn',
+        elevation: "2'865 m",
+        location: 'Ostseite • Gipfelstation',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/rothorn/',
+        lat: 46.739, lon: 9.616, alt: 2865,
+        directImgUrl: 'https://backend.roundshot.com/cams/52/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/52/default',
+        storage: 'https://storage4.roundshot.com/53aa8e920dd9e7.40757090'
+      },
+      {
+        id: 'scalottas',
+        camId: '54',
+        name: 'Scalottas',
+        elevation: "2'323 m",
+        location: 'Westseite • Piz Scalottas',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/pizscalottas/',
+        lat: 46.712, lon: 9.531, alt: 2323,
+        directImgUrl: 'https://backend.roundshot.com/cams/54/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/54/default',
+        storage: 'https://storage4.roundshot.com/53aa8fcedea3b9.09671656'
+      },
+      {
+        id: 'talstation',
+        camId: '265',
+        name: 'Talstation Rothorn',
+        elevation: "1'495 m",
+        location: 'Tal • Canols / Heidsee',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/talstation/',
+        lat: 46.728, lon: 9.562, alt: 1495,
+        directImgUrl: 'https://backend.roundshot.com/cams/265/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/265/default',
+        storage: 'https://storage4.roundshot.com/54788dfab13ae0.67443619'
+      },
+      {
+        id: 'heidbuel',
+        camId: '1058',
+        name: 'Heidbüel',
+        elevation: "1'928 m",
+        location: 'Westseite • Churwalden',
+        roundshotUrl: 'https://churwalden.roundshot.com/',
+        lat: 46.7950, lon: 9.5400, alt: 1928,
+        directImgUrl: 'https://backend.roundshot.com/cams/1058/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/1058/default',
+        storage: 'https://storage2.roundshot.com/5dea16af08e466.09129814'
+      },
+      {
+        id: 'heimberg',
+        camId: '257',
+        name: 'Heimberg Parpan',
+        elevation: "1'502 m",
+        location: 'Westseite • Talstation Parpan',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/parpan/',
+        lat: 46.7630, lon: 9.5550, alt: 1502,
+        directImgUrl: 'https://backend.roundshot.com/cams/257/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/257/default',
+        storage: 'https://storage4.roundshot.com/545ce166cfcab0.97806627'
+      },
+      {
+        id: 'scharmoin',
+        camId: '1639',
+        name: 'Scharmoin',
+        elevation: "1'905 m",
+        location: 'Ostseite • Mittelstation Rothorn',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/scharmoin/',
+        lat: 46.7350, lon: 9.5900, alt: 1905,
+        directImgUrl: 'https://backend.roundshot.com/cams/1639/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/1639/default',
+        storage: 'https://storage4.roundshot.com/661699dfcc1b47.95762935'
+      },
+      {
+        id: 'bargias',
+        camId: '180',
+        name: 'Heidsee Bargias',
+        elevation: "1'485 m",
+        location: 'Tal • Heidsee',
+        roundshotUrl: 'https://lenzerheide.roundshot.com/bargias/',
+        lat: 46.7510, lon: 9.5520, alt: 1485,
+        directImgUrl: 'https://backend.roundshot.com/cams/180/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/180/default',
+        storage: 'https://storage4.roundshot.com/541151ad734342.21140197'
+      }
+    ];
+
+    let liftsState = [...INITIAL_LIFTS];
+    // Two independent filters: sector (all / east / west) and "only open".
+    // Default: west side, only open lifts.
+    const DEFAULT_LIFT_SECTOR = 'west';
+    const DEFAULT_ONLY_OPEN = true;
+    let currentLiftSector = DEFAULT_LIFT_SECTOR;
+    let onlyOpenLifts = DEFAULT_ONLY_OPEN;
+
+    function resetLiftFilters() {
+      currentLiftSector = DEFAULT_LIFT_SECTOR;
+      onlyOpenLifts = DEFAULT_ONLY_OPEN;
+      renderLifts();
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION, TOAST & IFRAME HELPERS
+    // =========================================================================
+    function switchTab(tabId) {
+      ['lifts', 'webcams', 'meteo', 'wind', 'precip'].forEach(id => {
+        const section = document.getElementById(`tab-${id}`);
+        const navBtn = document.getElementById(`nav-${id}`);
+        if (section) section.classList.toggle('hidden', id !== tabId);
+        if (navBtn) {
+          if (id === tabId) {
+            navBtn.classList.remove('text-slate-400', 'hover:text-slate-200');
+            navBtn.classList.add('text-sky-400');
+          } else {
+            navBtn.classList.remove('text-sky-400');
+            navBtn.classList.add('text-slate-400', 'hover:text-slate-200');
+          }
+        }
+      });
+
+
+      Object.keys(FORECAST_PLAYERS).forEach(k => { if (k !== tabId && playerState[k] && playerState[k].playing) togglePlayerPlayback(k); });
+    }
+
+    function reloadIframe(frameId) {
+      const frame = document.getElementById(frameId);
+      if (frame && frame.src) {
+        frame.src = frame.src;
+        showToast('Ansicht neu geladen');
+      } else {
+        fetchOpenMeteoData();
+        showToast('Wetterdaten aktualisiert');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================================
+    // 4. LENZERHEIDE LIFTS RENDERING & LIVE PARSER (NO AROSA)
+    // =========================================================================
+    const PILL_ACTIVE = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0';
+    const PILL_INACTIVE = 'filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
+
+    // "open" toggles the only-open filter; "east" / "west" choose the sector.
+    // "all" really shows everything: both sides, including closed lifts.
+    function setLiftFilter(filter) {
+      if (filter === 'open') onlyOpenLifts = !onlyOpenLifts;
+      else {
+        currentLiftSector = filter;
+        if (filter === 'all') onlyOpenLifts = false;
+      }
+      renderLifts();
+    }
+
+    function updateFilterPills() {
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const f = btn.dataset.filter;
+        const active = f === 'open' ? onlyOpenLifts
+          : f === 'all' ? (currentLiftSector === 'all' && !onlyOpenLifts)
+          : f === currentLiftSector;
+        btn.className = active ? PILL_ACTIVE : PILL_INACTIVE;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function renderLifts() {
+      const container = document.getElementById('liftsContainer');
+      if (!container) return;
+
+      const sorted = sortLiftsByPriority(liftsState);
+      // KPI follows the selected side (West/Ost/Alle): open lifts of that side / all lifts of that side.
+      const inSector = sorted.filter(lift => currentLiftSector === 'all' || lift.sector === currentLiftSector);
+      const openCount = inSector.filter(l => l.status === 'open').length;
+
+      const kpiOpen = document.getElementById('kpiOpenCount');
+      const kpiTotal = document.getElementById('kpiTotalCount');
+      const allBtn = document.querySelector('.filter-pill[data-filter="all"]');
+      if (kpiOpen) kpiOpen.textContent = openCount;
+      if (kpiTotal) kpiTotal.textContent = inSector.length;
+      if (allBtn) allBtn.textContent = `Alle (${sorted.length})`;
+
+      updateFilterPills();
+      const filtered = inSector.filter(lift => !onlyOpenLifts || lift.status === 'open');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
+            ${onlyOpenLifts ? 'Zurzeit keine offenen Anlagen für diesen Filter. Tippe auf «Offen», um alle zu sehen.' : 'Keine Anlagen für diesen Filter gefunden.'}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(lift => {
+        let badgeHtml = '';
+        if (lift.status === 'open') {
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen
+            </span>`;
+        } else if (lift.status === 'standby') {
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Bereitschaft
+            </span>`;
+        } else if (lift.status === 'loading') {
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>Lädt…
+            </span>`;
+        } else if (lift.status === 'closed') {
+          badgeHtml = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen
+            </span>`;
+        } else {
+          badgeHtml = `
+            <a href="${URLS.liftsSource}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/15 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Live ↗
+            </a>`;
+        }
+
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-white truncate">${lift.name}</h3>
+              <p class="text-[11px] text-slate-400 mt-1 truncate font-mono">
+                ${lift.elevation}${lift.hours ? ` • ${lift.hours}` : ''}
+              </p>
+            </div>
+            ${badgeHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Source names that differ from our meta keys. Matching is always by exact name, because
+    // "contains" would e.g. match Arosa's "Weisshorn 1. Sektion" for "weisshorn".
+    const SOURCE_NAMES = { 'weisshorn': 'weisshorn speed', 'rothorn 1': 'rothorn 1. sektion', 'rothorn 2': 'rothorn 2. sektion' };
+    const normName = n => (n || '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+    // Apply a map { "exact lift name (lowercase)": { status, hours } } to all Lenzerheide lifts.
+    // Returns the number of lifts that were found in the map.
+    function applyLiftStatusMap(map) {
+      let found = 0;
+      liftsState = sortLiftsByPriority(liftsState.map(lift => {
+        const key = lift.id.replace(/_/g, ' ');
+        const match = map[SOURCE_NAMES[key] || key];
+        if (match && match.status) found++;
+        return match
+          ? { ...lift, status: match.status || 'unknown', hours: match.hours || lift.defaultHours }
+          : { ...lift, status: 'unknown', hours: lift.defaultHours };
+      }));
+      return found;
+    }
+
+    // arosalenzerheide.swiss: one ".facilities-arrange" block per lift with
+    // .anlagen-status--open / --closed / --vorbereitung, .facilities__name and opening hours.
+    function parseArosaLenzerheideHtml(doc) {
+      const STATUS = { open: 'open', closed: 'closed', vorbereitung: 'standby' };
+      const map = {};
+      doc.querySelectorAll('.facilities-arrange').forEach(block => {
+        const nameEl = block.querySelector('.facilities__name');
+        const statusEl = block.querySelector('[class*="anlagen-status--"]');
+        if (!nameEl || !statusEl) return;
+        const name = normName(nameEl.textContent);
+        if (map[name]) return;
+        const cls = (statusEl.className.match(/anlagen-status--([a-z-]+)/) || [])[1];
+        const hoursMatch = (block.textContent || '').match(/Betriebszeiten:\s*([0-9]{2}:[0-9]{2}\s*-\s*[0-9]{2}:[0-9]{2})/);
+        map[name] = { status: STATUS[cls] || 'unknown', hours: hoursMatch ? hoursMatch[1].replace(/\s+/g, '') : null };
+      });
+      return map;
+    }
+
+    // snow.myswitzerland.com (infosnow): "<Name> Info zu <Name> Typ: … Zustand: Offen|Geschlossen|In Vorbereitung".
+    // No opening hours on this page.
+    function parseInfosnowHtml(doc) {
+      const STATUS = { 'offen': 'open', 'geschlossen': 'closed', 'in vorbereitung': 'standby' };
+      const text = (doc.body ? doc.body.textContent : '').replace(/\s+/g, ' ');
+      const map = {};
+      const re = /Info zu (.+?) Typ:.{0,80}?Zustand:\s*(Offen|Geschlossen|In Vorbereitung)/g;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const name = normName(m[1]);
+        if (!map[name]) map[name] = { status: STATUS[m[2].toLowerCase()], hours: null };
+      }
+      return map;
+    }
+
+    async function fetchLiveLifts(manual = false) {
+      const arosaUrl = 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht';
+      const infosnowFeedUrl = 'https://snow.myswitzerland.com/schneebericht/arosa-lenzerheide-66/';
+      // JSON API behind the panorama map (apps.lenzerheide.swiss); no CORS header, so only via proxy.
+      const mapApiUrl = 'https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67';
+      const ts = Date.now();
+      const proxyCandidates = [
+        { url: `../lifts.json?t=${ts}`, type: 'json', source: 'github' },
+        { url: `/api/lifts?t=${ts}`, type: 'text', source: 'local' },
+        { url: `https://corsproxy.io/?url=${encodeURIComponent(mapApiUrl)}`, type: 'mapapi', source: 'mapapi' },
+        { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(mapApiUrl)}&_=${ts}`, type: 'mapapi', source: 'mapapi' },
+        { url: `https://corsproxy.io/?url=${encodeURIComponent(infosnowFeedUrl)}`, type: 'text', source: 'infosnow' },
+        { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(infosnowFeedUrl)}&_=${ts}`, type: 'text', source: 'infosnow' },
+        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(infosnowFeedUrl)}&_=${ts}`, type: 'allorigins', source: 'infosnow' },
+        { url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(infosnowFeedUrl)}`, type: 'text', source: 'infosnow' },
+        { url: `https://corsproxy.io/?url=${encodeURIComponent(arosaUrl)}`, type: 'text', source: 'arosa' },
+        { url: `https://api.allorigins.win/get?url=${encodeURIComponent(arosaUrl)}&_=${ts}`, type: 'allorigins', source: 'arosa' }
+      ];
+
+      async function tryFetchCandidate(candidate) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        try {
+          const res = await fetch(candidate.url, { signal: controller.signal, cache: 'no-store' });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (candidate.type === 'mapapi') {
+            const api = await res.json();
+            if (!api || api.ok !== true || !Array.isArray(api.facilities)) throw new Error('Invalid map API');
+            const STATUS = { open: 'open', closed: 'closed', preparation: 'standby' };
+            const lifts = api.facilities
+              .filter(f => f.group === 'ANLAGE' && f.name)
+              .map(f => ({
+                name: f.name,
+                status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
+                hours: f.operationTime && f.operationTime.start ? `${f.operationTime.start}-${f.operationTime.end}` : null
+              }));
+            if (lifts.length < 20) throw new Error('Too few lifts in map API');
+            return { kind: 'json', data: { lifts } };
+          }
+          if (candidate.type === 'json') {
+            const data = await res.json();
+            if (data && Array.isArray(data.lifts) && data.lifts.length > 0) {
+              return { kind: 'json', data };
+            }
+            throw new Error('Empty JSON');
+          }
+          let body = '';
+          if (candidate.type === 'allorigins') {
+            const json = await res.json();
+            body = json && json.contents ? json.contents : '';
+          } else {
+            body = await res.text();
+          }
+          // Must contain actual lift data (Zustand: or Betriebszeiten:) and not a bot/captcha page
+          if (
+            body &&
+            body.length > 3000 &&
+            (body.includes('Zustand:') || body.includes('Betriebszeiten:')) &&
+            body.toLowerCase().includes('stätzerhorn')
+          ) {
+            return { kind: 'html', body, source: candidate.source };
+          }
+          throw new Error('Invalid or captcha body');
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      }
+
+      // 1st choice: our Cloudflare Worker (live panorama-map data, cached 60 s, CORS enabled).
+      // Only if it fails: lifts.json from the GitHub Action and the CORS-proxy fallbacks.
+      let result = null;
+      try {
+        result = await tryFetchCandidate({ url: `${URLS.liftsWorker}?t=${Math.floor(ts / 30000)}`, type: 'json', source: 'worker' });
+      } catch (_) {
+        try {
+          result = await Promise.any(proxyCandidates.map(c => tryFetchCandidate(c)));
+        } catch (_) {
+          result = null;
+        }
+      }
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const kpiTime = document.getElementById('kpiUpdatedTime');
+      if (kpiTime) kpiTime.textContent = timeStr;
+
+      if (result && result.kind === 'json') {
+        const map = {};
+        result.data.lifts.forEach(item => {
+          const name = normName(item.key || item.name);
+          if (!map[name]) map[name] = item;
+        });
+        applyLiftStatusMap(map);
+        document.getElementById('connectionBadgeText').textContent = 'Live';
+        document.getElementById('connectionBadge').className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        if (manual) showToast('Live-Status aktualisiert');
+        renderLifts();
+        return;
+      }
+
+      const fetchedHtml = result && result.kind === 'html' ? result.body : null;
+
+      if (fetchedHtml) {
+        const doc = new DOMParser().parseFromString(fetchedHtml, 'text/html');
+        const map = result.source === 'infosnow' ? parseInfosnowHtml(doc) : parseArosaLenzerheideHtml(doc);
+        const detectedAny = applyLiftStatusMap(map) > 0;
+
+        const badgeText = document.getElementById('connectionBadgeText');
+        const badge = document.getElementById('connectionBadge');
+        if (detectedAny) {
+          if (badgeText) badgeText.textContent = 'Live';
+          if (badge) {
+            badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          }
+          if (manual) showToast('Live-Status aktualisiert');
+        } else {
+          if (badgeText) badgeText.textContent = 'Quelle prüfen';
+          if (manual) showToast('Bitte Quelle ↗ prüfen');
+        }
+      } else {
+        liftsState = liftsState.map(l => ({
+          ...l,
+          hours: l.defaultHours,
+          status: 'unknown'
+        }));
+        const badgeText = document.getElementById('connectionBadgeText');
+        if (badgeText) badgeText.textContent = 'Offline';
+        if (manual) showToast('Live-Abruf blockiert • Tippe auf Quelle ↗');
+      }
+
+      renderLifts();
+    }
+
+    // =========================================================================
+    // 5. WEBCAMS (Cookie-Free Direct Panorama Stream + Interactive Pan)
+    // =========================================================================
+    function renderWebcams() {
+      const container = document.getElementById('webcamsContainer');
+      if (!container) return;
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const cacheBust = Math.floor(Date.now() / 60000);
+
+      container.innerHTML = WEBCAMS.map(cam => `
+        <article class="glass-card rounded-2xl overflow-hidden">
+          <!-- Cookie-Free Direct Panorama Viewport (Horizontal Swipeable on iPhone) -->
+          <div class="relative w-full aspect-[16/10] bg-slate-950 overflow-hidden group">
+            <div id="cam-scroll-${cam.id}" class="w-full h-full overflow-x-auto no-scrollbar flex items-center cursor-grab active:cursor-grabbing">
+              <img
+                id="cam-img-${cam.id}"
+                src="${cam.directImgUrl}?t=${cacheBust}"
+                alt="Live Webcam ${cam.name}"
+                loading="lazy"
+                onerror="handleCamImgError('${cam.id}')"
+                class="${cam.panorama === false ? 'w-full h-full object-cover' : 'h-full max-w-none w-auto object-cover'} select-none"
+              />
+            </div>
+
+            <!-- Fallback Container if direct image is unavailable -->
+            <div id="cam-fallback-${cam.id}" class="hidden w-full h-full"></div>
+
+            <!-- Top Overlay Badges -->
+            <div class="absolute top-2.5 left-2.5 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-mono font-bold text-white">
+              <span id="cam-dot-${cam.id}" class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+              <span id="cam-badge-${cam.id}">${cam.storage ? `LIVE • ${timeStr}` : 'LIVE'}</span>
+            </div>
+            <div class="absolute top-2.5 right-2.5 pointer-events-none flex items-center gap-1.5">
+              <span id="cam-temp-${cam.id}" class="px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-white/10 text-sm font-mono font-bold text-sky-300">
+                ${camTemps[cam.id] != null ? `${camTemps[cam.id]}°C` : '–'}
+              </span>
+            </div>
+
+            <!-- Bottom Quick Controls -->
+            <button onclick="reloadSingleCam('${cam.id}')" aria-label="Kamera neu laden" class="absolute bottom-2.5 left-2.5 p-2 rounded-xl bg-slate-950/85 hover:bg-slate-800 text-white border border-white/15 backdrop-blur-md active:scale-95 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+            ${cam.panorama === false ? '' : `<div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 pointer-events-none px-2.5 py-1 rounded-full bg-slate-950/65 text-[10px] font-medium text-slate-200 backdrop-blur-sm">
+              ← Panorama wischen →
+            </div>`}
+            <button onclick="openWebcamModal('${cam.id}')" class="absolute bottom-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-slate-800 text-xs font-bold text-white border border-white/15 backdrop-blur-md active:scale-95 transition">
+              Vollbild ⤢
+            </button>
+          </div>
+
+          ${cam.storage ? `
+          <!-- Time slider (roundshot archive): drag the strip or use the arrows, tap the time to go back to live -->
+          <div class="px-2.5 pt-2.5">
+            <div class="flex items-stretch rounded-xl bg-slate-800/80 border border-white/10 select-none overflow-hidden">
+              <button onpointerdown="camStepHold('${cam.id}', 1, event)" aria-label="10 Minuten zurück" class="px-3 text-slate-300 hover:text-white text-lg font-bold active:bg-white/10">‹</button>
+              <div id="cam-strip-${cam.id}" class="cam-strip relative flex-1 h-12 touch-none cursor-ew-resize">
+                <button onclick="camGoLive('${cam.id}')" class="absolute inset-y-1 left-1/2 -translate-x-1/2 px-3 rounded-lg bg-slate-900/90 flex flex-col items-center justify-center leading-tight">
+                  <span id="cam-time-${cam.id}" class="text-sm font-extrabold font-mono text-white">${timeStr}</span>
+                  <span id="cam-date-${cam.id}" class="text-[10px] font-mono text-slate-400">Live</span>
+                </button>
+              </div>
+              <button onpointerdown="camStepHold('${cam.id}', -1, event)" aria-label="10 Minuten vor" class="px-3 text-slate-300 hover:text-white text-lg font-bold active:bg-white/10">›</button>
+            </div>
+          </div>
+
+          ` : ''}
+          <!-- Card Footer -->
+          <div class="p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-sm font-extrabold text-white">${cam.name}</h3>
+                <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/25 text-[11px] font-mono font-semibold">${cam.elevation}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">${cam.location}</p>
+            </div>
+            <a href="${cam.roundshotUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300 border border-sky-500/25 transition shrink-0">
+              ${cam.linkLabel || '360° App ↗'}
+            </a>
+          </div>
+        </article>
+      `).join('');
+
+      WEBCAMS.forEach(cam => initCamTimeline(cam));
+      updateCamTemps();
+
+      // Center each panorama initially so the main mountain view is visible
+      WEBCAMS.forEach(cam => {
+        const img = document.getElementById(`cam-img-${cam.id}`);
+        const scroller = document.getElementById(`cam-scroll-${cam.id}`);
+        if (img && scroller) {
+          img.onload = () => {
+            scroller.scrollLeft = Math.max(0, (img.scrollWidth - scroller.clientWidth) / 2);
+          };
+        }
+      });
+    }
+
+    // ---- Time slider -------------------------------------------------------
+    const CAM_STEP = 600;                 // seconds between archive images
+    const CAM_MAX_STEPS = 30 * 24 * 6;    // 30 days back
+    const camTime = {};                   // id -> { latest, offset, timer, drag }
+
+    const pad2 = n => String(n).padStart(2, '0');
+    function camArchiveUrl(cam, ts, size = 'medium') {
+      const d = new Date(ts * 1000);
+      const day = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      const tm = `${pad2(d.getHours())}-${pad2(d.getMinutes())}-00`;
+      return `${cam.storage}/${day}/${tm}/${day}-${tm}_${size}.jpg`;
+    }
+
+    // Live air temperature at each camera (Open-Meteo, corrected to the camera's altitude)
+    const camTemps = {};
+    let camTempsAt = 0;
+    async function updateCamTemps() {
+      const show = () => WEBCAMS.forEach(c => {
+        const el = document.getElementById(`cam-temp-${c.id}`);
+        if (el && camTemps[c.id] != null) el.textContent = `${camTemps[c.id]}°C`;
+      });
+      if (Date.now() - camTempsAt < 10 * 60000) return show();
+      try {
+        const q = k => WEBCAMS.map(c => c[k]).join(',');
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q('lat')}&longitude=${q('lon')}&elevation=${q('alt')}&current=temperature_2m&timezone=Europe%2FZurich`);
+        const data = await r.json();
+        const list = Array.isArray(data) ? data : [data];
+        list.forEach((d, i) => {
+          const t = d && d.current && d.current.temperature_2m;
+          if (typeof t === 'number' && WEBCAMS[i]) camTemps[WEBCAMS[i].id] = Math.round(t);
+        });
+        camTempsAt = Date.now();
+        show();
+      } catch (_) {}
+    }
+
+    function initCamTimeline(cam) {
+      if (!cam.storage) return;   // no archive for this camera
+      const st = camTime[cam.id] = { latest: Math.floor(Date.now() / 1000 / CAM_STEP) * CAM_STEP - CAM_STEP, offset: 0, timer: null, loadTimer: null };
+      // Newest archive image from the redirect target of the live URL
+      fetch(`${cam.directImgUrl}?t=${Math.floor(Date.now() / 60000)}`, { method: 'HEAD' }).then(r => {
+        const m = r.url.match(/^(https:\/\/[^/]+\/[^/]+)\/(\d{4})-(\d\d)-(\d\d)\/(\d\d)-(\d\d)-\d\d\//);
+        if (!m) return;
+        cam.storage = m[1];
+        st.latest = new Date(+m[2], +m[3] - 1, +m[4], +m[5], +m[6]).getTime() / 1000;
+        if (st.offset === 0) updateCamLabel(cam.id);
+      }).catch(() => {});
+      updateCamLabel(cam.id);
+
+      const strip = document.getElementById(`cam-strip-${cam.id}`);
+      if (!strip) return;
+      let startX = 0, startOffset = 0, dragging = false, moved = false;
+      strip.addEventListener('pointerdown', e => {
+        if (e.target.closest('button') && e.pointerType === 'mouse') return;
+        dragging = true; moved = false; startX = e.clientX; startOffset = st.offset;
+        strip.setPointerCapture(e.pointerId);
+      });
+      strip.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) moved = true;
+        strip.style.backgroundPositionX = `${dx}px`;
+        // Drag right = back in time (past is on the left), 8 px per 10 minutes
+        setCamOffset(cam.id, startOffset + Math.round(dx / 8));
+      });
+      const end = e => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) { e.preventDefault(); strip.dataset.justDragged = '1'; setTimeout(() => delete strip.dataset.justDragged, 50); }
+      };
+      strip.addEventListener('pointerup', end);
+      strip.addEventListener('pointercancel', end);
+      strip.addEventListener('click', e => { if (strip.dataset.justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+    }
+
+    function updateCamLabel(camId) {
+      const st = camTime[camId];
+      if (!st) return;
+      const ts = st.latest - st.offset * CAM_STEP;
+      const d = new Date(ts * 1000);
+      const live = st.offset === 0;
+      const t = document.getElementById(`cam-time-${camId}`);
+      const dt = document.getElementById(`cam-date-${camId}`);
+      const badge = document.getElementById(`cam-badge-${camId}`);
+      const dot = document.getElementById(`cam-dot-${camId}`);
+      const hhmm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      if (t) t.textContent = hhmm;
+      if (dt) dt.textContent = live ? 'Live' : `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}`;
+      if (badge) badge.textContent = live ? `LIVE • ${hhmm}` : `ARCHIV • ${hhmm}`;
+      if (dot) dot.className = live ? 'w-2 h-2 rounded-full bg-emerald-400 live-dot' : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    function setCamOffset(camId, offset) {
+      const st = camTime[camId];
+      const cam = WEBCAMS.find(c => c.id === camId);
+      if (!st || !cam) return;
+      offset = Math.max(0, Math.min(CAM_MAX_STEPS, offset));
+      if (offset === st.offset) return;
+      st.offset = offset;
+      updateCamLabel(camId);
+      // Load the image only when the slider rests briefly (smooth dragging)
+      clearTimeout(st.loadTimer);
+      st.loadTimer = setTimeout(() => loadCamFrame(camId), 160);
+    }
+
+    function loadCamFrame(camId, tries = 0) {
+      const st = camTime[camId];
+      const cam = WEBCAMS.find(c => c.id === camId);
+      const img = document.getElementById(`cam-img-${camId}`);
+      const scroller = document.getElementById(`cam-scroll-${camId}`);
+      if (!st || !cam || !img) return;
+      const wanted = st.offset;
+      const ratio = scroller && scroller.scrollWidth > scroller.clientWidth
+        ? scroller.scrollLeft / (scroller.scrollWidth - scroller.clientWidth) : 0.5;
+      const src = wanted === 0 ? `${cam.directImgUrl}?t=${Date.now()}` : camArchiveUrl(cam, st.latest - wanted * CAM_STEP);
+      const pre = new Image();
+      pre.onload = () => {
+        if (st.offset !== wanted) return;
+        img.onload = () => { if (scroller) scroller.scrollLeft = ratio * Math.max(0, scroller.scrollWidth - scroller.clientWidth); };
+        img.src = src;
+      };
+      pre.onerror = () => {
+        // Some 10-minute slots are missing: use the next older image (up to 30 min)
+        if (st.offset !== wanted || wanted === 0 || tries >= 3) { if (tries >= 3) showToast('Für diese Zeit gibt es kein Bild'); return; }
+        st.offset = wanted + 1;
+        updateCamLabel(camId);
+        loadCamFrame(camId, tries + 1);
+      };
+      pre.src = src;
+    }
+
+    // Arrow buttons: tap = 10 minutes, hold = keeps going and gets faster
+    function camStepHold(camId, dir, e) {
+      e.preventDefault();
+      const st = camTime[camId];
+      if (!st) return;
+      setCamOffset(camId, st.offset + dir);
+      let n = 0;
+      clearInterval(st.timer);
+      const stop = () => { clearInterval(st.timer); st.timer = null; window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); };
+      window.addEventListener('pointerup', stop);
+      window.addEventListener('pointercancel', stop);
+      st.timer = setInterval(() => {
+        n++;
+        if (n < 4) return;                       // short delay before repeating
+        setCamOffset(camId, st.offset + dir * (n > 25 ? 6 : 1));   // after a while: 1 hour per tick
+      }, 90);
+    }
+
+    function camGoLive(camId) {
+      const strip = document.getElementById(`cam-strip-${camId}`);
+      if (strip && strip.dataset.justDragged) return;
+      const st = camTime[camId];
+      if (!st || st.offset === 0) return;
+      setCamOffset(camId, 0);
+    }
+
+    // No iframe fallback: the roundshot page always shows a cookie banner.
+    function handleCamImgError(camId) {
+      const cam = WEBCAMS.find(c => c.id === camId);
+      const scroller = document.getElementById(`cam-scroll-${camId}`);
+      const fallback = document.getElementById(`cam-fallback-${camId}`);
+      if (!cam || !scroller || !fallback) return;
+      scroller.classList.add('hidden');
+      fallback.classList.remove('hidden');
+      fallback.innerHTML = `
+        <div class="w-full h-full flex flex-col items-center justify-center gap-2 text-center px-6">
+          <span class="text-xs text-slate-400">Bild von ${cam.name} gerade nicht verfügbar.</span>
+          <button onclick="retryCam('${cam.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-semibold text-sky-300 border border-sky-500/25">Nochmals laden</button>
+        </div>
+      `;
+    }
+
+    function retryCam(camId) {
+      const scroller = document.getElementById(`cam-scroll-${camId}`);
+      const fallback = document.getElementById(`cam-fallback-${camId}`);
+      if (scroller) scroller.classList.remove('hidden');
+      if (fallback) { fallback.classList.add('hidden'); fallback.innerHTML = ''; }
+      reloadSingleCam(camId);
+    }
+
+    function reloadSingleCam(camId) {
+      const cam = WEBCAMS.find(c => c.id === camId);
+      const img = document.getElementById(`cam-img-${camId}`);
+      if (cam && img) {
+        if (camTime[camId]) { camTime[camId].offset = 0; updateCamLabel(camId); }
+        img.src = `${cam.directImgUrl}?t=${Date.now()}`;
+        showToast(`${cam.name} aktualisiert`);
+      }
+    }
+
+    // Fullscreen viewer with zoom: pinch with two fingers, double-tap, +/− buttons or ctrl/trackpad wheel.
+    // Starts with the 1024 px "half" image and switches to the 2048 px "full" image when zooming in.
+    const camZoom = { z: 1, h0: 0, aspect: 4.85, hiSrc: null, hiLoaded: false, pinch: null, lastTap: 0 };
+    const CAM_ZOOM_MAX = 6;
+
+    function openWebcamModal(camId) {
+      const cam = WEBCAMS.find(c => c.id === camId);
+      if (!cam) return;
+      const st = camTime[cam.id];
+      const ts = st ? st.latest - st.offset * CAM_STEP : null;
+      document.getElementById('modalCamTitle').textContent = `${cam.name} (${cam.elevation})`;
+      document.getElementById('modalCamMeta').textContent = st && st.offset
+        ? `${cam.location} • ${formatCamTs(ts)}` : `${cam.location} • Live`;
+      document.getElementById('modalCamExternal').href = cam.roundshotUrl;
+      document.getElementById('modalCamViewport').innerHTML = `
+        <div class="relative">
+          <div id="modalCamScroller" class="w-full h-[55vh] sm:h-[65vh] bg-slate-950 overflow-auto no-scrollbar" style="touch-action: pan-x pan-y;">
+            <img id="modalCamImg" alt="${cam.name} HD Panorama" draggable="false" class="block max-w-none select-none" style="height: 100%;" />
+          </div>
+          <div class="absolute bottom-2.5 right-2.5 flex items-center gap-1.5">
+            <span id="modalZoomLabel" class="px-2 py-1 rounded-lg bg-slate-950/80 border border-white/10 text-[11px] font-mono font-bold text-white">1×</span>
+            <button onclick="camZoomBy(1 / 1.6)" aria-label="Verkleinern" class="w-9 h-9 rounded-xl bg-slate-950/85 border border-white/15 text-white text-lg font-bold active:scale-95">−</button>
+            <button onclick="camZoomBy(1.6)" aria-label="Vergrössern" class="w-9 h-9 rounded-xl bg-slate-950/85 border border-white/15 text-white text-lg font-bold active:scale-95">+</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('webcamModal').classList.remove('hidden');
+
+      const sc = document.getElementById('modalCamScroller');
+      const img = document.getElementById('modalCamImg');
+      Object.assign(camZoom, { z: 1, h0: 0, hiLoaded: false, pinch: null, lastTap: 0,
+        hiSrc: ts && cam.storage ? camArchiveUrl(cam, ts, 'full') : null });
+      let first = true;
+      img.onload = () => {
+        if (!first) return;
+        first = false;
+        camZoom.aspect = img.naturalWidth / img.naturalHeight || 4.85;
+        camZoom.h0 = sc.clientHeight;
+        applyCamZoom(1, 0, 0);
+        sc.scrollLeft = Math.max(0, (sc.scrollWidth - sc.clientWidth) / 2);
+      };
+      img.onerror = () => { if (!img.dataset.fallback) { img.dataset.fallback = '1'; camZoom.hiSrc = null; img.src = `${cam.fullImgUrl}?t=${Date.now()}`; } };
+      img.src = ts && cam.storage ? camArchiveUrl(cam, ts, 'half') : `${cam.fullImgUrl}?t=${Date.now()}`;
+
+      const rel = (x, y) => { const r = sc.getBoundingClientRect(); return [x - r.left, y - r.top]; };
+      const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      sc.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) { e.preventDefault(); camZoom.pinch = { d: dist(e.touches), z: camZoom.z }; }
+      }, { passive: false });
+      sc.addEventListener('touchmove', e => {
+        if (!camZoom.pinch || e.touches.length !== 2) return;
+        e.preventDefault();
+        const [cx, cy] = rel((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2);
+        applyCamZoom(camZoom.pinch.z * dist(e.touches) / camZoom.pinch.d, cx, cy);
+      }, { passive: false });
+      sc.addEventListener('touchend', e => {
+        if (e.touches.length < 2 && camZoom.pinch) { camZoom.pinch = null; camZoom.lastTap = 0; return; }
+        if (e.touches.length === 0 && e.changedTouches.length === 1) {
+          const now = Date.now();
+          if (now - camZoom.lastTap < 300) {
+            e.preventDefault();
+            const t = e.changedTouches[0];
+            const [cx, cy] = rel(t.clientX, t.clientY);
+            applyCamZoom(camZoom.z > 1.1 ? 1 : 3, cx, cy);
+            camZoom.lastTap = 0;
+          } else camZoom.lastTap = now;
+        }
+      });
+      ['gesturestart', 'gesturechange'].forEach(n => sc.addEventListener(n, e => e.preventDefault()));
+      sc.addEventListener('dblclick', e => { const [cx, cy] = rel(e.clientX, e.clientY); applyCamZoom(camZoom.z > 1.1 ? 1 : 3, cx, cy); });
+      sc.addEventListener('wheel', e => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        const [cx, cy] = rel(e.clientX, e.clientY);
+        applyCamZoom(camZoom.z * Math.exp(-e.deltaY * 0.01), cx, cy);
+      }, { passive: false });
+    }
+
+    function formatCamTs(ts) {
+      const d = new Date(ts * 1000);
+      return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}.${d.getFullYear()}, ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    // Zoom to z keeping the point (cx, cy) of the visible area in place
+    function applyCamZoom(z, cx, cy) {
+      const sc = document.getElementById('modalCamScroller');
+      const img = document.getElementById('modalCamImg');
+      if (!sc || !img || !camZoom.h0) return;
+      z = Math.max(1, Math.min(CAM_ZOOM_MAX, z));
+      const old = camZoom.z;
+      const px = (sc.scrollLeft + cx) / old, py = (sc.scrollTop + cy) / old;
+      camZoom.z = z;
+      const h = camZoom.h0 * z;
+      img.style.height = `${h}px`;
+      img.style.width = `${h * camZoom.aspect}px`;
+      sc.scrollLeft = px * z - cx;
+      sc.scrollTop = py * z - cy;
+      const label = document.getElementById('modalZoomLabel');
+      if (label) label.textContent = `${z < 1.05 ? 1 : z.toFixed(1)}×`;
+      if (z > 1.4 && camZoom.hiSrc && !camZoom.hiLoaded) {
+        camZoom.hiLoaded = true;
+        const src = camZoom.hiSrc;
+        const pre = new Image();
+        pre.onload = () => { if (img.isConnected) img.src = src; };
+        pre.src = src;
+      }
+    }
+
+    function camZoomBy(f) {
+      const sc = document.getElementById('modalCamScroller');
+      if (sc) applyCamZoom(camZoom.z * f, sc.clientWidth / 2, sc.clientHeight / 2);
+    }
+
+    function closeWebcamModal() {
+      document.getElementById('webcamModal').classList.add('hidden');
+      document.getElementById('modalCamViewport').innerHTML = '';
+    }
+
+    // =========================================================================
+    // 6. METEO & CLOUDS (search.ch Local Proxy + Native Open-Meteo Fallback)
+    // =========================================================================
+    async function initWeatherViews() {
+      const isLocalServer = window.location.protocol === 'http:' && (
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname.startsWith('192.168.') ||
+        window.location.hostname.startsWith('10.')
+      );
+
+      if (isLocalServer) {
+        document.getElementById('meteoFrame').src = URLS.meteoProxy;
+      } else {
+        // GitHub Pages / standalone mode: show native search.ch-style daily chart
+        document.getElementById('meteoProxyContainer').classList.add('hidden');
+        document.getElementById('meteoFallbackContainer').classList.remove('hidden');
+      }
+
+      await fetchOpenMeteoData();
+    }
+
+    async function fetchOpenMeteoData() {
+      try {
+        const apiUrl = 'https://api.open-meteo.com/v1/forecast?latitude=46.7275&longitude=9.5583&hourly=temperature_2m,precipitation,cloud_cover,weather_code,is_day,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=Europe%2FZurich&forecast_days=5';
+        const res = await fetch(apiUrl);
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data.hourly && Array.isArray(data.hourly.temperature_2m)) {
+          const nowHour = new Date().getHours();
+          const villageTemp = Math.round(data.hourly.temperature_2m[nowHour] ?? -1);
+          const rothornTemp = villageTemp - 6;
+          document.getElementById('meteoVillageTemp').textContent = `${villageTemp}°C`;
+          document.getElementById('meteoRothornTemp').textContent = `${rothornTemp}°C`;
+
+          meteoState.hourly = data.hourly;
+          renderTagesverlaufChart();
+        }
+
+        if (data.daily && Array.isArray(data.daily.time)) {
+          meteoState.daily = data.daily;
+          render5DayForecast();
+        }
+      } catch (_) {
+        // Keep defaults gracefully
+      }
+    }
+
+    // Selected day in the 5-day list (0 = today). Tapping a day shows its hourly chart.
+    const meteoState = { hourly: null, daily: null, day: 0 };
+    const WEEKDAYS_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+    function selectMeteoDay(i) {
+      meteoState.day = i;
+      renderTagesverlaufChart();
+      render5DayForecast();
+    }
+
+    // Weather symbols (WMO weather codes from Open-Meteo), drawn as small SVG groups centred on cx/cy.
+    const WX_DEFS = `<defs>
+      <mask id="wxMoonMask" maskUnits="userSpaceOnUse" x="-20" y="-20" width="40" height="40">
+        <rect x="-20" y="-20" width="40" height="40" fill="#fff"/><circle cx="5" cy="-4" r="7" fill="#000"/>
+      </mask>
+      <filter id="wxShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#1e3a8a" flood-opacity="0.35"/></filter>
+    </defs>`;
+    function wxSun(s = 1) {
+      const rays = [0, 45, 90, 135, 180, 225, 270, 315].map(a =>
+        `<line x1="0" y1="-10.5" x2="0" y2="-14" transform="rotate(${a})" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>`).join('');
+      return `<g transform="scale(${s})">${rays}<circle r="7.5" fill="#fbbf24" stroke="#f59e0b" stroke-width="1"/></g>`;
+    }
+    function wxMoon(s = 1) {
+      return `<g transform="scale(${s})"><circle r="9" fill="#facc15" mask="url(#wxMoonMask)"/></g>`;
+    }
+    function wxCloud(fill = '#f8fafc', s = 1) {
+      return `<g transform="scale(${s})" fill="${fill}" filter="url(#wxShadow)">
+        <circle cx="-7" cy="2" r="5.5"/><circle cx="0" cy="-2.5" r="7.5"/><circle cx="8" cy="2.5" r="5"/><rect x="-7" y="2" width="15" height="5.5"/></g>`;
+    }
+    function wxPrecip(kind) {
+      if (kind === 'snow') return [-6, 0, 6].map((x, i) =>
+        `<g transform="translate(${x},${13 + (i % 2) * 3})" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><line x1="-2.6" y1="0" x2="2.6" y2="0"/><line x1="-1.3" y1="-2.3" x2="1.3" y2="2.3"/><line x1="-1.3" y1="2.3" x2="1.3" y2="-2.3"/></g>`).join('');
+      if (kind === 'thunder') return `<path d="M1,8 L-4,16 L0,16 L-2,23 L5,13 L1,13 L3,8 Z" fill="#facc15" stroke="#ca8a04" stroke-width="0.8"/>`;
+      return [-6, 0, 6].map(x => `<line x1="${x + 1.5}" y1="11" x2="${x - 0.5}" y2="17" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/>`).join('');
+    }
+    function weatherIconSvg(code, isDay, cx, cy, scale = 1) {
+      const body = isDay ? wxSun : wxMoon;
+      let inner;
+      const precipKind = [71, 73, 75, 77, 85, 86].includes(code) ? 'snow'
+        : code >= 95 ? 'thunder'
+        : (code >= 51 && code <= 67) || (code >= 80 && code <= 82) ? 'rain' : null;
+      const showers = code >= 80 && code <= 86;
+      if (code === 0) inner = body(1);
+      else if (code === 1) inner = `<g transform="translate(-3,-3)">${body(0.85)}</g><g transform="translate(8,7)">${wxCloud('#f8fafc', 0.55)}</g>`;
+      else if (code === 2) inner = `<g transform="translate(5,-6)">${body(0.7)}</g><g transform="translate(-2,3)">${wxCloud('#f8fafc', 0.95)}</g>`;
+      else if (code === 3) inner = wxCloud('#e2e8f0', 1.1);
+      else if (code === 45 || code === 48) inner = [-6, 0, 6].map((y, i) =>
+        `<line x1="${-13 + i * 3}" y1="${y}" x2="${11 + i * 2}" y2="${y}" stroke="#f1f5f9" stroke-width="3" stroke-linecap="round" opacity="0.95"/>`).join('');
+      else {
+        const cloudFill = code >= 95 ? '#64748b' : '#94a3b8';
+        inner = (showers ? `<g transform="translate(6,-8)">${body(0.6)}</g>` : '')
+          + `<g transform="translate(0,-2)">${wxCloud(cloudFill, 1)}</g>` + wxPrecip(precipKind || 'rain');
+      }
+      return `<g transform="translate(${cx.toFixed(1)},${cy}) scale(${scale})">${inner}</g>`;
+    }
+
+    function renderTagesverlaufChart() {
+      const container = document.getElementById('tagesChartCanvas');
+      const hourly = meteoState.hourly;
+      if (!container || !hourly) return;
+
+      // Today: the next 24 hours from now. Other days: 00:00–23:00 of that day.
+      let startIdx;
+      let dayDate = null;
+      if (meteoState.day === 0) {
+        startIdx = new Date().getHours();
+      } else {
+        dayDate = meteoState.daily ? meteoState.daily.time[meteoState.day] : null;
+        startIdx = dayDate ? hourly.time.findIndex(t => t.startsWith(dayDate)) : meteoState.day * 24;
+        if (startIdx < 0) startIdx = meteoState.day * 24;
+      }
+      const temps = hourly.temperature_2m.slice(startIdx, startIdx + 24);
+      const precips = hourly.precipitation.slice(startIdx, startIdx + 24);
+      const times = hourly.time.slice(startIdx, startIdx + 24);
+      if (temps.length < 12) return;
+
+      const header = document.getElementById('tagesChartHeader');
+      if (header) {
+        if (meteoState.day === 0) header.textContent = 'Heute, Tagesverlauf Lenzerheide';
+        else {
+          const d = new Date(dayDate + 'T12:00:00');
+          const label = meteoState.day === 1 ? 'Morgen' : WEEKDAYS_LONG[d.getDay()];
+          header.textContent = `${label} ${d.getDate()}.${d.getMonth() + 1}., Tagesverlauf Lenzerheide`;
+        }
+      }
+
+      const width = 560;
+      const height = 218;
+      const codes = (hourly.weather_code || []).slice(startIdx, startIdx + 24);
+      const isDay = (hourly.is_day || []).slice(startIdx, startIdx + 24);
+      const minT = Math.min(...temps) - 2;
+      const maxT = Math.max(...temps) + 3;
+      const rangeT = Math.max(4, maxT - minT);
+
+      const points = temps.map((t, idx) => {
+        const x = 24 + (idx / (temps.length - 1)) * (width - 48);
+        const y = 158 - ((t - minT) / rangeT) * 78;
+        return { x, y, t: Math.round(t), time: times[idx] };
+      });
+
+      const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const barsSvg = precips.map((pr, idx) => {
+        const x = 24 + (idx / (temps.length - 1)) * (width - 48) - 6;
+        const barH = Math.min(38, pr * 14);
+        return barH > 0
+          ? `<rect x="${x.toFixed(1)}" y="${(191 - barH).toFixed(1)}" width="12" height="${barH.toFixed(1)}" fill="#2563eb" opacity="0.55" rx="2" />`
+          : '';
+      }).join('');
+
+      const labelsSvg = points.map((p, i) => [p, i]).filter(([, i]) => i % 4 === 0).map(([p, i]) => {
+        const hh = p.time ? p.time.split('T')[1].slice(0, 5) : '';
+        // Icon for the 4-hour block starting here: the most significant weather in that block
+        const block = codes.slice(i, i + 4).filter(c => c != null);
+        const code = block.length ? Math.max(...block) : null;
+        const day = isDay[Math.min(i + 2, isDay.length - 1)];
+        return `
+          ${code != null ? weatherIconSvg(code, day !== 0, p.x, 29, 1.45) : ''}
+          <line x1="${p.x.toFixed(1)}" y1="54" x2="${p.x.toFixed(1)}" y2="191" stroke="rgba(255,255,255,0.35)" stroke-width="1" />
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="2" />
+          <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#b91c1c">${p.t}°</text>
+          <text x="${p.x.toFixed(1)}" y="213" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">${hh}</text>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-[560px] h-[218px] block">
+          ${WX_DEFS}
+          ${barsSvg}
+          <path d="${pathD}" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" />
+          ${labelsSvg}
+        </svg>
+      `;
+    }
+
+    function render5DayForecast() {
+      const list = document.getElementById('nativeForecastList');
+      const daily = meteoState.daily;
+      if (!list || !daily) return;
+      const days = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+      list.innerHTML = daily.time.map((dateStr, i) => {
+        const d = new Date(dateStr + 'T12:00:00');
+        const dayName = i === 0 ? 'Heute' : `${days[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.`;
+        const tMax = Math.round(daily.temperature_2m_max[i]);
+        const tMin = Math.round(daily.temperature_2m_min[i]);
+        const precip = (daily.precipitation_sum[i] || 0).toFixed(1);
+        const active = i === meteoState.day;
+        return `
+          <button onclick="selectMeteoDay(${i})" aria-pressed="${active}" class="w-full rounded-xl px-3 py-2 flex items-center justify-between text-xs transition active:scale-[0.99] ${active ? 'bg-sky-500/15 border border-sky-400/60' : 'bg-slate-950/75 border border-white/10 hover:border-white/25'}">
+            <span class="font-bold text-white w-16 text-left">${dayName}</span>
+            <span class="text-slate-400 font-mono">${precip} mm</span>
+            <span class="font-mono text-base">
+              <span class="text-sky-300 font-semibold">${tMin}°</span>
+              <span class="text-slate-500 mx-1">/</span>
+              <span class="text-white font-bold">${tMax}°C</span>
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. FORECAST MAP PLAYERS (real search.ch frames: clouds + precipitation)
+    // =========================================================================
+    const frameUrl = (dir, ts) => `https://search.ch/meteo/images/cosmo/${dir}/${ts}.png`;
+
+    function buildForecastPlayer(key) {
+      const cfg = FORECAST_PLAYERS[key];
+      const mount = document.getElementById(cfg.el);
+      if (!mount || playerState[key]) return;
+      mount.innerHTML = `
+        <div class="rounded-xl overflow-hidden border border-white/15 bg-black shadow-xl">
+          <div class="bg-black px-3.5 pt-2.5 pb-1.5 flex items-center justify-between border-b border-white/10">
+            <span class="text-base font-bold text-white tracking-tight">${cfg.title}</span>
+            <div class="flex items-center gap-4 text-xs">
+              <button id="${key}-focus-lenzerheide" onclick="setPlayerFocus('${key}','lenzerheide')">in Lenzerheide/Lai</button>
+              <button id="${key}-focus-schweiz" onclick="setPlayerFocus('${key}','schweiz')">Schweiz</button>
+            </div>
+          </div>
+          <div class="relative w-full overflow-hidden bg-slate-200" style="aspect-ratio: 746 / 543;">
+            <div id="${key}-stage" class="absolute inset-0 transition-transform duration-500 ease-out" style="transform-origin: 70.5% 52.7%;">
+              <img src="https://search.ch/meteo/images/${cfg.base}" alt="" class="absolute inset-0 w-full h-full select-none" style="${cfg.baseStyle || ''}" draggable="false" />
+              ${playerLayers(key).map((l, i) => `<img id="${key}-frame-${i}" alt="${l.label || cfg.title}" class="absolute inset-0 w-full h-full select-none" style="${l.style || ''}" draggable="false" />`).join('')}
+              <img src="https://search.ch/meteo/images/meteomap1e_outline.png" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
+              ${cfg.arrows ? `<svg id="${key}-arrows" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 585 426" preserveAspectRatio="none"></svg>` : ''}
+            </div>
+            <div class="absolute pointer-events-none" style="left: 70.5%; top: 52.7%; transform: translate(-50%, -100%);">
+              <svg width="16" height="23" viewBox="0 0 14 20"><path d="M7 0C3.1 0 0 3.1 0 7c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="7" r="2.4" fill="#fff"/></svg>
+            </div>
+            <div id="${key}-badge" class="absolute top-2 left-1/2 -translate-x-1/2 px-3.5 py-1 bg-white text-zinc-900 text-base font-bold shadow-md pointer-events-none whitespace-nowrap">–</div>
+            <div id="${key}-note" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 pointer-events-none px-3 py-1 rounded bg-black/70 text-[11px] text-white whitespace-nowrap"></div>
+            <div class="absolute bottom-1.5 left-2 text-[9px] text-white/90 drop-shadow pointer-events-none">© search.ch, MeteoSchweiz</div>
+          </div>
+          <div class="bg-white px-3 py-2 flex items-center gap-3 border-t border-zinc-200">
+            <button onclick="togglePlayerPlayback('${key}')" aria-label="Abspielen / Pause" class="w-7 h-7 flex items-center justify-center text-zinc-900 hover:bg-zinc-100 rounded transition shrink-0">
+              <svg id="${key}-pause" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+              <svg id="${key}-play" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"></polygon></svg>
+            </button>
+            <input id="${key}-slider" type="range" min="0" max="1" value="0" oninput="scrubPlayer('${key}', this.value)" class="search-ch-slider flex-1 h-5" />
+          </div>
+          ${cfg.layers ? `<div class="bg-white px-3 pb-2.5 flex items-center gap-2">
+            ${cfg.layers.map((l, i) => `<button id="${key}-toggle-${i}" onclick="togglePlayerLayer('${key}', ${i})" aria-pressed="true" class="px-3 py-1 rounded-full text-xs font-bold border transition">${l.label}</button>`).join('')}
+          </div>` : ''}
+        </div>`;
+
+      const nowFrame = Math.floor(Date.now() / 600000) * 600;
+      const frames = [];
+      for (let t = nowFrame - cfg.pastHours * 3600; t <= nowFrame + cfg.futureHours * 3600; t += 600) frames.push(t);
+      playerState[key] = { frames, index: frames.indexOf(nowFrame), nowFrame, playing: false, timer: null, focus: 'lenzerheide' };
+      document.getElementById(`${key}-slider`).max = String(frames.length - 1);
+
+      playerState[key].hidden = {};
+      const note = document.getElementById(`${key}-note`);
+      playerLayers(key).forEach((layer, i) => {
+        const img = document.getElementById(`${key}-frame-${i}`);
+        img.addEventListener('load', () => { img.style.visibility = 'visible'; if (layer.emptyNote) note.classList.add('hidden'); });
+        img.addEventListener('error', () => {
+          // search.ch delivers frames without any precipitation as empty files
+          img.style.visibility = 'hidden';
+          if (layer.emptyNote && !playerState[key].hidden[i]) { note.textContent = layer.emptyNote; note.classList.remove('hidden'); }
+        });
+      });
+      if (cfg.layers) cfg.layers.forEach((_, i) => styleLayerToggle(key, i));
+      setPlayerFocus(key, 'lenzerheide');
+      showPlayerFrame(key);
+    }
+
+    function showPlayerFrame(key) {
+      const st = playerState[key];
+      const ts = st && st.frames[st.index];
+      if (!ts) return;
+      playerLayers(key).forEach((layer, i) => {
+        if (st.hidden[i]) return;
+        const img = document.getElementById(`${key}-frame-${i}`);
+        img.dataset.ts = String(ts);
+        img.src = frameUrl(layer.dir, ts);
+        for (let k = 1; k <= 6; k++) {
+          const next = st.frames[st.index + k];
+          if (next) { const pre = new Image(); pre.src = frameUrl(layer.dir, next); }
+        }
+      });
+      if (FORECAST_PLAYERS[key].onFrame) FORECAST_PLAYERS[key].onFrame(ts);
+      const prefix = FORECAST_PLAYERS[key].radarLabel ? (ts <= st.nowFrame ? 'Radar ' : 'Prognose ') : '';
+      document.getElementById(`${key}-badge`).textContent = prefix + formatForecastTime(ts, !!prefix);
+      const slider = document.getElementById(`${key}-slider`);
+      slider.value = String(st.index);
+      const pct = (st.index / Math.max(1, st.frames.length - 1)) * 100;
+      slider.style.background = `linear-gradient(to right, #18181b 0%, #18181b ${pct}%, #d4d4d8 ${pct}%, #d4d4d8 100%) center / 100% 4px no-repeat`;
+    }
+
+    function formatForecastTime(ts, lowercaseDay) {
+      const d = new Date(ts * 1000);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const day = new Date(d); day.setHours(0, 0, 0, 0);
+      const diff = Math.round((day - today) / 86400000);
+      let label = diff === 0 ? 'Heute' : diff === 1 ? 'Morgen' : diff === -1 ? 'Gestern'
+        : ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][d.getDay()];
+      if (lowercaseDay && diff >= -1 && diff <= 1) label = label.toLowerCase();
+      return `${label}, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function togglePlayerPlayback(key) {
+      const st = playerState[key];
+      if (!st) return;
+      st.playing = !st.playing;
+      document.getElementById(`${key}-pause`).classList.toggle('hidden', !st.playing);
+      document.getElementById(`${key}-play`).classList.toggle('hidden', st.playing);
+      if (st.timer) { clearInterval(st.timer); st.timer = null; }
+      if (st.playing) {
+        st.timer = setInterval(() => {
+          // Only advance once every visible layer has finished loading (or failed = empty frame);
+          // otherwise slow mobile connections never finish a frame and the map looks frozen.
+          const ready = playerLayers(key).every((_, i) => st.hidden[i] || document.getElementById(`${key}-frame-${i}`).complete);
+          if (!ready) return;
+          st.index = st.index + 1 >= st.frames.length ? 0 : st.index + 1;
+          showPlayerFrame(key);
+        }, 350);
+      }
+    }
+
+    function styleLayerToggle(key, i) {
+      const on = !playerState[key].hidden[i];
+      const btn = document.getElementById(`${key}-toggle-${i}`);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.className = 'px-3 py-1 rounded-full text-xs font-bold border transition ' +
+        (on ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-500 border-zinc-300');
+    }
+
+    function togglePlayerLayer(key, i) {
+      const st = playerState[key];
+      if (!st) return;
+      st.hidden[i] = !st.hidden[i];
+      const img = document.getElementById(`${key}-frame-${i}`);
+      img.classList.toggle('hidden', st.hidden[i]);
+      if (st.hidden[i] && playerLayers(key)[i].emptyNote) document.getElementById(`${key}-note`).classList.add('hidden');
+      styleLayerToggle(key, i);
+      showPlayerFrame(key);
+    }
+
+    // Wind directions/speeds: search.ch wind.json = grid (rows from the bottom) with Beaufort (FF_10M)
+    // and direction the wind blows towards (DD_10M, degrees, 0 = north) for every 10-minute step.
+    const WIND_KMH = ['0–1', '2–5', '6–11', '12–19', '20–28', '29–38', '39–49', '50–61', '62–74', '75–88', '89–103', '104–117', '118+'];
+    const WIND_LABELS = ['Windstille', 'Leiser Zug', 'Leichte Brise', 'Schwache Brise', 'Mässige Brise', 'Frische Brise',
+      'Starker Wind', 'Steifer Wind', 'Stürmisch', 'Sturm', 'Schwerer Sturm', 'Orkanartig', 'Orkan'];
+    const COMPASS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+    let windData = null;
+
+    async function loadWindData() {
+      try {
+        const q = 'bounds=5.023348,45.18624,11.457574,48.389974&zoom=6&width=585&height=426&ua_full=true&grid_points_full=20&grid_points_non_full=20';
+        const res = await fetch(`https://search.ch/meteo/api/wind.json?${q}`);
+        const d = await res.json();
+        // note = "YYYY-MM-DD HH:MM ..." = local (Zurich) time of step 0
+        const m = (d.note || '').match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+        if (!m || !Array.isArray(d.FF_10M)) return;
+        const local = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+        windData = { ...d, start: Math.floor(local.getTime() / 1000) };
+        // Use exactly the time steps search.ch has data for (from 2 h ago to the end of the forecast).
+        const st = playerState.wind;
+        if (st) {
+          const all = d.FF_10M.map((_, i) => windData.start + i * 600);
+          const frames = all.filter(t => t >= st.nowFrame - 2 * 3600);
+          if (frames.length) {
+            st.frames = frames;
+            st.index = Math.max(0, frames.indexOf(st.nowFrame));
+            document.getElementById('wind-slider').max = String(frames.length - 1);
+          }
+          showPlayerFrame('wind');
+        }
+      } catch (_) { /* arrows are optional; the coloured map still works */ }
+    }
+
+    function renderWindForFrame(ts) {
+      const svg = document.getElementById('wind-arrows');
+      if (!svg || !windData) return;
+      const step = Math.round((ts - windData.start) / 600);
+      const ff = windData.FF_10M[step], dd = windData.DD_10M[step];
+      if (!ff || !dd) { svg.innerHTML = ''; return; }
+      const cols = windData.dots_per_row, gs = windData.grid_size, H = windData.height;
+      let out = '';
+      for (let i = 0; i < ff.length; i++) {
+        const bft = ff[i];
+        if (bft == null || bft < 1) continue;
+        const x = gs / 2 + (i % cols) * gs;
+        const y = H - (gs / 2 + Math.floor(i / cols) * gs);
+        const len = 6 + Math.min(bft, 9) * 1.6;
+        out += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${dd[i]})">
+          <line x1="0" y1="${(len / 2).toFixed(1)}" x2="0" y2="${(-len / 2).toFixed(1)}" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M0 ${(-len / 2 - 1).toFixed(1)} l-3 4.5 h6 z" fill="#0f172a"/></g>`;
+      }
+      svg.innerHTML = out;
+
+      // Value at the Lenzerheide pin (70.5% / 52.7% of the map)
+      const ix = Math.min(cols - 1, Math.floor(0.705 * windData.width / gs));
+      const iy = Math.floor((H - 0.527 * H) / gs);
+      const li = iy * cols + ix;
+      const bft = ff[li];
+      const from = COMPASS[Math.round((((dd[li] + 180) % 360) / 45)) % 8];
+      document.getElementById('windLocalBft').textContent = bft != null ? `${bft} Bft` : '–';
+      document.getElementById('windLocalKmh').textContent = bft != null ? `${WIND_KMH[bft]} km/h` : '–';
+      document.getElementById('windLocalDir').textContent = bft ? `aus ${from}` : (bft === 0 ? 'still' : '–');
+      document.getElementById('windLocalBft').title = bft != null ? WIND_LABELS[bft] : '';
+    }
+
+    function scrubPlayer(key, val) {
+      const st = playerState[key];
+      if (!st) return;
+      st.index = Number(val);
+      showPlayerFrame(key);
+    }
+
+    // "in Lenzerheide/Lai" zooms into the region around the pin, "Schweiz" shows the whole map.
+    function setPlayerFocus(key, focusMode) {
+      if (playerState[key]) playerState[key].focus = focusMode;
+      const stage = document.getElementById(`${key}-stage`);
+      if (stage) stage.style.transform = focusMode === 'lenzerheide' ? 'scale(2.2)' : 'scale(1)';
+      const on = 'pb-1 font-semibold text-white border-b-2 border-[#dc2626] transition';
+      const off = 'pb-1 font-medium text-[#60a5fa] hover:text-white border-b-2 border-transparent transition';
+      document.getElementById(`${key}-focus-lenzerheide`).className = focusMode === 'lenzerheide' ? on : off;
+      document.getElementById(`${key}-focus-schweiz`).className = focusMode === 'schweiz' ? on : off;
+    }
+
+    // =========================================================================
+    // 8. SETUP MODAL, CLEAN EXPORT & GLOBAL REFRESH
+    // =========================================================================
+    const LOCAL_SERVER_CODE = `import http.server, socketserver, urllib.request, re
+PORT = 8765
+UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15"
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.startswith("/proxy/meteo"):
+            self.proxy("https://search.ch/meteo/lenzerheide-lai")
+        elif self.path.startswith("/proxy/clouds"):
+            self.proxy("https://search.ch/meteo/cloud/Lenzerheide-Lai")
+        else:
+            super().do_GET()
+
+    def proxy(self, url):
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            html = r.read().decode("utf-8", errors="ignore")
+        html = re.sub(r"(<head[^>]*>)", r'\\1<base href="https://search.ch/">', html, count=1, flags=re.I)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(html.encode("utf-8"))
+
+with socketserver.TCPServer(("", PORT), Handler) as httpd:
+    print(f"Running at http://localhost:{PORT}")
+    httpd.serve_forever()`;
+
+    function openSetupModal() {
+      const box = document.getElementById('pythonScriptBox');
+      if (box && !box.value) box.value = LOCAL_SERVER_CODE;
+      document.getElementById('setupModal').classList.remove('hidden');
+    }
+
+    function closeSetupModal() {
+      document.getElementById('setupModal').classList.add('hidden');
+    }
+
+    function saveProxySettings() {
+      closeSetupModal();
+      refreshAllData(true);
+    }
+
+    function copyPythonScript() {
+      const box = document.getElementById('pythonScriptBox');
+      if (!box) return;
+      box.select();
+      document.execCommand('copy');
+      showToast('server.py kopiert');
+    }
+
+    function downloadIndexHtml() {
+      // Clone DOM and reset modals/tabs so exported index.html always starts cleanly on Lifts tab
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('script').forEach(s => {
+        if (s.textContent && s.textContent.includes('AIza')) s.remove();
+      });
+      const setupModal = clone.querySelector('#setupModal');
+      if (setupModal) setupModal.classList.add('hidden');
+      const webcamModal = clone.querySelector('#webcamModal');
+      if (webcamModal) webcamModal.classList.add('hidden');
+
+      ['lifts', 'webcams', 'meteo', 'wind', 'precip'].forEach(id => {
+        const sec = clone.querySelector(`#tab-${id}`);
+        if (sec) sec.classList.toggle('hidden', id !== 'lifts');
+      });
+
+      const cleanHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+      const blob = new Blob([cleanHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Saubere index.html heruntergeladen');
+    }
+
+    function downloadWorkflowYaml() {
+      const yamlContent = `name: Update Lenzerheide Lifts
+on:
+  schedule:
+    - cron: '*/15 7-17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npx playwright install chromium && npm install playwright
+      - run: |
+          node -e '
+          const { chromium } = require("playwright");
+          const fs = require("fs");
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage();
+            await page.goto("https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#lifts", { waitUntil: "networkidle" });
+            await page.waitForTimeout(3500);
+            const lifts = await page.evaluate(() => {
+              const items = [];
+              document.querySelectorAll("li, tr, div").forEach(el => {
+                const t = (el.innerText || "").trim();
+                const h = el.innerHTML.toLowerCase();
+                if (t.length < 220 && t.includes("Betriebszeiten:")) {
+                  const name = t.split("\\n")[0].trim();
+                  const status = h.includes("open") || h.includes("check") ? "open" : h.includes("prep") ? "standby" : "closed";
+                  items.push({ name, status });
+                }
+              });
+              return items;
+            });
+            fs.writeFileSync("lifts.json", JSON.stringify({ updated: new Date().toISOString(), lifts }, null, 2));
+            await browser.close();
+          })();
+          '
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add lifts.json && git commit -m "Update live lifts" || exit 0
+          git push
+`;
+      const blob = new Blob([yamlContent], { type: 'text/yaml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'update-lifts.yml';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('update-lifts.yml heruntergeladen');
+    }
+
+    // manual = user pressed ↻ or pulled down: also reset the lift filters to West + Offen.
+    async function refreshAllData(manual = false) {
+      if (manual) resetLiftFilters();
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('animate-spin');
+      await Promise.all([
+        fetchLiveLifts(manual),
+        fetchOpenMeteoData()
+      ]);
+      renderWebcams();
+      if (icon) setTimeout(() => icon.classList.remove('animate-spin'), 450);
+    }
+
+    // =========================================================================
+    // 9. BOOTSTRAP ON LOAD & VISIBILITY RESUME (iPhone Home Screen App)
+    // =========================================================================
+    // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
+    // version with version.json (fetched uncached) and reload once if a newer one is published.
+    // When you change index.html, bump APP_VERSION here AND in version.json.
+    const APP_VERSION = 'sarah-2026-12-24-1';
+    async function checkForAppUpdate() {
+      try {
+        const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const { version } = await res.json();
+        if (version && version !== APP_VERSION && sessionStorage.getItem('reloadedFor-sarah') !== version) {
+          sessionStorage.setItem('reloadedFor-sarah', version);   // avoid reload loops
+          location.replace(location.pathname + '?v=' + encodeURIComponent(version));
+        }
+      } catch (_) { /* offline: keep running the current version */ }
+    }
+
+    // Pull-to-refresh: the iOS home-screen app has none of its own.
+    function initPullToRefresh() {
+      const THRESHOLD = 70;
+      const pill = document.createElement('div');
+      pill.id = 'pullToRefresh';
+      pill.className = 'fixed left-1/2 z-50 px-3 py-1.5 rounded-full bg-slate-800/95 text-white text-xs font-semibold border border-white/15 shadow-xl pointer-events-none transition-opacity';
+      pill.style.cssText = 'top: calc(var(--sat) + 64px); transform: translateX(-50%); opacity: 0;';
+      document.body.appendChild(pill);
+      let startY = null, startX = 0, dy = 0, pulling = false;
+      window.addEventListener('touchstart', e => {
+        if (window.scrollY > 0 || e.touches.length !== 1) { startY = null; return; }
+        startY = e.touches[0].clientY; startX = e.touches[0].clientX; dy = 0; pulling = false;
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (startY === null) return;
+        dy = e.touches[0].clientY - startY;
+        const dx = Math.abs(e.touches[0].clientX - startX);
+        if (!pulling && (dy < 10 || dx > dy)) { if (dx > dy) startY = null; return; } // ignore horizontal swipes
+        pulling = true;
+        pill.textContent = dy > THRESHOLD ? '↻ Loslassen zum Aktualisieren' : '↓ Zum Aktualisieren ziehen';
+        pill.style.opacity = String(Math.min(1, dy / THRESHOLD));
+      }, { passive: true });
+      window.addEventListener('touchend', () => {
+        if (pulling && dy > THRESHOLD) {
+          pill.textContent = 'Aktualisiere…';
+          refreshAllData(true).finally(() => { pill.style.opacity = '0'; });
+        } else {
+          pill.style.opacity = '0';
+        }
+        startY = null; pulling = false; dy = 0;
+      }, { passive: true });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkForAppUpdate();
+      initPullToRefresh();
+      buildForecastPlayer('combo');
+      buildForecastPlayer('wind');
+      loadWindData();
+      const vLabel = document.getElementById('appVersionLabel');
+      if (vLabel) vLabel.textContent = APP_VERSION;
+      document.getElementById('officialLiftsLink').href = URLS.liftsSource;
+      document.getElementById('officialWebcamsLink').href = URLS.webcamsSource;
+      document.getElementById('meteoExternalLink').href = URLS.meteoDaily;
+
+      renderLifts();
+      renderWebcams();
+      initWeatherViews();
+      fetchLiveLifts(false);
+
+      // Auto-refresh whenever the user re-opens the PWA on iPhone
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkForAppUpdate();
+          refreshAllData(false);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
