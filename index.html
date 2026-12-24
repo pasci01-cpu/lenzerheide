@@ -342,6 +342,40 @@
     </section>
 
     <!-- =========================================================
+         TAB WIND (search.ch wind forecast, 10 m above ground)
+         ========================================================= -->
+    <section id="tab-wind" class="hidden space-y-3">
+      <div class="glass-card rounded-2xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Wind 10 m über Boden • search.ch</span>
+            <h2 class="text-base font-bold text-white">Wind • Lenzerheide-Lai</h2>
+          </div>
+          <a href="https://search.ch/meteo/wind/Lenzerheide-Lai" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition shrink-0">In Safari ↗</a>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mb-2.5">
+          <div class="rounded-xl bg-slate-950/75 border border-white/10 p-2 text-center">
+            <div class="text-[10px] text-slate-400">Windstärke</div>
+            <div id="windLocalBft" class="text-sm font-bold font-mono text-white">–</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/75 border border-white/10 p-2 text-center">
+            <div class="text-[10px] text-slate-400">Geschwindigkeit</div>
+            <div id="windLocalKmh" class="text-sm font-bold font-mono text-sky-300">–</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/75 border border-white/10 p-2 text-center">
+            <div class="text-[10px] text-slate-400">Richtung</div>
+            <div id="windLocalDir" class="text-sm font-bold font-mono text-emerald-300">–</div>
+          </div>
+        </div>
+        <div id="windPlayer"></div>
+        <div class="mt-2.5 grid grid-cols-13 text-center text-[10px] font-bold rounded-lg overflow-hidden" style="grid-template-columns: repeat(13, minmax(0, 1fr));">
+          <span class="py-1 bg-[rgb(255,255,255)] text-zinc-900">0</span><span class="py-1 bg-[rgb(212,255,212)] text-zinc-900">1</span><span class="py-1 bg-[rgb(228,255,195)] text-zinc-900">2</span><span class="py-1 bg-[rgb(238,255,128)] text-zinc-900">3</span><span class="py-1 bg-[rgb(255,255,76)] text-zinc-900">4</span><span class="py-1 bg-[rgb(255,216,76)] text-zinc-900">5</span><span class="py-1 bg-[rgb(255,164,76)] text-zinc-900">6</span><span class="py-1 bg-[rgb(255,76,76)] text-zinc-900">7</span><span class="py-1 bg-[rgb(199,76,230)] text-zinc-900">8</span><span class="py-1 bg-[rgb(153,0,153)] text-white">9</span><span class="py-1 bg-[rgb(102,0,102)] text-white">10</span><span class="py-1 bg-[rgb(51,0,51)] text-white">11</span><span class="py-1 bg-[rgb(0,0,0)] text-white">12</span>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-400 text-center">Farbskala in Beaufort • Pfeile = Windrichtung • Daten © MeteoSchweiz via search.ch</p>
+      </div>
+    </section>
+
+    <!-- =========================================================
          TAB 4: WEATHER MAP (search.ch clouds + radar/precipitation on one map)
          ========================================================= -->
     <section id="tab-precip" class="hidden space-y-3">
@@ -367,7 +401,7 @@
        BOTTOM IPHONE TAB BAR (4 Tabs)
        ========================================================= -->
   <nav class="glass-nav fixed bottom-0 inset-x-0 z-40 safe-bottom">
-    <div class="max-w-lg mx-auto grid grid-cols-4 px-1 pt-1.5">
+    <div id="bottomNavGrid" class="max-w-lg mx-auto grid grid-cols-4 px-1 pt-1.5">
       <button onclick="switchTab('lifts')" id="nav-lifts" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-sky-400 transition">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 19L20 5M12 12v4m-3 0h6a2 2 0 012 2v1H7v-1a2 2 0 012-2z" />
@@ -387,6 +421,13 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
         </svg>
         <span class="text-[11px] font-semibold">Meteo</span>
+      </button>
+
+      <button onclick="switchTab('wind')" id="nav-wind" class="nav-btn hidden flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8h10.5a2.5 2.5 0 10-2.5-2.5M3 12h15.5a2.5 2.5 0 11-2.5 2.5M3 16h7.5a2.5 2.5 0 11-2.5 2.5" />
+        </svg>
+        <span class="text-[11px] font-semibold">Wind</span>
       </button>
 
       <button onclick="switchTab('precip')" id="nav-precip" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 transition">
@@ -514,6 +555,12 @@
     // =========================================================================
     // 1. CONFIGURATION & SOURCE ENDPOINTS
     // =========================================================================
+    // ONE source file for both apps: /lenzerheide/ (original) and /lenzerheide/lenzerheide-sarah/ (copy).
+    // Edit only the root index.html; lenzerheide-sarah/ is generated by scripts/sync-sarah.sh
+    // (and by the sync-sarah workflow). Features only for the copy go behind FEATURES.
+    const IS_SARAH = /\/lenzerheide-sarah\//.test(location.pathname);
+    const FEATURES = { wind: IS_SARAH };
+
     const URLS = {
       liftsSource: 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#lifts',
       // Cloudflare Worker (source in cloudflare-worker/), passes apps.lenzerheide.swiss through with CORS
@@ -538,6 +585,9 @@
                  { dir: 'PREC1', label: 'Niederschlag', emptyNote: 'Kein Niederschlag' }
                ] }
     };
+    FORECAST_PLAYERS.wind = { el: 'windPlayer', title: 'Wind', dir: 'FF_10M1', base: 'meteomap1e_aerial.jpg',
+      baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);', frameStyle: 'opacity: 0.82;',
+      pastHours: 2, futureHours: 27, emptyMeansNothing: false, arrows: true, onFrame: ts => renderWindForFrame(ts) };
     // Players either list layers or use a single dir/frameStyle.
     const playerLayers = key => {
       const cfg = FORECAST_PLAYERS[key];
@@ -746,7 +796,7 @@
     // 3. NAVIGATION, TOAST & IFRAME HELPERS
     // =========================================================================
     function switchTab(tabId) {
-      ['lifts', 'webcams', 'meteo', 'precip'].forEach(id => {
+      ['lifts', 'webcams', 'meteo', 'wind', 'precip'].forEach(id => {
         const section = document.getElementById(`tab-${id}`);
         const navBtn = document.getElementById(`nav-${id}`);
         if (section) section.classList.toggle('hidden', id !== tabId);
@@ -944,7 +994,7 @@
       const mapApiUrl = 'https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67';
       const ts = Date.now();
       const proxyCandidates = [
-        { url: `./lifts.json?t=${ts}`, type: 'json', source: 'github' },
+        { url: `${IS_SARAH ? '../' : './'}lifts.json?t=${ts}`, type: 'json', source: 'github' },
         { url: `/api/lifts?t=${ts}`, type: 'text', source: 'local' },
         { url: `https://corsproxy.io/?url=${encodeURIComponent(mapApiUrl)}`, type: 'mapapi', source: 'mapapi' },
         { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(mapApiUrl)}&_=${ts}`, type: 'mapapi', source: 'mapapi' },
@@ -1714,6 +1764,7 @@
               <img src="https://search.ch/meteo/images/${cfg.base}" alt="" class="absolute inset-0 w-full h-full select-none" style="${cfg.baseStyle || ''}" draggable="false" />
               ${playerLayers(key).map((l, i) => `<img id="${key}-frame-${i}" alt="${l.label || cfg.title}" class="absolute inset-0 w-full h-full select-none" style="${l.style || ''}" draggable="false" />`).join('')}
               <img src="https://search.ch/meteo/images/meteomap1e_outline.png" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
+              ${cfg.arrows ? `<svg id="${key}-arrows" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 585 426" preserveAspectRatio="none"></svg>` : ''}
             </div>
             <div class="absolute pointer-events-none" style="left: 70.5%; top: 52.7%; transform: translate(-50%, -100%);">
               <svg width="16" height="23" viewBox="0 0 14 20"><path d="M7 0C3.1 0 0 3.1 0 7c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="7" r="2.4" fill="#fff"/></svg>
@@ -1770,6 +1821,7 @@
           if (next) { const pre = new Image(); pre.src = frameUrl(layer.dir, next); }
         }
       });
+      if (FORECAST_PLAYERS[key].onFrame) FORECAST_PLAYERS[key].onFrame(ts);
       const prefix = FORECAST_PLAYERS[key].radarLabel ? (ts <= st.nowFrame ? 'Radar ' : 'Prognose ') : '';
       document.getElementById(`${key}-badge`).textContent = prefix + formatForecastTime(ts, !!prefix);
       const slider = document.getElementById(`${key}-slider`);
@@ -1825,6 +1877,71 @@
       if (st.hidden[i] && playerLayers(key)[i].emptyNote) document.getElementById(`${key}-note`).classList.add('hidden');
       styleLayerToggle(key, i);
       showPlayerFrame(key);
+    }
+
+    // Wind directions/speeds: search.ch wind.json = grid (rows from the bottom) with Beaufort (FF_10M)
+    // and direction the wind blows towards (DD_10M, degrees, 0 = north) for every 10-minute step.
+    const WIND_KMH = ['0–1', '2–5', '6–11', '12–19', '20–28', '29–38', '39–49', '50–61', '62–74', '75–88', '89–103', '104–117', '118+'];
+    const WIND_LABELS = ['Windstille', 'Leiser Zug', 'Leichte Brise', 'Schwache Brise', 'Mässige Brise', 'Frische Brise',
+      'Starker Wind', 'Steifer Wind', 'Stürmisch', 'Sturm', 'Schwerer Sturm', 'Orkanartig', 'Orkan'];
+    const COMPASS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+    let windData = null;
+
+    async function loadWindData() {
+      try {
+        const q = 'bounds=5.023348,45.18624,11.457574,48.389974&zoom=6&width=585&height=426&ua_full=true&grid_points_full=20&grid_points_non_full=20';
+        const res = await fetch(`https://search.ch/meteo/api/wind.json?${q}`);
+        const d = await res.json();
+        // note = "YYYY-MM-DD HH:MM ..." = local (Zurich) time of step 0
+        const m = (d.note || '').match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+        if (!m || !Array.isArray(d.FF_10M)) return;
+        const local = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+        windData = { ...d, start: Math.floor(local.getTime() / 1000) };
+        // Use exactly the time steps search.ch has data for (from 2 h ago to the end of the forecast).
+        const st = playerState.wind;
+        if (st) {
+          const all = d.FF_10M.map((_, i) => windData.start + i * 600);
+          const frames = all.filter(t => t >= st.nowFrame - 2 * 3600);
+          if (frames.length) {
+            st.frames = frames;
+            st.index = Math.max(0, frames.indexOf(st.nowFrame));
+            document.getElementById('wind-slider').max = String(frames.length - 1);
+          }
+          showPlayerFrame('wind');
+        }
+      } catch (_) { /* arrows are optional; the coloured map still works */ }
+    }
+
+    function renderWindForFrame(ts) {
+      const svg = document.getElementById('wind-arrows');
+      if (!svg || !windData) return;
+      const step = Math.round((ts - windData.start) / 600);
+      const ff = windData.FF_10M[step], dd = windData.DD_10M[step];
+      if (!ff || !dd) { svg.innerHTML = ''; return; }
+      const cols = windData.dots_per_row, gs = windData.grid_size, H = windData.height;
+      let out = '';
+      for (let i = 0; i < ff.length; i++) {
+        const bft = ff[i];
+        if (bft == null || bft < 1) continue;
+        const x = gs / 2 + (i % cols) * gs;
+        const y = H - (gs / 2 + Math.floor(i / cols) * gs);
+        const len = 6 + Math.min(bft, 9) * 1.6;
+        out += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${dd[i]})">
+          <line x1="0" y1="${(len / 2).toFixed(1)}" x2="0" y2="${(-len / 2).toFixed(1)}" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M0 ${(-len / 2 - 1).toFixed(1)} l-3 4.5 h6 z" fill="#0f172a"/></g>`;
+      }
+      svg.innerHTML = out;
+
+      // Value at the Lenzerheide pin (70.5% / 52.7% of the map)
+      const ix = Math.min(cols - 1, Math.floor(0.705 * windData.width / gs));
+      const iy = Math.floor((H - 0.527 * H) / gs);
+      const li = iy * cols + ix;
+      const bft = ff[li];
+      const from = COMPASS[Math.round((((dd[li] + 180) % 360) / 45)) % 8];
+      document.getElementById('windLocalBft').textContent = bft != null ? `${bft} Bft` : '–';
+      document.getElementById('windLocalKmh').textContent = bft != null ? `${WIND_KMH[bft]} km/h` : '–';
+      document.getElementById('windLocalDir').textContent = bft ? `aus ${from}` : (bft === 0 ? 'still' : '–');
+      document.getElementById('windLocalBft').title = bft != null ? WIND_LABELS[bft] : '';
     }
 
     function scrubPlayer(key, val) {
@@ -1909,7 +2026,7 @@ with socketserver.TCPServer(("", PORT), Handler) as httpd:
       const webcamModal = clone.querySelector('#webcamModal');
       if (webcamModal) webcamModal.classList.add('hidden');
 
-      ['lifts', 'webcams', 'meteo', 'precip'].forEach(id => {
+      ['lifts', 'webcams', 'meteo', 'wind', 'precip'].forEach(id => {
         const sec = clone.querySelector(`#tab-${id}`);
         if (sec) sec.classList.toggle('hidden', id !== 'lifts');
       });
@@ -2007,14 +2124,15 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-23-6';
+    const APP_VERSION = '2026-12-24-1';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) return;
         const { version } = await res.json();
-        if (version && version !== APP_VERSION && sessionStorage.getItem('reloadedFor') !== version) {
-          sessionStorage.setItem('reloadedFor', version);   // avoid reload loops
+        const reloadKey = IS_SARAH ? 'reloadedFor-sarah' : 'reloadedFor';
+        if (version && version !== APP_VERSION && sessionStorage.getItem(reloadKey) !== version) {
+          sessionStorage.setItem(reloadKey, version);   // avoid reload loops
           location.replace(location.pathname + '?v=' + encodeURIComponent(version));
         }
       } catch (_) { /* offline: keep running the current version */ }
@@ -2057,6 +2175,14 @@ jobs:
       checkForAppUpdate();
       initPullToRefresh();
       buildForecastPlayer('combo');
+      if (FEATURES.wind) {
+        const nav = document.getElementById('nav-wind');
+        nav.classList.remove('hidden');
+        nav.classList.add('flex');
+        document.getElementById('bottomNavGrid').classList.replace('grid-cols-4', 'grid-cols-5');
+        buildForecastPlayer('wind');
+        loadWindData();
+      }
       const vLabel = document.getElementById('appVersionLabel');
       if (vLabel) vLabel.textContent = APP_VERSION;
       document.getElementById('officialLiftsLink').href = URLS.liftsSource;

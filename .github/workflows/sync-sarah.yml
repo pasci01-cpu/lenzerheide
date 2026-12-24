@@ -1,0 +1,25 @@
+name: Sync lenzerheide-sarah copy
+# Safety net: keeps lenzerheide-sarah/ identical to the root app whenever the root app changes.
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'version.json', 'manifest.webmanifest', 'icons/**', 'lenzerheide-sarah/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: sync-sarah
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/sync-sarah.sh
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add lenzerheide-sarah
+          git commit -m "Sync lenzerheide-sarah with root app" || exit 0
+          git pull --rebase -q
+          git push
