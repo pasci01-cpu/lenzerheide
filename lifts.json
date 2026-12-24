@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-23T19:35:45.345Z",
+  "updated": "2026-12-24T13:12:19.557Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "23.12.2026 20:33",
+  "sourceUpdatedAt": "24.12.2026 14:11",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -23,7 +23,7 @@
       "name": "Cumascheals",
       "status": "closed",
       "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -63,7 +63,7 @@
       "name": "Gertrud",
       "status": "closed",
       "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -223,7 +223,7 @@
       "name": "Weisshorn Speed",
       "status": "closed",
       "stateLabel": "Ausser Betrieb",
-      "hours": null,
+      "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
