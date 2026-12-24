@@ -581,10 +581,11 @@
       combo: { el: 'comboPlayer', title: 'Wolken & Niederschlag', base: 'meteomap1e_aerial.jpg',
                baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);',
                pastHours: 6, futureHours: 33, radarLabel: true,
-               regional: { levels: [128, 256, 512], def: 256, baseStyle: 'opacity: 0.75;' },
+               regional: { levels: [128, 256, 512], def: 256, baseStyle: 'opacity: 0.75;',
+                          cloudBaseStyle: 'filter: brightness(0.5) saturate(1.35) contrast(1.15);' },
                layers: [
                  { dir: 'CLCT1', label: 'Wolken', style: 'filter: drop-shadow(0 0 2px rgba(15,23,42,0.55)) brightness(0.97); opacity: 0.85;',
-                   regionalStyle: 'filter: grayscale(1) brightness(0.62) contrast(1.15); opacity: 0.6;' },
+                   regionalStyle: 'filter: brightness(1.2) drop-shadow(0 0 1.5px rgba(15,23,42,0.7)); opacity: 0.95;', darkBase: true },
                  { dir: 'PREC1', label: 'Niederschlag', emptyNote: 'Kein Niederschlag', regionalStyle: 'opacity: 0.8;' }
                ] }
     };
@@ -1895,6 +1896,7 @@
       img.classList.toggle('hidden', st.hidden[i]);
       const rimg = document.getElementById(`${key}-rframe-${i}`);
       if (rimg) rimg.classList.toggle('hidden', st.hidden[i]);
+      updateRegionalBase(key);
       if (st.hidden[i] && playerLayers(key)[i].emptyNote) document.getElementById(`${key}-note`).classList.add('hidden');
       styleLayerToggle(key, i);
       showPlayerFrame(key);
@@ -1945,10 +1947,19 @@
         const img = document.getElementById(`${key}-rframe-${i}`);
         if (img) img.style.cssText = (l.regionalStyle || l.style || '') + crop;
       });
+      updateRegionalBase(key);
       const lv = cfg.regional.levels;
       document.getElementById(`${key}-zoom-in`).disabled = st.zd === lv[0];
       document.getElementById(`${key}-zoom-out`).disabled = st.zd === lv[lv.length - 1];
       if (key === 'wind') loadWindLocal(v, st.zd);
+    }
+
+    // Darker map while a "darkBase" layer (clouds) is visible, so white clouds stand out against clear sky.
+    function updateRegionalBase(key) {
+      const cfg = FORECAST_PLAYERS[key], st = playerState[key], base = document.getElementById(`${key}-rbase`);
+      if (!cfg.regional || !base) return;
+      const dark = cfg.regional.cloudBaseStyle && playerLayers(key).some((l, i) => l.darkBase && !st.hidden[i]);
+      base.style.cssText = dark ? cfg.regional.cloudBaseStyle : (cfg.regional.baseStyle || '');
     }
 
     function zoomRegional(key, dir) {
@@ -2291,7 +2302,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-24-3';
+    const APP_VERSION = '2026-12-24-4';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
