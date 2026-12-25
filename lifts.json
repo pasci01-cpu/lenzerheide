@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-24T19:32:07.747Z",
+  "updated": "2026-12-25T13:00:29.244Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "24.12.2026 20:30",
+  "sourceUpdatedAt": "25.12.2026 14:00",
   "lifts": [
     {
       "name": "Crappa Grossa",
       "status": "closed",
       "stateLabel": "Ausser Betrieb",
-      "hours": "08:45-16:00",
+      "hours": null,
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -21,8 +21,8 @@
     },
     {
       "name": "Cumascheals",
-      "status": "closed",
-      "stateLabel": "Ausser Betrieb",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -63,7 +63,7 @@
       "name": "Gertrud",
       "status": "closed",
       "stateLabel": "Ausser Betrieb",
-      "hours": "08:40-16:00",
+      "hours": null,
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -165,8 +165,8 @@
     },
     {
       "name": "Scalottas",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Wetterbedingt geschlossen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -223,7 +223,7 @@
       "name": "Weisshorn Speed",
       "status": "closed",
       "stateLabel": "Ausser Betrieb",
-      "hours": "08:40-16:00",
+      "hours": null,
       "lastUp": null,
       "resort": "Lenzerheide"
     },
