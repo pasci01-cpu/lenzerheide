@@ -260,7 +260,7 @@
     </section>
 
     <!-- =========================================================
-         TAB 2: WEBCAMS (8 Lenzerheide cams)
+         TAB 2: WEBCAMS (9 Lenzerheide cams)
          ========================================================= -->
     <section id="tab-webcams" class="hidden space-y-3.5">
       <div class="flex items-center justify-between">
@@ -779,6 +779,18 @@
         directImgUrl: 'https://backend.roundshot.com/cams/180/medium',
         fullImgUrl: 'https://backend.roundshot.com/cams/180/default',
         storage: 'https://storage4.roundshot.com/541151ad734342.21140197'
+      },
+      {
+        id: 'rolandarena',
+        camId: '181',
+        name: 'Roland Arena',
+        elevation: "1'400 m",
+        location: 'Tal • Lantsch/Lenz',
+        roundshotUrl: 'https://biathlonarena.roundshot.com/',
+        lat: 46.6926, lon: 9.5579, alt: 1400,
+        directImgUrl: 'https://backend.roundshot.com/cams/181/medium',
+        fullImgUrl: 'https://backend.roundshot.com/cams/181/default',
+        storage: 'https://storage4.roundshot.com/5421625b91dc77.83333402'
       }
     ];
 
@@ -1672,7 +1684,6 @@
         }
       }
 
-      const width = 560;
       const height = 218;
       const codes = (hourly.weather_code || []).slice(startIdx, startIdx + 24);
       const isDay = (hourly.is_day || []).slice(startIdx, startIdx + 24);
@@ -1680,44 +1691,72 @@
       const maxT = Math.max(...temps) + 3;
       const rangeT = Math.max(4, maxT - minT);
 
+      // Hourly intervals from 08:00 to 18:00, every 2 hours during off-peak hours (always keeping the first hour).
+      const hours = times.map(t => (t ? parseInt(t.split('T')[1].slice(0, 2), 10) : 0));
+      const tickIndices = hours
+        .map((h, i) => ((i === 0 || (h >= 8 && h <= 18) || h % 2 === 0) ? i : -1))
+        .filter(i => i >= 0);
+
+      const padX = 32;
+      const slotW = 64;
+      const tickX = new Map(tickIndices.map((idx, pos) => [idx, padX + pos * slotW]));
+
+      const xForIndex = (idx) => {
+        if (tickX.has(idx)) return tickX.get(idx);
+        let prevPos = 0;
+        while (prevPos + 1 < tickIndices.length && tickIndices[prevPos + 1] < idx) prevPos++;
+        const prevIdx = tickIndices[prevPos];
+        const prevX = padX + prevPos * slotW;
+        if (prevPos + 1 < tickIndices.length) {
+          const nextIdx = tickIndices[prevPos + 1];
+          return prevX + ((idx - prevIdx) / (nextIdx - prevIdx)) * slotW;
+        }
+        return prevX + ((idx - prevIdx) / 2) * slotW;
+      };
+
+      const width = Math.ceil(xForIndex(temps.length - 1) + padX);
+
       const points = temps.map((t, idx) => {
-        const x = 24 + (idx / (temps.length - 1)) * (width - 48);
+        const x = xForIndex(idx);
         const y = 158 - ((t - minT) / rangeT) * 78;
         return { x, y, t: Math.round(t), time: times[idx] };
       });
 
       const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
       const barsSvg = precips.map((pr, idx) => {
-        const x = 24 + (idx / (temps.length - 1)) * (width - 48) - 6;
+        const x = points[idx].x - 6;
         const barH = Math.min(38, pr * 14);
         return barH > 0
           ? `<rect x="${x.toFixed(1)}" y="${(191 - barH).toFixed(1)}" width="12" height="${barH.toFixed(1)}" fill="#2563eb" opacity="0.55" rx="2" />`
           : '';
       }).join('');
 
-      const labelsSvg = points.map((p, i) => [p, i]).filter(([, i]) => i % 4 === 0).map(([p, i]) => {
+      const labelsSvg = tickIndices.map((i, pos) => {
+        const p = points[i];
         const hh = p.time ? p.time.split('T')[1].slice(0, 5) : '';
-        // Icon for the 4-hour block starting here: the most significant weather in that block
-        const block = codes.slice(i, i + 4).filter(c => c != null);
+        // Icon covers the interval until the next tick (1h from 08:00–18:00, 2h during off-peak hours)
+        const nextIdx = pos + 1 < tickIndices.length ? tickIndices[pos + 1] : temps.length;
+        const block = codes.slice(i, nextIdx).filter(c => c != null);
         const code = block.length ? Math.max(...block) : null;
-        const day = isDay[Math.min(i + 2, isDay.length - 1)];
+        const day = isDay[i];
         return `
-          ${code != null ? weatherIconSvg(code, day !== 0, p.x, 29, 1.45) : ''}
+          ${code != null ? weatherIconSvg(code, day !== 0, p.x, 29, 1.35) : ''}
           <line x1="${p.x.toFixed(1)}" y1="54" x2="${p.x.toFixed(1)}" y2="191" stroke="rgba(255,255,255,0.35)" stroke-width="1" />
           <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#ffffff" stroke="#dc2626" stroke-width="2" />
-          <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#b91c1c">${p.t}°</text>
-          <text x="${p.x.toFixed(1)}" y="213" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">${hh}</text>
+          <text x="${p.x.toFixed(1)}" y="${(p.y - 10).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="800" fill="#b91c1c">${p.t}°</text>
+          <text x="${p.x.toFixed(1)}" y="213" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">${hh}</text>
         `;
       }).join('');
 
       container.innerHTML = `
-        <svg viewBox="0 0 ${width} ${height}" class="w-[560px] h-[218px] block">
+        <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" class="block" style="width:${width}px;height:${height}px">
           ${WX_DEFS}
           ${barsSvg}
           <path d="${pathD}" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" />
           ${labelsSvg}
         </svg>
       `;
+      container.scrollLeft = 0;
     }
 
     function render5DayForecast() {
@@ -2302,7 +2341,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-24-4';
+    const APP_VERSION = '2026-12-27-2';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
