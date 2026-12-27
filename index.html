@@ -689,7 +689,7 @@
       combo: { el: 'comboPlayer', title: 'Wolken & Niederschlag', base: 'meteomap1e_aerial.jpg',
                baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);',
                pastHours: 6, futureHours: 33, radarLabel: true,
-               regional: { levels: [128, 256, 512], def: 256, baseStyle: 'opacity: 0.75;',
+               regional: { levels: [128, 256, 512], def: 128, baseStyle: 'opacity: 0.75;',
                           cloudBaseStyle: 'filter: brightness(0.5) saturate(1.35) contrast(1.15);' },
                layers: [
                  { dir: 'CLCT1', label: 'Wolken', style: 'filter: drop-shadow(0 0 2px rgba(15,23,42,0.55)) brightness(0.97); opacity: 0.85;',
@@ -3272,7 +3272,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-27-6';
+    const APP_VERSION = '2026-12-27-7';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
