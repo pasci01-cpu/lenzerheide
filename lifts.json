@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-26T17:47:13.182Z",
+  "updated": "2026-12-27T12:38:07.841Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "26.12.2026 18:46",
+  "sourceUpdatedAt": "27.12.2026 13:36",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -61,8 +61,8 @@
     },
     {
       "name": "Gertrud",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Technisch geschlossen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -151,8 +151,8 @@
       "name": "Rothorn 1. Sektion",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": "08:30-22:00",
-      "lastUp": null,
+      "hours": "08:30-16:30",
+      "lastUp": "16:00",
       "resort": "Lenzerheide"
     },
     {
