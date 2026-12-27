@@ -689,12 +689,23 @@
       combo: { el: 'comboPlayer', title: 'Wolken & Niederschlag', base: 'meteomap1e_aerial.jpg',
                baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);',
                pastHours: 6, futureHours: 33, radarLabel: true,
-               regional: { levels: [64, 128, 256, 512], def: 128, baseStyle: 'opacity: 0.75;',
-                          cloudBaseStyle: 'filter: brightness(0.5) saturate(1.35) contrast(1.15);' },
+               regional: { levels: [64, 128, 256, 512], def: 64, baseStyle: 'opacity: 0.75;',
+                          cloudBaseStyle: 'filter: brightness(0.54) saturate(1.3) contrast(1.1);' },
                layers: [
                  { dir: 'CLCT1', label: 'Wolken', style: 'filter: drop-shadow(0 0 2px rgba(15,23,42,0.55)) brightness(0.97); opacity: 0.85;',
-                   regionalStyle: 'filter: brightness(1.2) drop-shadow(0 0 1.5px rgba(15,23,42,0.7)); opacity: 0.95;', darkBase: true },
-                 { dir: 'PREC1', label: 'Niederschlag', emptyNote: 'Kein Niederschlag', regionalStyle: 'opacity: 0.8;' }
+                   regionalStyles: {
+                     64: 'filter: blur(4.5px) brightness(1.18) contrast(1.06); opacity: 0.9;',
+                     128: 'filter: blur(2.5px) brightness(1.15) contrast(1.05); opacity: 0.92;',
+                     256: 'filter: blur(1px) brightness(1.12); opacity: 0.92;',
+                     512: 'filter: brightness(1.1); opacity: 0.9;'
+                   }, darkBase: true },
+                 { dir: 'PREC1', label: 'Niederschlag', emptyNote: 'Kein Niederschlag',
+                   regionalStyles: {
+                     64: 'filter: blur(2.5px) saturate(1.15); opacity: 0.82;',
+                     128: 'filter: blur(1.5px) saturate(1.1); opacity: 0.82;',
+                     256: 'filter: blur(0.6px); opacity: 0.82;',
+                     512: 'opacity: 0.82;'
+                   } }
                ] }
     };
     FORECAST_PLAYERS.wind = { el: 'windPlayer', title: 'Wind', dir: 'FF_10M1', base: 'meteomap1e_aerial.jpg',
@@ -2777,7 +2788,7 @@
               <img id="${key}-rbase" alt="" class="absolute inset-0 w-full h-full select-none" style="${cfg.regional.baseStyle}" draggable="false" />
               ${cfg.arrows ? `<canvas id="${key}-cells" class="absolute inset-0 w-full h-full"></canvas>
               <canvas id="${key}-particles" class="absolute inset-0 w-full h-full"></canvas>`
-              : playerLayers(key).map((l, i) => `<img id="${key}-rframe-${i}" alt="" class="absolute max-w-none select-none" style="${l.regionalStyle || l.style || ''}" draggable="false" />`).join('')}
+              : playerLayers(key).map((l, i) => `<div id="${key}-rlayer-${i}" class="absolute -inset-2 pointer-events-none"><div class="absolute inset-2"><img id="${key}-rframe-${i}" alt="" class="absolute max-w-none select-none" draggable="false" /></div></div>`).join('')}
               <img id="${key}-rlabels" alt="" class="absolute inset-0 w-full h-full select-none" draggable="false" />
             </div>
             <div id="${key}-zoom" class="hidden absolute right-2 bottom-6 flex flex-col rounded-lg overflow-hidden shadow-md border border-zinc-300 bg-white">
@@ -2989,8 +3000,8 @@
       st.hidden[i] = !st.hidden[i];
       const img = document.getElementById(`${key}-frame-${i}`);
       img.classList.toggle('hidden', st.hidden[i]);
-      const rimg = document.getElementById(`${key}-rframe-${i}`);
-      if (rimg) rimg.classList.toggle('hidden', st.hidden[i]);
+      const rlayer = document.getElementById(`${key}-rlayer-${i}`) || document.getElementById(`${key}-rframe-${i}`);
+      if (rlayer) rlayer.classList.toggle('hidden', st.hidden[i]);
       updateRegionalBase(key);
       if (st.hidden[i] && playerLayers(key)[i].emptyNote) document.getElementById(`${key}-note`).classList.add('hidden');
       styleLayerToggle(key, i);
@@ -3040,7 +3051,14 @@
       const crop = frameCropStyle(v);
       playerLayers(key).forEach((l, i) => {
         const img = document.getElementById(`${key}-rframe-${i}`);
-        if (img) img.style.cssText = (l.regionalStyle || l.style || '') + crop;
+        const wrap = document.getElementById(`${key}-rlayer-${i}`);
+        const layerStyle = (l.regionalStyles && l.regionalStyles[st.zd]) || l.regionalStyle || l.style || '';
+        if (wrap) {
+          wrap.style.cssText = layerStyle;
+          if (img) img.style.cssText = crop;
+        } else if (img) {
+          img.style.cssText = layerStyle + crop;
+        }
       });
       updateRegionalBase(key);
       const lv = cfg.regional.levels;
@@ -3399,7 +3417,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-27-9';
+    const APP_VERSION = '2026-12-27-10';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
