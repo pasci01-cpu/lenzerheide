@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-27T13:05:04.828Z",
+  "updated": "2026-12-27T18:14:53.082Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "27.12.2026 14:04",
+  "sourceUpdatedAt": "27.12.2026 19:09",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -61,8 +61,8 @@
     },
     {
       "name": "Gertrud",
-      "status": "closed",
-      "stateLabel": "Technisch geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
