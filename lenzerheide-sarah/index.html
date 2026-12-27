@@ -940,8 +940,9 @@
     let loipenAreaFilter = 'all';
     let onlyOpenLoipen = false;
     let selectedLoipeId = null;
-    const LOIPEN_ZOOMS = [1, 1.45, 2.1, 2.8];
-    let loipenZoomIdx = 1;
+    const LOIPEN_ZOOM_MIN = 1, LOIPEN_ZOOM_MAX = 4.5, LOIPEN_ZOOM_DEFAULT = 1.45;
+    let loipenZoom = LOIPEN_ZOOM_DEFAULT;
+    let loipenPinch = null;
     let loipenMapInitialized = false;
 
     let liftsState = [...INITIAL_LIFTS];
@@ -1699,7 +1700,8 @@
         renderLoipen();
         if (!loipenMapInitialized) {
           loipenMapInitialized = true;
-          requestAnimationFrame(() => applyLoipenMapZoom(760, 520));
+          initLoipenMapGestures();
+          requestAnimationFrame(() => applyLoipenMapZoom(loipenZoom, null, null, 760, 520));
         }
       }
     }
@@ -1834,24 +1836,65 @@
       }
     }
 
-    function applyLoipenMapZoom(focusCx = null, focusCy = null) {
+    function initLoipenMapGestures() {
+      const sc = document.getElementById('loipenMapScroller');
+      if (!sc || sc.dataset.gestures) return;
+      sc.dataset.gestures = '1';
+      const rel = (x, y) => { const r = sc.getBoundingClientRect(); return [x - r.left, y - r.top]; };
+      const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+      sc.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          loipenPinch = { d: dist(e.touches), z: loipenZoom };
+        }
+      }, { passive: false });
+
+      sc.addEventListener('touchmove', e => {
+        if (!loipenPinch || e.touches.length !== 2) return;
+        e.preventDefault();
+        const [cx, cy] = rel(
+          (e.touches[0].clientX + e.touches[1].clientX) / 2,
+          (e.touches[0].clientY + e.touches[1].clientY) / 2
+        );
+        applyLoipenMapZoom(loipenPinch.z * dist(e.touches) / loipenPinch.d, cx, cy);
+      }, { passive: false });
+
+      sc.addEventListener('touchend', e => {
+        if (e.touches.length < 2 && loipenPinch) loipenPinch = null;
+      });
+      sc.addEventListener('touchcancel', () => { loipenPinch = null; });
+      ['gesturestart', 'gesturechange'].forEach(n => sc.addEventListener(n, e => e.preventDefault()));
+      sc.addEventListener('wheel', e => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        const [cx, cy] = rel(e.clientX, e.clientY);
+        applyLoipenMapZoom(loipenZoom * Math.exp(-e.deltaY * 0.01), cx, cy);
+      }, { passive: false });
+    }
+
+    // Zoom to z keeping viewport point (vpX, vpY) fixed, or centering on panorama point (mapX, mapY).
+    function applyLoipenMapZoom(z, vpX = null, vpY = null, mapX = null, mapY = null) {
       const scroller = document.getElementById('loipenMapScroller');
       const stage = document.getElementById('loipenMapStage');
       if (!scroller || !stage) return;
       const baseH = Math.max(260, scroller.clientHeight || 270);
       const ratio = 2048 / 984;
-      const zoom = LOIPEN_ZOOMS[loipenZoomIdx];
-      const prevW = stage.offsetWidth || (baseH * ratio);
-      const prevH = stage.offsetHeight || baseH;
-      const cxRatio = focusCx != null ? focusCx / 2048 : (scroller.scrollLeft + scroller.clientWidth / 2) / prevW;
-      const cyRatio = focusCy != null ? focusCy / 984 : (scroller.scrollTop + scroller.clientHeight / 2) / prevH;
+      const clampedZ = Math.max(LOIPEN_ZOOM_MIN, Math.min(LOIPEN_ZOOM_MAX, z));
+      const prevW = stage.offsetWidth || (baseH * ratio * loipenZoom);
+      const prevH = stage.offsetHeight || (baseH * loipenZoom);
+      const anchorX = vpX != null ? vpX : scroller.clientWidth / 2;
+      const anchorY = vpY != null ? vpY : scroller.clientHeight / 2;
+      const rx = mapX != null ? mapX / 2048 : (scroller.scrollLeft + anchorX) / prevW;
+      const ry = mapY != null ? mapY / 984 : (scroller.scrollTop + anchorY) / prevH;
 
-      const newH = Math.round(baseH * zoom);
+      loipenZoom = clampedZ;
+      const newH = Math.round(baseH * loipenZoom);
       const newW = Math.round(newH * ratio);
       stage.style.width = `${newW}px`;
       stage.style.height = `${newH}px`;
-      scroller.scrollLeft = Math.max(0, Math.round(cxRatio * newW - scroller.clientWidth / 2));
-      scroller.scrollTop = Math.max(0, Math.round(cyRatio * newH - scroller.clientHeight / 2));
+      scroller.scrollLeft = Math.max(0, Math.round(rx * newW - anchorX));
+      scroller.scrollTop = Math.max(0, Math.round(ry * newH - anchorY));
     }
 
     function centerLoipenMapOn(cx, cy) {
@@ -1868,17 +1911,14 @@
     }
 
     function zoomLoipenMap(delta) {
-      const next = Math.max(0, Math.min(LOIPEN_ZOOMS.length - 1, loipenZoomIdx + delta));
-      if (next === loipenZoomIdx) return;
-      loipenZoomIdx = next;
+      const factor = delta > 0 ? 1.45 : 1 / 1.45;
       const sel = loipenState.find(x => x.id === selectedLoipeId);
-      applyLoipenMapZoom(sel ? sel.cx : null, sel ? sel.cy : null);
+      applyLoipenMapZoom(loipenZoom * factor, null, null, sel ? sel.cx : null, sel ? sel.cy : null);
     }
 
     function resetLoipenMap() {
-      loipenZoomIdx = 1;
       selectedLoipeId = null;
-      applyLoipenMapZoom(760, 520);
+      applyLoipenMapZoom(LOIPEN_ZOOM_DEFAULT, null, null, 760, 520);
       renderLoipenMap();
       renderLoipenSelectedBar();
       renderLoipenCards();
@@ -3272,7 +3312,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-27-7';
+    const APP_VERSION = '2026-12-27-8';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
