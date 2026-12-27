@@ -212,51 +212,161 @@
   <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-3 main-scroll-area">
 
     <!-- =========================================================
-         TAB 1: LIFTS (Lenzerheide Side Only - Strictly No Arosa)
+         TAB 1: BAHNEN & LL LOIPEN (Lenzerheide Only - Default: Bahnen)
          ========================================================= -->
     <section id="tab-lifts" class="space-y-3.5">
-      <!-- KPI Summary Strip -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="glass-card rounded-2xl p-3 text-center">
-          <div class="text-[11px] font-medium text-slate-400">Anlagen Offen</div>
-          <div class="mt-0.5 text-xl font-extrabold font-mono text-emerald-400">
-            <span id="kpiOpenCount">14</span><span class="text-xs text-slate-400 font-normal">/<span id="kpiTotalCount">18</span></span>
+      <!-- Mode Switch: Bahnen (Default) | LL Loipen -->
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-white/10">
+        <button id="modeBtn-lifts" onclick="setSportMode('lifts')" aria-pressed="true" class="py-2 px-3 rounded-xl text-xs font-bold transition bg-sky-500 text-slate-950 shadow-sm">
+          Bahnen
+        </button>
+        <button id="modeBtn-loipen" onclick="setSportMode('loipen')" aria-pressed="false" class="py-2 px-3 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white">
+          LL Loipen
+        </button>
+      </div>
+
+      <!-- BAHNEN VIEW -->
+      <div id="liftsView" class="space-y-3.5">
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Anlagen Offen</div>
+            <div class="mt-0.5 text-xl font-extrabold font-mono text-emerald-400">
+              <span id="kpiOpenCount">14</span><span class="text-xs text-slate-400 font-normal">/<span id="kpiTotalCount">18</span></span>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Betriebszeit</div>
+            <div class="mt-0.5 text-sm font-bold text-white leading-7">08:30–16:30</div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Stand</div>
+            <div id="kpiUpdatedTime" class="mt-0.5 text-sm font-bold font-mono text-sky-300 leading-7">--:--</div>
           </div>
         </div>
-        <div class="glass-card rounded-2xl p-3 text-center">
-          <div class="text-[11px] font-medium text-slate-400">Betriebszeit</div>
-          <div class="mt-0.5 text-sm font-bold text-white leading-7">08:30–16:30</div>
+
+        <!-- Filter Pills + Source Link -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="liftFilters">
+            <button data-filter="all" onclick="setLiftFilter('all')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0">
+              Alle (18)
+            </button>
+            <button data-filter="open" onclick="setLiftFilter('open')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+              Offen
+            </button>
+            <button data-filter="east" onclick="setLiftFilter('east')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+              Ost (Rothorn)
+            </button>
+            <button data-filter="west" onclick="setLiftFilter('west')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+              West (Stätz)
+            </button>
+          </div>
         </div>
-        <div class="glass-card rounded-2xl p-3 text-center">
-          <div class="text-[11px] font-medium text-slate-400">Stand</div>
-          <div id="kpiUpdatedTime" class="mt-0.5 text-sm font-bold font-mono text-sky-300 leading-7">--:--</div>
-        </div>
+
+        <!-- Lift Cards List -->
+        <div id="liftsContainer" class="space-y-2.5"></div>
+        <p class="text-center pt-1 pb-2">
+          <a id="officialLiftsLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-sky-300">Quelle: Wintersportbericht arosalenzerheide.swiss ↗</a>
+          <span class="block mt-1 text-[10px] text-slate-600">App-Version <span id="appVersionLabel"></span></span>
+        </p>
       </div>
 
-      <!-- Filter Pills + Source Link -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="liftFilters">
-          <button data-filter="all" onclick="setLiftFilter('all')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0">
-            Alle (18)
+      <!-- LL LOIPEN VIEW -->
+      <div id="loipenView" class="hidden space-y-3.5">
+        <!-- Loipen KPI Strip -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Loipen Offen</div>
+            <div class="mt-0.5 text-xl font-extrabold font-mono text-emerald-400">
+              <span id="loipenOpenCount">–</span><span class="text-xs text-slate-400 font-normal">/<span id="loipenTotalCount">15</span></span>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Offene km</div>
+            <div class="mt-0.5 text-sm font-bold font-mono text-sky-300 leading-7">
+              <span id="loipenOpenKm">–</span><span class="text-[11px] text-slate-400 font-normal">/<span id="loipenTotalKm">56.5</span></span>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Nachtloipe</div>
+            <div id="loipenNightStatus" class="mt-0.5 text-sm font-bold text-slate-300 leading-7">–</div>
+          </div>
+        </div>
+
+        <!-- Interactive Langlauf Panorama Map with Live Trail Status Overlay -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-white/10">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Loipenkarte • Live</span>
+              <h2 class="text-sm font-bold text-white">Langlauf Lenzerheide</h2>
+            </div>
+            <a id="officialLoipenMapLink" href="https://apps.lenzerheide.swiss/maps/langlauf/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition shrink-0">
+              Karte ↗
+            </a>
+          </div>
+
+          <div class="relative w-full h-[270px] sm:h-[310px] bg-slate-950">
+            <div id="loipenMapScroller" class="w-full h-full overflow-auto no-scrollbar" style="touch-action: pan-x pan-y;">
+              <div id="loipenMapStage" class="relative select-none" style="width: 780px; height: 375px;">
+                <img
+                  src="https://apps.lenzerheide.swiss/maps/assets/langlauf-panorama.jpg"
+                  alt="Langlauf Panorama Lenzerheide"
+                  class="block w-full h-full select-none pointer-events-none"
+                  draggable="false"
+                  loading="lazy"
+                />
+                <svg id="loipenMapSvg" viewBox="0 0 2048 984" class="absolute inset-0 w-full h-full"></svg>
+              </div>
+            </div>
+            <div class="absolute right-2.5 bottom-2.5 flex items-center gap-1.5">
+              <button onclick="zoomLoipenMap(-1)" aria-label="Herauszoomen" class="w-8 h-8 rounded-lg bg-slate-950/85 border border-white/15 text-white text-base font-bold active:scale-95">−</button>
+              <button onclick="zoomLoipenMap(1)" aria-label="Hineinzoomen" class="w-8 h-8 rounded-lg bg-slate-950/85 border border-white/15 text-white text-base font-bold active:scale-95">+</button>
+              <button onclick="resetLoipenMap()" aria-label="Ansicht zurücksetzen" class="px-2 h-8 rounded-lg bg-slate-950/85 border border-white/15 text-slate-200 text-xs font-bold active:scale-95">↺</button>
+            </div>
+          </div>
+
+          <!-- Selected Trail Quick Info Bar -->
+          <div id="loipenSelectedBar" class="hidden px-3.5 py-2.5 bg-slate-950/90 border-t border-white/10"></div>
+
+          <!-- Map Legend -->
+          <div class="px-3.5 py-2 bg-slate-950/60 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Offen</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Teilweise</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Zu</span>
+            </div>
+            <span class="text-[10px] text-slate-400">Loipe antippen für Details</span>
+          </div>
+        </div>
+
+        <!-- Loipen Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="loipenFilters">
+          <button data-lfilter="all" onclick="setLoipenFilter('all')" class="loipen-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0">
+            Alle (15)
           </button>
-          <button data-filter="open" onclick="setLiftFilter('open')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+          <button data-lfilter="open" onclick="setLoipenFilter('open')" class="loipen-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
             Offen
           </button>
-          <button data-filter="east" onclick="setLiftFilter('east')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
-            Ost (Rothorn)
+          <button data-lfilter="lantsch" onclick="setLoipenFilter('lantsch')" class="loipen-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Lantsch / Arena
           </button>
-          <button data-filter="west" onclick="setLiftFilter('west')" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
-            West (Stätz)
+          <button data-lfilter="lenzerheide" onclick="setLoipenFilter('lenzerheide')" class="loipen-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Lenzerheide
+          </button>
+          <button data-lfilter="parpan" onclick="setLoipenFilter('parpan')" class="loipen-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Parpan
+          </button>
+          <button data-lfilter="night" onclick="setLoipenFilter('night')" class="loipen-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Nachtloipe
           </button>
         </div>
-      </div>
 
-      <!-- Lift Cards List -->
-      <div id="liftsContainer" class="space-y-2.5"></div>
-      <p class="text-center pt-1 pb-2">
-        <a id="officialLiftsLink" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-sky-300">Quelle: Wintersportbericht arosalenzerheide.swiss ↗</a>
-        <span class="block mt-1 text-[10px] text-slate-600">App-Version <span id="appVersionLabel"></span></span>
-      </p>
+        <!-- Loipen Cards List -->
+        <div id="loipenContainer" class="space-y-2.5"></div>
+        <p class="text-center pt-1 pb-2">
+          <a href="https://apps.lenzerheide.swiss/maps/langlauf/" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-sky-300">Quelle: Langlaufkarte apps.lenzerheide.swiss ↗</a>
+        </p>
+      </div>
     </section>
 
     <!-- =========================================================
@@ -566,6 +676,7 @@
       liftsSource: 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#lifts',
       // Cloudflare Worker (source in cloudflare-worker/), passes apps.lenzerheide.swiss through with CORS
       liftsWorker: 'https://lenzerheide-lifts.pasci01.workers.dev/lifts',
+      loipenMap: 'https://apps.lenzerheide.swiss/maps/langlauf/',
       webcamsSource: 'https://arosalenzerheide.swiss/de/Lenzerheide/Aktuell/Webcams',
       roundshotBase: 'https://lenzerheide.roundshot.com/',
       meteoDaily: 'https://search.ch/meteo/lenzerheide-lai',
@@ -794,6 +905,48 @@
       }
     ];
 
+    // Cross-country trails (LL Loipen) for Lenzerheide: geometry from apps.lenzerheide.swiss/maps/api/map.php
+    // in the 2048x984 panorama coordinate space, linked to infosnow classic/skating facility IDs.
+    const LOIPEN_META = [
+      {"id":"13349-13348","name":"Roland Arena Lantsch/Lenz","area":"lantsch","classicId":13349,"skatingId":13348,"lengthM":1500,"difficulty":"leicht","lighted":true,"slug":"602580821052","cx":292,"cy":695,"d":"M260,443L274,443L280,429L286,424L308,423L310,419L304,412L305,406L258,407L239,393L217,402L202,423L229,426L245,442L260,443M273,443L293,449L307,448L305,445L282,445L275,440M438,829L454,816L460,800L450,803L448,816L441,818M398,760L385,753L357,750M357,750L357,750M357,750L347,748L330,738L318,737L241,748L152,750L130,758L118,764L115,769L145,816L152,839L172,848L212,845L306,827L342,835L378,855L409,858L426,853L434,846L443,820L436,818M436,818L435,818M435,818L412,808L385,785L387,775L406,769L398,760M240,839L247,834L244,828L182,769L172,766L140,772L140,776L191,837L206,843L225,842M241,389L259,403L307,402L313,421L305,429L287,428L277,445L271,448L245,446L228,430L199,426L199,420L213,399L241,389M226,846L200,846L187,839L137,779L136,770L143,766L171,761L184,766L248,826L250,837L241,843M400,757L386,750L349,745L333,734L319,733L227,745L147,747L116,761L110,769L141,819L148,842L160,849L179,852L209,850L307,831L340,838L378,859L403,863L422,859L434,852L447,820L444,816L429,812L414,805L389,783L392,777L410,771L409,765L400,757"},
+      {"id":"11927-11803","name":"FIS Loipe Bual / Nachtloipe","area":"lantsch","classicId":11927,"skatingId":11803,"lengthM":5000,"difficulty":"schwer","lighted":true,"slug":"680091926001","cx":253,"cy":599,"d":"M260,443L274,443L280,429L286,424L308,423L310,419L304,412L305,406L258,407L239,393L217,402L202,423L229,426L245,442L260,443M273,443L293,449L307,448L305,445L282,445L275,440M438,829L454,816L460,800L450,803L448,816L441,818M398,760L385,753L357,750M357,750L357,750M357,750L347,748L330,738L318,737L241,748L152,750L130,758L118,764L115,769L145,816L152,839L172,848L212,845L306,827L342,835L378,855L409,858L426,853L434,846L443,820L436,818M436,818L435,818M435,818L412,808L385,785L387,775L406,769L398,760M240,839L247,834L244,828L182,769L172,766L140,772L140,776L191,837L206,843L225,842M151,751L139,750L126,745L116,736L115,729L119,723L129,718L178,705L175,700L153,705L138,705L130,701L129,696L133,692L160,684L159,681L140,684L101,700L52,699L82,709L101,708L114,704L123,708L124,713L121,718L106,722L97,743L101,756L117,775M217,402L221,389L241,360L264,358L269,354L272,346L270,338L263,333L239,334L219,325L224,318L235,313L254,316L272,314L324,297L353,298L354,303L352,305L317,309L283,324L278,334L281,343L290,348L313,347L314,355L286,358L265,368L249,369L237,385L239,393M235,444L249,451L275,451L281,447L289,432L311,431L323,415L350,403L350,396L341,392L262,400L245,387L252,377L269,376L289,366L360,361L371,357L375,352L376,343L372,335L364,330L293,340L286,336L289,329L306,321L358,311L362,304L359,293L348,288L324,289L265,307L230,306L213,317L210,324L214,332L241,342L260,341L264,346L259,351L241,350L235,355L214,384L206,406L195,420L194,425L197,430L227,434L235,444M107,776L92,754L90,742L100,720L105,716L118,714L119,711L112,709L97,714L76,713L50,704L47,700L48,696L60,693L94,696L147,677L164,679L166,683L163,688L133,697L147,701L163,698L200,683L216,680L225,683L228,687L227,693L222,698L195,708L130,722L122,727L121,732L129,739L143,743L241,740L288,734L352,715L370,714L376,718L376,723L363,740L395,749L414,766L413,774L394,782L419,803L446,812L451,817L451,822L438,853L429,860L408,867L384,866L335,841L309,835L288,837L209,854L172,856L146,846L137,819L107,776"},
+      {"id":"3844-3845","name":"Bual Lantsch/Lenz","area":"lantsch","classicId":3844,"skatingId":3845,"lengthM":5000,"difficulty":"mittel","lighted":false,"slug":"148691881567","cx":216,"cy":499,"d":"M151,751L139,750L126,745L116,736L115,729L119,723L129,718L178,705L175,700L153,705L138,705L130,701L129,696L133,692L160,684L159,681L140,684L101,700L52,699L82,709L101,708L114,704L123,708L124,713L121,718L106,722L97,743L101,756L117,775M217,402L221,389L241,360L264,358L269,354L272,346L270,338L263,333L239,334L219,325L224,318L235,313L254,316L272,314L324,297L353,298L354,303L352,305L317,309L283,324L278,334L281,343L290,348L313,347L314,355L286,358L265,368L249,369L237,385L239,393M233,335L238,348L236,361M362,270L370,273L370,285L359,291L347,292M302,401L328,396L344,396L347,399L344,403L319,412L314,421M313,257L287,243L243,243L212,252L193,262L179,260L159,265L126,259L118,263L113,272L116,275L145,276L158,288L167,290L201,286L235,273L259,273L264,268L266,258L275,253L309,256L352,269L377,269L381,287L374,299L367,307L348,309M233,335L238,348L236,361M307,342L316,344L319,350L317,358L308,361M241,389L249,374L266,372L285,363L359,357L369,353L372,344L363,334L293,344L285,342L282,336L285,327L298,320L327,311L355,308L358,304L356,296L349,292L326,292L271,310L253,312L235,309L223,314L216,321L216,328L238,337L261,336L266,340L267,347L261,354L240,355L217,386L213,399M311,734L354,718L368,717L372,722L359,739L363,745L372,747M103,720L95,737L94,747L113,777M94,711L101,715L101,723M151,747L137,746L126,741L118,733L119,726L131,720L206,701L222,694L225,686L210,683L160,702L132,701L131,697L135,693L163,684L161,679L151,679L104,697L83,699L57,695L50,698L52,703L78,711L99,711L114,706L121,709L120,716L107,718L102,722M174,709L180,707L181,702L178,698L172,698M161,686L180,677L180,675L146,667L133,669M159,679L167,675L140,669L104,670L103,676L74,679L49,676L46,673L50,670L79,671L87,666L107,669"},
+      {"id":"3846-3847","name":"Golfplatz Lantsch/Lenz","area":"lantsch","classicId":3846,"skatingId":3847,"lengthM":4500,"difficulty":"leicht","lighted":false,"slug":"919768174893","cx":393,"cy":605,"d":"M430,467L439,465L446,446L452,442L491,449L492,452L487,454L476,447L451,451L448,462L458,466M40,917L57,912L112,883L181,870L221,847L294,832L314,831L334,836L384,861L403,863L416,861L436,849L447,822L446,817L441,814L446,812L446,802L462,796L463,802L457,818L442,830M451,798L457,784L472,780M471,791L466,794L463,802M204,428L228,430L245,446L273,447L280,439L307,441L312,447L310,452L304,454L273,447M304,441L343,438L385,460L417,467L438,469L459,466L486,467L496,471L518,469L523,472L526,486L532,494L529,497L520,491L478,481L420,503L403,502L391,496L388,488L379,485L380,480L339,438"},
+      {"id":"3848-3849","name":"Golfplatz-Lenzerheide","area":"lenzerheide","classicId":3848,"skatingId":3849,"lengthM":2000,"difficulty":"mittel","lighted":false,"slug":"715236418502","cx":624,"cy":505,"d":"M531,496L528,505L550,513L571,512L604,501L612,504L618,503L632,510L670,494L681,497L686,508L695,514L709,513L736,504M606,502L596,499L589,505"},
+      {"id":"3828-3829","name":"Lenzerheide - Valbella - Lenzerheide","area":"lenzerheide","classicId":3828,"skatingId":3829,"lengthM":5000,"difficulty":"leicht","lighted":false,"slug":"283457230439","cx":1025,"cy":526,"d":"M1087,523L1089,542L1103,557L1100,562L1061,570L1016,570M1017,589L1017,584L1005,579L1007,573L1057,555L1069,538L1084,527L1088,521L1085,501L1067,492L1055,479L1013,465L998,464L975,468L940,485L913,489L893,497L870,495"},
+      {"id":"3826-3827","name":"Luziuswiese Lenzerheide","area":"lenzerheide","classicId":3826,"skatingId":3827,"lengthM":1500,"difficulty":"leicht","lighted":false,"slug":"281744432129","cx":803,"cy":486,"d":"M779,487L789,482L852,483L863,486L871,495L848,489L812,494L788,487L766,486L752,489L743,507L737,509L733,507L734,504L744,502L746,497M832,482L842,468L864,463L867,457L833,460L831,464L838,473"},
+      {"id":"3830-3831","name":"Rundloipe auf dem See","area":"lenzerheide","classicId":3830,"skatingId":3831,"lengthM":2000,"difficulty":"leicht","lighted":false,"slug":"721273042145","cx":1000,"cy":520,"d":"M990,485L981,487L974,494L961,537L962,545L966,551L983,558L994,557L1018,546L1044,530L1051,521L1048,513L1038,505L1013,492L990,485M976,492L959,475M1028,566L1016,547"},
+      {"id":"3834-3835","name":"Rennloipe La Pala Lenzerheide","area":"lenzerheide","classicId":3834,"skatingId":3835,"lengthM":5500,"difficulty":"schwer","lighted":false,"slug":"792938547912","cx":1009,"cy":431,"d":"M1029,471L1041,468L1063,443L1059,421L998,405L989,412L982,413L976,407L985,399L984,396L968,397L960,401L958,412L963,418L982,422L988,430L1012,430L1018,441L1029,449L1050,451L1052,453M1045,474L1042,471L1043,466"},
+      {"id":"3832-3833","name":"Valbella-Parpan-Valbella","area":"parpan","classicId":3832,"skatingId":3833,"lengthM":9000,"difficulty":"mittel","lighted":false,"slug":"200373630783","cx":1156,"cy":649,"d":"M1260,621L1262,630M1106,620L1116,626L1117,634L1084,648L1082,654L1119,646L1155,627L1202,621L1221,607L1249,610L1258,616L1259,623M1060,630L1040,627L1022,619L1012,605L1014,595M1217,673L1220,669L1213,666L1193,674L1184,673L1187,668L1209,658L1207,653L1196,650L1182,655L1174,669L1143,689L1126,687L1108,676L1114,671L1140,664L1163,648L1206,642L1233,628L1257,625L1258,621L1227,614L1215,614L1192,629L1147,639L1133,654L1077,665L1069,661L1070,650L1110,630L1112,625L1110,621L1069,629L999,633L991,631L984,621L950,617L947,614L949,604L934,603L932,600L935,597L971,589L987,591L1008,598L1013,596M1252,627L1262,631L1254,646L1235,663L1210,677L1209,681L1201,690L1272,696L1293,692L1295,695L1292,701L1306,706L1307,710L1300,719L1282,724L1283,728L1306,735L1324,732L1338,737L1353,735"},
+      {"id":"3838-3839","name":"Parpan-Mittelberg-Parpan","area":"parpan","classicId":3838,"skatingId":3839,"lengthM":7000,"difficulty":"leicht","lighted":false,"slug":"375213897899","cx":1652,"cy":807,"d":"M1785,816L1795,812L1794,805L1790,802L1761,808L1733,826L1764,816L1785,816M1424,751L1424,758L1435,768L1468,789L1522,793L1551,803L1611,816L1626,823L1635,831L1666,835L1679,830L1708,832L1733,826"},
+      {"id":"3840-3841","name":"Mittelberg-Capfeders-Mittelberg","area":"parpan","classicId":3840,"skatingId":3841,"lengthM":5000,"difficulty":"mittel","lighted":false,"slug":"494317087566","cx":1900,"cy":832,"d":"M1911,838L1941,839L1953,849L1991,849L2000,852L2008,859L2000,861L1988,851L1965,859L1954,859L1919,841L1905,837L1881,841L1879,837L1880,831L1875,826L1878,821L1877,818L1860,808L1833,800L1787,801L1780,804L1791,816L1821,809L1848,815L1869,814"},
+      {"id":"3842-3843","name":"Gruoben Parpan","area":"parpan","classicId":3842,"skatingId":3843,"lengthM":2000,"difficulty":"leicht","lighted":false,"slug":"584897155090","cx":1470,"cy":733,"d":"M1437,722L1436,728L1440,740L1434,750L1446,765L1461,774L1465,771L1459,759L1460,752L1485,736L1487,727L1493,728L1506,739L1522,742L1526,739L1511,724L1506,708L1502,706L1474,706L1472,709L1479,715L1461,721L1444,718L1432,725L1424,722"},
+      {"id":"3836-3837","name":"Triangel Parpan","area":"parpan","classicId":3836,"skatingId":3837,"lengthM":1000,"difficulty":"leicht","lighted":false,"slug":"520881149343","cx":1403,"cy":727,"d":"M1353,735L1390,737L1412,720L1415,714L1410,709L1400,709L1393,722L1365,728L1353,735M1424,751L1434,742L1435,733L1421,726L1404,726L1417,717L1423,726"},
+      {"id":"3850-3851","name":"Foppa-Lantsch/Lenz-Foppa","area":"lantsch","classicId":3850,"skatingId":3851,"lengthM":1000,"difficulty":"leicht","lighted":false,"slug":"550223693488","cx":155,"cy":422,"d":"M94,409L122,411L154,430L198,431L204,428"}
+    ];
+    const LOIPEN_LABELS = [
+      { text: 'Roland Arena', x: 280, y: 795 },
+      { text: 'Bual', x: 245, y: 268 },
+      { text: 'Golfplatz', x: 475, y: 432 },
+      { text: 'Lenzerheide', x: 755, y: 446 },
+      { text: 'Heidsee', x: 1000, y: 525 },
+      { text: 'Valbella', x: 1185, y: 575 },
+      { text: 'Parpan', x: 1410, y: 675 },
+      { text: 'Mittelberg', x: 1730, y: 775 }
+    ];
+    let loipenState = LOIPEN_META.map(m => ({
+      ...m,
+      classic: { status: 'loading', condition: null, openM: 0, totalM: m.lengthM },
+      skating: { status: 'loading', condition: null, openM: 0, totalM: m.lengthM }
+    }));
+    let sportMode = 'lifts';
+    let loipenAreaFilter = 'all';
+    let onlyOpenLoipen = false;
+    let selectedLoipeId = null;
+    const LOIPEN_ZOOMS = [1, 1.45, 2.1, 2.8];
+    let loipenZoomIdx = 1;
+    let loipenMapInitialized = false;
+
     let liftsState = [...INITIAL_LIFTS];
     // Two independent filters: sector (all / east / west) and "only open".
     // Default: west side, only open lifts.
@@ -806,6 +959,188 @@
       currentLiftSector = DEFAULT_LIFT_SECTOR;
       onlyOpenLifts = DEFAULT_ONLY_OPEN;
       renderLifts();
+    }
+
+    function renderLoipenMap() {
+      const svg = document.getElementById('loipenMapSvg');
+      if (!svg) return;
+      const COLOR = { open: '#10b981', partial: '#f59e0b', closed: '#f43f5e', loading: '#94a3b8', unknown: '#94a3b8' };
+      // Draw unselected trails first, then selected trail on top so highlight is never covered
+      const ordered = [...loipenState].sort((a, b) => (a.id === selectedLoipeId ? 1 : b.id === selectedLoipeId ? -1 : 0));
+      const trailsSvg = ordered.map(l => {
+        const info = loipeSummary(l);
+        const isSel = l.id === selectedLoipeId;
+        const matches = loipeMatchesFilter(l);
+        const col = COLOR[info.state] || COLOR.unknown;
+        const opacity = selectedLoipeId ? (isSel ? 1 : 0.35) : (matches ? 0.95 : 0.25);
+        const baseW = isSel ? 11 : 7;
+        const caseW = isSel ? 19 : 11;
+        const caseCol = isSel ? '#ffffff' : 'rgba(15,23,42,0.82)';
+        const dash = info.state === 'closed' ? ' stroke-dasharray="14 10"' : '';
+        return `
+          <g opacity="${opacity}" style="cursor:pointer" onclick="selectLoipe('${l.id}')">
+            <path d="${l.d}" fill="none" stroke="${caseCol}" stroke-width="${caseW}" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${l.d}" fill="none" stroke="${col}" stroke-width="${baseW}" stroke-linecap="round" stroke-linejoin="round"${dash} />
+            <path d="${l.d}" fill="none" stroke="transparent" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        `;
+      }).join('');
+
+      const labelsSvg = LOIPEN_LABELS.map(lb => {
+        const w = lb.text.length * 14 + 22;
+        return `
+          <g pointer-events="none" transform="translate(${lb.x},${lb.y})">
+            <rect x="${-w / 2}" y="-16" width="${w}" height="28" rx="14" fill="rgba(15,23,42,0.78)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+            <text x="0" y="4" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc" font-family="Inter,sans-serif">${lb.text}</text>
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = trailsSvg + labelsSvg;
+    }
+
+    function renderLoipenSelectedBar() {
+      const bar = document.getElementById('loipenSelectedBar');
+      if (!bar) return;
+      const l = loipenState.find(x => x.id === selectedLoipeId);
+      if (!l) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const info = loipeSummary(l);
+      const kmTxt = info.openM > 0 && info.openM < info.totalM
+        ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
+        : fmtKm(info.totalM);
+      const diffCls = l.difficulty === 'schwer' ? 'bg-slate-800 text-slate-200 border-white/20'
+        : l.difficulty === 'mittel' ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+        : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      const stylePill = (label, open, status) => open
+        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${label} ✓</span>`
+        : status === 'closed'
+        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${label} ✕</span>`
+        : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400 border border-white/10">${label} –</span>`;
+      const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-bold text-white">${l.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${diffCls}">${l.difficulty}</span>
+              ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Nachtloipe</span>' : ''}
+            </div>
+            <div class="mt-1.5 flex items-center gap-1.5 flex-wrap text-[11px] text-slate-300">
+              <span class="font-mono font-semibold text-white">${kmTxt}</span>
+              ${info.condition ? `<span class="text-slate-400">• ${info.condition}</span>` : ''}
+              ${stylePill('Klassisch', info.cOpen, l.classic.status)}
+              ${stylePill('Skating', info.sOpen, l.skating.status)}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="${deepLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">Karte ↗</a>
+            <button onclick="selectLoipe('${l.id}')" aria-label="Schliessen" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 border border-white/10 text-xs font-bold">✕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLoipenCards() {
+      const container = document.getElementById('loipenContainer');
+      if (!container) return;
+      const filtered = loipenState.filter(loipeMatchesFilter);
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
+            Keine Loipen für diesen Filter gefunden.
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = filtered.map(l => {
+        const info = loipeSummary(l);
+        const isSel = l.id === selectedLoipeId;
+        const kmTxt = info.openM > 0 && info.openM < info.totalM
+          ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
+          : fmtKm(info.totalM);
+        const diffDot = l.difficulty === 'schwer' ? 'bg-slate-200'
+          : l.difficulty === 'mittel' ? 'bg-rose-400' : 'bg-sky-400';
+        let badgeHtml;
+        if (info.state === 'open') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>`;
+        } else if (info.state === 'partial') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Teilweise</span>`;
+        } else if (info.state === 'closed') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen</span>`;
+        } else if (info.state === 'loading') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>Lädt…</span>`;
+        } else {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">–</span>`;
+        }
+        const styleTag = (lbl, open, st) => open
+          ? `<span class="text-emerald-300">${lbl} ✓</span>`
+          : st === 'closed' ? `<span class="text-rose-300/80">${lbl} ✕</span>` : `<span class="text-slate-500">${lbl} –</span>`;
+        const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
+        return `
+          <div onclick="selectLoipe('${l.id}', true)" class="glass-card rounded-2xl p-3.5 cursor-pointer transition ${isSel ? 'ring-1 ring-sky-400 border-sky-400/60 bg-sky-500/10' : 'hover:border-white/20'}">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${diffDot} shrink-0" title="Schwierigkeit: ${l.difficulty}"></span>
+                  <h3 class="text-sm font-bold text-white truncate">${l.name}</h3>
+                  ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Nacht</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5">
+                  <span class="font-mono text-slate-200 font-semibold">${kmTxt}</span>
+                  ${info.condition ? `<span>• ${info.condition}</span>` : ''}
+                  <span>• ${styleTag('Klass.', info.cOpen, l.classic.status)} / ${styleTag('Skat.', info.sOpen, l.skating.status)}</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${badgeHtml}
+                <a href="${deepLink}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Auf Karte öffnen" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-white/10 text-xs font-bold">↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLoipen() {
+      const summaries = loipenState.map(l => ({ l, info: loipeSummary(l) }));
+      const openTrails = summaries.filter(x => x.info.state === 'open' || x.info.state === 'partial').length;
+      const totalM = summaries.reduce((s, x) => s + x.info.totalM, 0);
+      const openM = summaries.reduce((s, x) => s + x.info.openM, 0);
+      const anyLoading = summaries.every(x => x.info.state === 'loading');
+      const nightOpen = summaries.some(x => x.l.lighted && (x.info.state === 'open' || x.info.state === 'partial'));
+      const nightKnown = summaries.some(x => x.l.lighted && x.info.state !== 'loading' && x.info.state !== 'unknown');
+
+      const openEl = document.getElementById('loipenOpenCount');
+      const totalEl = document.getElementById('loipenTotalCount');
+      const openKmEl = document.getElementById('loipenOpenKm');
+      const totalKmEl = document.getElementById('loipenTotalKm');
+      const nightEl = document.getElementById('loipenNightStatus');
+      if (openEl) openEl.textContent = anyLoading ? '–' : String(openTrails);
+      if (totalEl) totalEl.textContent = String(loipenState.length);
+      if (openKmEl) openKmEl.textContent = anyLoading ? '–' : (openM / 1000).toFixed(1);
+      if (totalKmEl) totalKmEl.textContent = (totalM / 1000).toFixed(1);
+      if (nightEl) {
+        if (!nightKnown) {
+          nightEl.textContent = '–';
+          nightEl.className = 'mt-0.5 text-sm font-bold text-slate-300 leading-7';
+        } else if (nightOpen) {
+          nightEl.textContent = 'Offen';
+          nightEl.className = 'mt-0.5 text-sm font-bold text-emerald-400 leading-7';
+        } else {
+          nightEl.textContent = 'Zu';
+          nightEl.className = 'mt-0.5 text-sm font-bold text-rose-400 leading-7';
+        }
+      }
+
+      updateLoipenFilterPills();
+      renderLoipenMap();
+      renderLoipenSelectedBar();
+      renderLoipenCards();
     }
 
     // =========================================================================
@@ -867,6 +1202,188 @@
         if (filter === 'all') onlyOpenLifts = false;
       }
       renderLifts();
+    }
+
+    function renderLoipenMap() {
+      const svg = document.getElementById('loipenMapSvg');
+      if (!svg) return;
+      const COLOR = { open: '#10b981', partial: '#f59e0b', closed: '#f43f5e', loading: '#94a3b8', unknown: '#94a3b8' };
+      // Draw unselected trails first, then selected trail on top so highlight is never covered
+      const ordered = [...loipenState].sort((a, b) => (a.id === selectedLoipeId ? 1 : b.id === selectedLoipeId ? -1 : 0));
+      const trailsSvg = ordered.map(l => {
+        const info = loipeSummary(l);
+        const isSel = l.id === selectedLoipeId;
+        const matches = loipeMatchesFilter(l);
+        const col = COLOR[info.state] || COLOR.unknown;
+        const opacity = selectedLoipeId ? (isSel ? 1 : 0.35) : (matches ? 0.95 : 0.25);
+        const baseW = isSel ? 11 : 7;
+        const caseW = isSel ? 19 : 11;
+        const caseCol = isSel ? '#ffffff' : 'rgba(15,23,42,0.82)';
+        const dash = info.state === 'closed' ? ' stroke-dasharray="14 10"' : '';
+        return `
+          <g opacity="${opacity}" style="cursor:pointer" onclick="selectLoipe('${l.id}')">
+            <path d="${l.d}" fill="none" stroke="${caseCol}" stroke-width="${caseW}" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${l.d}" fill="none" stroke="${col}" stroke-width="${baseW}" stroke-linecap="round" stroke-linejoin="round"${dash} />
+            <path d="${l.d}" fill="none" stroke="transparent" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        `;
+      }).join('');
+
+      const labelsSvg = LOIPEN_LABELS.map(lb => {
+        const w = lb.text.length * 14 + 22;
+        return `
+          <g pointer-events="none" transform="translate(${lb.x},${lb.y})">
+            <rect x="${-w / 2}" y="-16" width="${w}" height="28" rx="14" fill="rgba(15,23,42,0.78)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+            <text x="0" y="4" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc" font-family="Inter,sans-serif">${lb.text}</text>
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = trailsSvg + labelsSvg;
+    }
+
+    function renderLoipenSelectedBar() {
+      const bar = document.getElementById('loipenSelectedBar');
+      if (!bar) return;
+      const l = loipenState.find(x => x.id === selectedLoipeId);
+      if (!l) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const info = loipeSummary(l);
+      const kmTxt = info.openM > 0 && info.openM < info.totalM
+        ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
+        : fmtKm(info.totalM);
+      const diffCls = l.difficulty === 'schwer' ? 'bg-slate-800 text-slate-200 border-white/20'
+        : l.difficulty === 'mittel' ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+        : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      const stylePill = (label, open, status) => open
+        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${label} ✓</span>`
+        : status === 'closed'
+        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${label} ✕</span>`
+        : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400 border border-white/10">${label} –</span>`;
+      const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-bold text-white">${l.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${diffCls}">${l.difficulty}</span>
+              ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Nachtloipe</span>' : ''}
+            </div>
+            <div class="mt-1.5 flex items-center gap-1.5 flex-wrap text-[11px] text-slate-300">
+              <span class="font-mono font-semibold text-white">${kmTxt}</span>
+              ${info.condition ? `<span class="text-slate-400">• ${info.condition}</span>` : ''}
+              ${stylePill('Klassisch', info.cOpen, l.classic.status)}
+              ${stylePill('Skating', info.sOpen, l.skating.status)}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="${deepLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">Karte ↗</a>
+            <button onclick="selectLoipe('${l.id}')" aria-label="Schliessen" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 border border-white/10 text-xs font-bold">✕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLoipenCards() {
+      const container = document.getElementById('loipenContainer');
+      if (!container) return;
+      const filtered = loipenState.filter(loipeMatchesFilter);
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
+            Keine Loipen für diesen Filter gefunden.
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = filtered.map(l => {
+        const info = loipeSummary(l);
+        const isSel = l.id === selectedLoipeId;
+        const kmTxt = info.openM > 0 && info.openM < info.totalM
+          ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
+          : fmtKm(info.totalM);
+        const diffDot = l.difficulty === 'schwer' ? 'bg-slate-200'
+          : l.difficulty === 'mittel' ? 'bg-rose-400' : 'bg-sky-400';
+        let badgeHtml;
+        if (info.state === 'open') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>`;
+        } else if (info.state === 'partial') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Teilweise</span>`;
+        } else if (info.state === 'closed') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen</span>`;
+        } else if (info.state === 'loading') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>Lädt…</span>`;
+        } else {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">–</span>`;
+        }
+        const styleTag = (lbl, open, st) => open
+          ? `<span class="text-emerald-300">${lbl} ✓</span>`
+          : st === 'closed' ? `<span class="text-rose-300/80">${lbl} ✕</span>` : `<span class="text-slate-500">${lbl} –</span>`;
+        const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
+        return `
+          <div onclick="selectLoipe('${l.id}', true)" class="glass-card rounded-2xl p-3.5 cursor-pointer transition ${isSel ? 'ring-1 ring-sky-400 border-sky-400/60 bg-sky-500/10' : 'hover:border-white/20'}">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${diffDot} shrink-0" title="Schwierigkeit: ${l.difficulty}"></span>
+                  <h3 class="text-sm font-bold text-white truncate">${l.name}</h3>
+                  ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Nacht</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5">
+                  <span class="font-mono text-slate-200 font-semibold">${kmTxt}</span>
+                  ${info.condition ? `<span>• ${info.condition}</span>` : ''}
+                  <span>• ${styleTag('Klass.', info.cOpen, l.classic.status)} / ${styleTag('Skat.', info.sOpen, l.skating.status)}</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${badgeHtml}
+                <a href="${deepLink}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Auf Karte öffnen" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-white/10 text-xs font-bold">↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLoipen() {
+      const summaries = loipenState.map(l => ({ l, info: loipeSummary(l) }));
+      const openTrails = summaries.filter(x => x.info.state === 'open' || x.info.state === 'partial').length;
+      const totalM = summaries.reduce((s, x) => s + x.info.totalM, 0);
+      const openM = summaries.reduce((s, x) => s + x.info.openM, 0);
+      const anyLoading = summaries.every(x => x.info.state === 'loading');
+      const nightOpen = summaries.some(x => x.l.lighted && (x.info.state === 'open' || x.info.state === 'partial'));
+      const nightKnown = summaries.some(x => x.l.lighted && x.info.state !== 'loading' && x.info.state !== 'unknown');
+
+      const openEl = document.getElementById('loipenOpenCount');
+      const totalEl = document.getElementById('loipenTotalCount');
+      const openKmEl = document.getElementById('loipenOpenKm');
+      const totalKmEl = document.getElementById('loipenTotalKm');
+      const nightEl = document.getElementById('loipenNightStatus');
+      if (openEl) openEl.textContent = anyLoading ? '–' : String(openTrails);
+      if (totalEl) totalEl.textContent = String(loipenState.length);
+      if (openKmEl) openKmEl.textContent = anyLoading ? '–' : (openM / 1000).toFixed(1);
+      if (totalKmEl) totalKmEl.textContent = (totalM / 1000).toFixed(1);
+      if (nightEl) {
+        if (!nightKnown) {
+          nightEl.textContent = '–';
+          nightEl.className = 'mt-0.5 text-sm font-bold text-slate-300 leading-7';
+        } else if (nightOpen) {
+          nightEl.textContent = 'Offen';
+          nightEl.className = 'mt-0.5 text-sm font-bold text-emerald-400 leading-7';
+        } else {
+          nightEl.textContent = 'Zu';
+          nightEl.className = 'mt-0.5 text-sm font-bold text-rose-400 leading-7';
+        }
+      }
+
+      updateLoipenFilterPills();
+      renderLoipenMap();
+      renderLoipenSelectedBar();
+      renderLoipenCards();
     }
 
     function updateFilterPills() {
@@ -1041,8 +1558,23 @@
                 status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
                 hours: f.operationTime && f.operationTime.start ? `${f.operationTime.start}-${f.operationTime.end}` : null
               }));
+            const loipen = api.facilities
+              .filter(f => f.group === 'LOIPE' && f.resortId === 57 && f.name)
+              .map(f => ({
+                id: f.id,
+                name: f.name.trim(),
+                variant: (f.cartography && f.cartography.variant) || null,
+                status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
+                stateLabel: f.stateLabel || null,
+                condition: (f.conditionSemantic && f.conditionSemantic.label) || null,
+                lengthTotalM: f.lengthTotalM || 0,
+                lengthOpenM: f.lengthOpenM || 0,
+                difficulty: f.crossCountryDifficultyId || null,
+                lighted: Boolean(f.lighted),
+                remarks: f.statusRemarks || null
+              }));
             if (lifts.length < 20) throw new Error('Too few lifts in map API');
-            return { kind: 'json', data: { lifts } };
+            return { kind: 'json', data: { lifts, loipen } };
           }
           if (candidate.type === 'json') {
             const data = await res.json();
@@ -1099,12 +1631,18 @@
           if (!map[name]) map[name] = item;
         });
         applyLiftStatusMap(map);
+        if (Array.isArray(result.data.loipen) && result.data.loipen.length > 0) {
+          applyLoipenList(result.data.loipen);
+        } else {
+          fetchLoipenFallback(ts);
+        }
         document.getElementById('connectionBadgeText').textContent = 'Live';
         document.getElementById('connectionBadge').className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         if (manual) showToast('Live-Status aktualisiert');
         renderLifts();
         return;
       }
+      fetchLoipenFallback(ts);
 
       const fetchedHtml = result && result.kind === 'html' ? result.body : null;
 
@@ -1137,6 +1675,398 @@
       }
 
       renderLifts();
+    }
+
+    // =========================================================================
+    // 4B. LL LOIPEN (SWITCH, LIVE DATA, INTERACTIVE PANORAMA SVG MAP & LIST)
+    // =========================================================================
+    function setSportMode(mode) {
+      sportMode = mode === 'loipen' ? 'loipen' : 'lifts';
+      const liftsView = document.getElementById('liftsView');
+      const loipenView = document.getElementById('loipenView');
+      const btnLifts = document.getElementById('modeBtn-lifts');
+      const btnLoipen = document.getElementById('modeBtn-loipen');
+      if (liftsView) liftsView.classList.toggle('hidden', sportMode !== 'lifts');
+      if (loipenView) loipenView.classList.toggle('hidden', sportMode !== 'loipen');
+      const activeCls = 'py-2 px-3 rounded-xl text-xs font-bold transition bg-sky-500 text-slate-950 shadow-sm';
+      const inactiveCls = 'py-2 px-3 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white';
+      if (btnLifts) {
+        btnLifts.className = sportMode === 'lifts' ? activeCls : inactiveCls;
+        btnLifts.setAttribute('aria-pressed', sportMode === 'lifts' ? 'true' : 'false');
+      }
+      if (btnLoipen) {
+        btnLoipen.className = sportMode === 'loipen' ? activeCls : inactiveCls;
+        btnLoipen.setAttribute('aria-pressed', sportMode === 'loipen' ? 'true' : 'false');
+      }
+      if (sportMode === 'loipen') {
+        renderLoipen();
+        if (!loipenMapInitialized) {
+          loipenMapInitialized = true;
+          requestAnimationFrame(() => applyLoipenMapZoom(760, 520));
+        }
+      }
+    }
+
+    async function fetchLoipenFallback(ts) {
+      const mapApiUrl = 'https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57';
+      const STATUS = { open: 'open', closed: 'closed', preparation: 'standby' };
+      const sources = [
+        async () => {
+          const r = await fetch(`${IS_SARAH ? '../' : './'}lifts.json?t=${ts}`, { cache: 'no-store' });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const d = await r.json();
+          if (d && Array.isArray(d.loipen) && d.loipen.length) return d.loipen;
+          throw new Error('No loipen in lifts.json');
+        },
+        async () => {
+          const r = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(mapApiUrl)}`, { cache: 'no-store' });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const api = await r.json();
+          const list = (api.facilities || []).filter(f => f.group === 'LOIPE' && f.resortId === 57 && f.name).map(f => ({
+            id: f.id,
+            name: f.name.trim(),
+            variant: (f.cartography && f.cartography.variant) || null,
+            status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
+            stateLabel: f.stateLabel || null,
+            condition: (f.conditionSemantic && f.conditionSemantic.label) || null,
+            lengthTotalM: f.lengthTotalM || 0,
+            lengthOpenM: f.lengthOpenM || 0,
+            difficulty: f.crossCountryDifficultyId || null,
+            lighted: Boolean(f.lighted),
+            remarks: f.statusRemarks || null
+          }));
+          if (!list.length) throw new Error('Empty mapapi loipen');
+          return list;
+        }
+      ];
+      for (const load of sources) {
+        try {
+          const list = await load();
+          applyLoipenList(list);
+          return;
+        } catch (_) {}
+      }
+      loipenState = loipenState.map(l => ({
+        ...l,
+        classic: { ...l.classic, status: l.classic.status === 'loading' ? 'unknown' : l.classic.status },
+        skating: { ...l.skating, status: l.skating.status === 'loading' ? 'unknown' : l.skating.status }
+      }));
+      renderLoipen();
+    }
+
+    function applyLoipenList(items) {
+      const byId = new Map();
+      (items || []).forEach(it => { if (it && it.id != null) byId.set(Number(it.id), it); });
+      loipenState = LOIPEN_META.map(m => {
+        const c = byId.get(m.classicId);
+        const s = byId.get(m.skatingId);
+        return {
+          ...m,
+          classic: c
+            ? { status: c.status || 'unknown', condition: c.condition || null, openM: c.lengthOpenM || 0, totalM: c.lengthTotalM || m.lengthM }
+            : { status: 'unknown', condition: null, openM: 0, totalM: m.lengthM },
+          skating: s
+            ? { status: s.status || 'unknown', condition: s.condition || null, openM: s.lengthOpenM || 0, totalM: s.lengthTotalM || m.lengthM }
+            : { status: 'unknown', condition: null, openM: 0, totalM: m.lengthM }
+        };
+      });
+      renderLoipen();
+    }
+
+    function loipeSummary(l) {
+      const cOpen = l.classic.status === 'open';
+      const sOpen = l.skating.status === 'open';
+      const loading = l.classic.status === 'loading' && l.skating.status === 'loading';
+      const totalM = Math.max(l.lengthM, l.classic.totalM || 0, l.skating.totalM || 0);
+      const openM = Math.max(cOpen ? (l.classic.openM || 0) : 0, sOpen ? (l.skating.openM || 0) : 0);
+      let state;
+      if (loading) state = 'loading';
+      else if (cOpen && sOpen && openM >= totalM) state = 'open';
+      else if (cOpen || sOpen) state = 'partial';
+      else if (l.classic.status === 'closed' || l.skating.status === 'closed') state = 'closed';
+      else state = 'unknown';
+      const condRaw = [l.skating.condition, l.classic.condition].find(x => x && x !== 'Keine Info' && x !== 'Geschlossen');
+      return { state, cOpen, sOpen, openM, totalM, condition: condRaw || null };
+    }
+
+    function fmtKm(m) {
+      const km = m / 1000;
+      return km % 1 === 0 ? `${km.toFixed(0)} km` : `${km.toFixed(1)} km`;
+    }
+
+    function loipeMatchesFilter(l) {
+      const info = loipeSummary(l);
+      if (onlyOpenLoipen && info.state !== 'open' && info.state !== 'partial') return false;
+      if (loipenAreaFilter === 'night') return l.lighted;
+      if (loipenAreaFilter !== 'all') return l.area === loipenAreaFilter;
+      return true;
+    }
+
+    function setLoipenFilter(filter) {
+      if (filter === 'open') onlyOpenLoipen = !onlyOpenLoipen;
+      else if (filter === 'all') { loipenAreaFilter = 'all'; onlyOpenLoipen = false; }
+      else loipenAreaFilter = (loipenAreaFilter === filter) ? 'all' : filter;
+      renderLoipen();
+    }
+
+    function updateLoipenFilterPills() {
+      const ACTIVE = 'loipen-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0';
+      const INACTIVE = 'loipen-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
+      document.querySelectorAll('.loipen-pill').forEach(btn => {
+        const f = btn.dataset.lfilter;
+        const active = f === 'open' ? onlyOpenLoipen
+          : f === 'all' ? (loipenAreaFilter === 'all' && !onlyOpenLoipen)
+          : f === loipenAreaFilter;
+        btn.className = active ? ACTIVE : INACTIVE;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function selectLoipe(id, focusMap = false) {
+      selectedLoipeId = (selectedLoipeId === id && !focusMap) ? null : id;
+      renderLoipenMap();
+      renderLoipenSelectedBar();
+      renderLoipenCards();
+      if (selectedLoipeId && focusMap) {
+        const l = loipenState.find(x => x.id === selectedLoipeId);
+        if (l) {
+          centerLoipenMapOn(l.cx, l.cy);
+          const scroller = document.getElementById('loipenMapScroller');
+          if (scroller) scroller.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function applyLoipenMapZoom(focusCx = null, focusCy = null) {
+      const scroller = document.getElementById('loipenMapScroller');
+      const stage = document.getElementById('loipenMapStage');
+      if (!scroller || !stage) return;
+      const baseH = Math.max(260, scroller.clientHeight || 270);
+      const ratio = 2048 / 984;
+      const zoom = LOIPEN_ZOOMS[loipenZoomIdx];
+      const prevW = stage.offsetWidth || (baseH * ratio);
+      const prevH = stage.offsetHeight || baseH;
+      const cxRatio = focusCx != null ? focusCx / 2048 : (scroller.scrollLeft + scroller.clientWidth / 2) / prevW;
+      const cyRatio = focusCy != null ? focusCy / 984 : (scroller.scrollTop + scroller.clientHeight / 2) / prevH;
+
+      const newH = Math.round(baseH * zoom);
+      const newW = Math.round(newH * ratio);
+      stage.style.width = `${newW}px`;
+      stage.style.height = `${newH}px`;
+      scroller.scrollLeft = Math.max(0, Math.round(cxRatio * newW - scroller.clientWidth / 2));
+      scroller.scrollTop = Math.max(0, Math.round(cyRatio * newH - scroller.clientHeight / 2));
+    }
+
+    function centerLoipenMapOn(cx, cy) {
+      const scroller = document.getElementById('loipenMapScroller');
+      const stage = document.getElementById('loipenMapStage');
+      if (!scroller || !stage) return;
+      const w = stage.offsetWidth || 780;
+      const h = stage.offsetHeight || 375;
+      scroller.scrollTo({
+        left: Math.max(0, Math.round((cx / 2048) * w - scroller.clientWidth / 2)),
+        top: Math.max(0, Math.round((cy / 984) * h - scroller.clientHeight / 2)),
+        behavior: 'smooth'
+      });
+    }
+
+    function zoomLoipenMap(delta) {
+      const next = Math.max(0, Math.min(LOIPEN_ZOOMS.length - 1, loipenZoomIdx + delta));
+      if (next === loipenZoomIdx) return;
+      loipenZoomIdx = next;
+      const sel = loipenState.find(x => x.id === selectedLoipeId);
+      applyLoipenMapZoom(sel ? sel.cx : null, sel ? sel.cy : null);
+    }
+
+    function resetLoipenMap() {
+      loipenZoomIdx = 1;
+      selectedLoipeId = null;
+      applyLoipenMapZoom(760, 520);
+      renderLoipenMap();
+      renderLoipenSelectedBar();
+      renderLoipenCards();
+    }
+
+    function renderLoipenMap() {
+      const svg = document.getElementById('loipenMapSvg');
+      if (!svg) return;
+      const COLOR = { open: '#10b981', partial: '#f59e0b', closed: '#f43f5e', loading: '#94a3b8', unknown: '#94a3b8' };
+      // Draw unselected trails first, then selected trail on top so highlight is never covered
+      const ordered = [...loipenState].sort((a, b) => (a.id === selectedLoipeId ? 1 : b.id === selectedLoipeId ? -1 : 0));
+      const trailsSvg = ordered.map(l => {
+        const info = loipeSummary(l);
+        const isSel = l.id === selectedLoipeId;
+        const matches = loipeMatchesFilter(l);
+        const col = COLOR[info.state] || COLOR.unknown;
+        const opacity = selectedLoipeId ? (isSel ? 1 : 0.35) : (matches ? 0.95 : 0.25);
+        const baseW = isSel ? 11 : 7;
+        const caseW = isSel ? 19 : 11;
+        const caseCol = isSel ? '#ffffff' : 'rgba(15,23,42,0.82)';
+        const dash = info.state === 'closed' ? ' stroke-dasharray="14 10"' : '';
+        return `
+          <g opacity="${opacity}" style="cursor:pointer" onclick="selectLoipe('${l.id}')">
+            <path d="${l.d}" fill="none" stroke="${caseCol}" stroke-width="${caseW}" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${l.d}" fill="none" stroke="${col}" stroke-width="${baseW}" stroke-linecap="round" stroke-linejoin="round"${dash} />
+            <path d="${l.d}" fill="none" stroke="transparent" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        `;
+      }).join('');
+
+      const labelsSvg = LOIPEN_LABELS.map(lb => {
+        const w = lb.text.length * 14 + 22;
+        return `
+          <g pointer-events="none" transform="translate(${lb.x},${lb.y})">
+            <rect x="${-w / 2}" y="-16" width="${w}" height="28" rx="14" fill="rgba(15,23,42,0.78)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
+            <text x="0" y="4" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc" font-family="Inter,sans-serif">${lb.text}</text>
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = trailsSvg + labelsSvg;
+    }
+
+    function renderLoipenSelectedBar() {
+      const bar = document.getElementById('loipenSelectedBar');
+      if (!bar) return;
+      const l = loipenState.find(x => x.id === selectedLoipeId);
+      if (!l) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const info = loipeSummary(l);
+      const kmTxt = info.openM > 0 && info.openM < info.totalM
+        ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
+        : fmtKm(info.totalM);
+      const diffCls = l.difficulty === 'schwer' ? 'bg-slate-800 text-slate-200 border-white/20'
+        : l.difficulty === 'mittel' ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+        : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      const stylePill = (label, open, status) => open
+        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${label} ✓</span>`
+        : status === 'closed'
+        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${label} ✕</span>`
+        : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400 border border-white/10">${label} –</span>`;
+      const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-bold text-white">${l.name}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${diffCls}">${l.difficulty}</span>
+              ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Nachtloipe</span>' : ''}
+            </div>
+            <div class="mt-1.5 flex items-center gap-1.5 flex-wrap text-[11px] text-slate-300">
+              <span class="font-mono font-semibold text-white">${kmTxt}</span>
+              ${info.condition ? `<span class="text-slate-400">• ${info.condition}</span>` : ''}
+              ${stylePill('Klassisch', info.cOpen, l.classic.status)}
+              ${stylePill('Skating', info.sOpen, l.skating.status)}
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="${deepLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">Karte ↗</a>
+            <button onclick="selectLoipe('${l.id}')" aria-label="Schliessen" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 border border-white/10 text-xs font-bold">✕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLoipenCards() {
+      const container = document.getElementById('loipenContainer');
+      if (!container) return;
+      const filtered = loipenState.filter(loipeMatchesFilter);
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
+            Keine Loipen für diesen Filter gefunden.
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = filtered.map(l => {
+        const info = loipeSummary(l);
+        const isSel = l.id === selectedLoipeId;
+        const kmTxt = info.openM > 0 && info.openM < info.totalM
+          ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
+          : fmtKm(info.totalM);
+        const diffDot = l.difficulty === 'schwer' ? 'bg-slate-200'
+          : l.difficulty === 'mittel' ? 'bg-rose-400' : 'bg-sky-400';
+        let badgeHtml;
+        if (info.state === 'open') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>`;
+        } else if (info.state === 'partial') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Teilweise</span>`;
+        } else if (info.state === 'closed') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen</span>`;
+        } else if (info.state === 'loading') {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>Lädt…</span>`;
+        } else {
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">–</span>`;
+        }
+        const styleTag = (lbl, open, st) => open
+          ? `<span class="text-emerald-300">${lbl} ✓</span>`
+          : st === 'closed' ? `<span class="text-rose-300/80">${lbl} ✕</span>` : `<span class="text-slate-500">${lbl} –</span>`;
+        const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
+        return `
+          <div onclick="selectLoipe('${l.id}', true)" class="glass-card rounded-2xl p-3.5 cursor-pointer transition ${isSel ? 'ring-1 ring-sky-400 border-sky-400/60 bg-sky-500/10' : 'hover:border-white/20'}">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full ${diffDot} shrink-0" title="Schwierigkeit: ${l.difficulty}"></span>
+                  <h3 class="text-sm font-bold text-white truncate">${l.name}</h3>
+                  ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Nacht</span>' : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5">
+                  <span class="font-mono text-slate-200 font-semibold">${kmTxt}</span>
+                  ${info.condition ? `<span>• ${info.condition}</span>` : ''}
+                  <span>• ${styleTag('Klass.', info.cOpen, l.classic.status)} / ${styleTag('Skat.', info.sOpen, l.skating.status)}</span>
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${badgeHtml}
+                <a href="${deepLink}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Auf Karte öffnen" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-white/10 text-xs font-bold">↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLoipen() {
+      const summaries = loipenState.map(l => ({ l, info: loipeSummary(l) }));
+      const openTrails = summaries.filter(x => x.info.state === 'open' || x.info.state === 'partial').length;
+      const totalM = summaries.reduce((s, x) => s + x.info.totalM, 0);
+      const openM = summaries.reduce((s, x) => s + x.info.openM, 0);
+      const anyLoading = summaries.every(x => x.info.state === 'loading');
+      const nightOpen = summaries.some(x => x.l.lighted && (x.info.state === 'open' || x.info.state === 'partial'));
+      const nightKnown = summaries.some(x => x.l.lighted && x.info.state !== 'loading' && x.info.state !== 'unknown');
+
+      const openEl = document.getElementById('loipenOpenCount');
+      const totalEl = document.getElementById('loipenTotalCount');
+      const openKmEl = document.getElementById('loipenOpenKm');
+      const totalKmEl = document.getElementById('loipenTotalKm');
+      const nightEl = document.getElementById('loipenNightStatus');
+      if (openEl) openEl.textContent = anyLoading ? '–' : String(openTrails);
+      if (totalEl) totalEl.textContent = String(loipenState.length);
+      if (openKmEl) openKmEl.textContent = anyLoading ? '–' : (openM / 1000).toFixed(1);
+      if (totalKmEl) totalKmEl.textContent = (totalM / 1000).toFixed(1);
+      if (nightEl) {
+        if (!nightKnown) {
+          nightEl.textContent = '–';
+          nightEl.className = 'mt-0.5 text-sm font-bold text-slate-300 leading-7';
+        } else if (nightOpen) {
+          nightEl.textContent = 'Offen';
+          nightEl.className = 'mt-0.5 text-sm font-bold text-emerald-400 leading-7';
+        } else {
+          nightEl.textContent = 'Zu';
+          nightEl.className = 'mt-0.5 text-sm font-bold text-rose-400 leading-7';
+        }
+      }
+
+      updateLoipenFilterPills();
+      renderLoipenMap();
+      renderLoipenSelectedBar();
+      renderLoipenCards();
     }
 
     // =========================================================================
@@ -2341,7 +3271,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-27-2';
+    const APP_VERSION = '2026-12-27-3';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -2407,6 +3337,7 @@ jobs:
       document.getElementById('meteoExternalLink').href = URLS.meteoDaily;
 
       renderLifts();
+      renderLoipen();
       renderWebcams();
       initWeatherViews();
       fetchLiveLifts(false);

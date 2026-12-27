@@ -35,20 +35,37 @@ async function fromApi() {
   const STATUS = { open: 'open', closed: 'closed', preparation: 'standby' };
   const seen = new Set();
   const lifts = [];
+  const loipen = [];
   for (const f of data.facilities) {
-    if (f.group !== 'ANLAGE' || !f.name || seen.has(f.name)) continue;
-    seen.add(f.name);
-    const category = f.stateSemantic && f.stateSemantic.category;
-    lifts.push({
-      name: f.name.trim(),
-      status: STATUS[category] || 'unknown',
-      stateLabel: f.stateLabel || null,
-      hours: hoursFromApi(f),
-      lastUp: (f.operationTime && f.operationTime.lastUp) || null,
-      resort: f.resortId === 57 ? 'Lenzerheide' : f.resortId === 67 ? 'Arosa' : String(f.resortId)
-    });
+    if (f.group === 'ANLAGE' && f.name && !seen.has(f.name)) {
+      seen.add(f.name);
+      const category = f.stateSemantic && f.stateSemantic.category;
+      lifts.push({
+        name: f.name.trim(),
+        status: STATUS[category] || 'unknown',
+        stateLabel: f.stateLabel || null,
+        hours: hoursFromApi(f),
+        lastUp: (f.operationTime && f.operationTime.lastUp) || null,
+        resort: f.resortId === 57 ? 'Lenzerheide' : f.resortId === 67 ? 'Arosa' : String(f.resortId)
+      });
+    } else if (f.group === 'LOIPE' && f.resortId === 57 && f.name) {
+      const category = f.stateSemantic && f.stateSemantic.category;
+      loipen.push({
+        id: f.id,
+        name: f.name.trim(),
+        variant: (f.cartography && f.cartography.variant) || null,
+        status: STATUS[category] || 'unknown',
+        stateLabel: f.stateLabel || null,
+        condition: (f.conditionSemantic && f.conditionSemantic.label) || null,
+        lengthTotalM: f.lengthTotalM || 0,
+        lengthOpenM: f.lengthOpenM || 0,
+        difficulty: f.crossCountryDifficultyId || null,
+        lighted: Boolean(f.lighted),
+        remarks: f.statusRemarks || null
+      });
+    }
   }
-  return { lifts, source: API_URL, sourceUpdatedAt: data.updatedAt || null, stale: data.stale === true };
+  return { lifts, loipen, source: API_URL, sourceUpdatedAt: data.updatedAt || null, stale: data.stale === true };
 }
 
 async function fromPage() {
@@ -89,9 +106,17 @@ for (const [label, fn] of [['api', fromApi], ['page', fromPage]]) {
 // Keep the last good lifts.json if both sources fail.
 if (!result) throw new Error('No source delivered lift data');
 
+// Keep previous loipen if fallback page scrape had to be used.
+let prevLoipen = [];
+try {
+  const prev = JSON.parse(fs.readFileSync('lifts.json', 'utf8'));
+  if (Array.isArray(prev.loipen)) prevLoipen = prev.loipen;
+} catch (_) {}
+
 fs.writeFileSync('lifts.json', JSON.stringify({
   updated: new Date().toISOString(),
   source: result.source,
   sourceUpdatedAt: result.sourceUpdatedAt,
-  lifts: result.lifts
+  lifts: result.lifts,
+  loipen: Array.isArray(result.loipen) && result.loipen.length ? result.loipen : prevLoipen
 }, null, 2) + '\n');

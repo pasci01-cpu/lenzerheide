@@ -3,8 +3,9 @@
 // The Arosa Lenzerheide panorama map gets its data from
 //   https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67
 // That API sends no CORS header, so the browser can't call it directly. This Worker fetches it,
-// reduces it to the lifts ("ANLAGE"), caches the result for 60 s and adds a CORS header.
-// GET /lifts → { updated, source, sourceUpdatedAt, lifts: [{ name, status, stateLabel, hours, lastUp, resort }] }
+// reduces it to lifts ("ANLAGE") and cross-country trails ("LOIPE"), caches for 60 s and adds CORS.
+// GET /lifts  → { updated, source, sourceUpdatedAt, lifts: [...], loipen: [...] }
+// GET /loipen → { updated, source, sourceUpdatedAt, loipen: [...] }
 
 const API_URL = 'https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67';
 const CACHE_SECONDS = 60;
@@ -41,21 +42,37 @@ async function loadLifts() {
   if (data.ok !== true || !Array.isArray(data.facilities)) throw new Error('upstream: unexpected response');
   const seen = new Set();
   const lifts = [];
+  const loipen = [];
   for (const f of data.facilities) {
-    if (f.group !== 'ANLAGE' || !f.name || seen.has(f.name)) continue;
-    seen.add(f.name);
-    const t = f.operationTime;
-    lifts.push({
-      name: f.name.trim(),
-      status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
-      stateLabel: f.stateLabel || null,
-      hours: t && t.start && t.end ? `${t.start}-${t.end}` : null,
-      lastUp: (t && t.lastUp) || null,
-      resort: f.resortId === 57 ? 'Lenzerheide' : f.resortId === 67 ? 'Arosa' : String(f.resortId)
-    });
+    if (f.group === 'ANLAGE' && f.name && !seen.has(f.name)) {
+      seen.add(f.name);
+      const t = f.operationTime;
+      lifts.push({
+        name: f.name.trim(),
+        status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
+        stateLabel: f.stateLabel || null,
+        hours: t && t.start && t.end ? `${t.start}-${t.end}` : null,
+        lastUp: (t && t.lastUp) || null,
+        resort: f.resortId === 57 ? 'Lenzerheide' : f.resortId === 67 ? 'Arosa' : String(f.resortId)
+      });
+    } else if (f.group === 'LOIPE' && f.resortId === 57 && f.name) {
+      loipen.push({
+        id: f.id,
+        name: f.name.trim(),
+        variant: (f.cartography && f.cartography.variant) || null,
+        status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
+        stateLabel: f.stateLabel || null,
+        condition: (f.conditionSemantic && f.conditionSemantic.label) || null,
+        lengthTotalM: f.lengthTotalM || 0,
+        lengthOpenM: f.lengthOpenM || 0,
+        difficulty: f.crossCountryDifficultyId || null,
+        lighted: Boolean(f.lighted),
+        remarks: f.statusRemarks || null
+      });
+    }
   }
   if (lifts.length < 20) throw new Error(`only ${lifts.length} lifts in upstream data`);
-  return { updated: new Date().toISOString(), source: API_URL, sourceUpdatedAt: data.updatedAt || null, lifts };
+  return { updated: new Date().toISOString(), source: API_URL, sourceUpdatedAt: data.updatedAt || null, lifts, loipen };
 }
 
 export default {
@@ -63,23 +80,34 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request) });
     if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405, request);
-    if (url.pathname !== '/lifts') return json({ error: 'not found', hint: 'GET /lifts' }, 404, request);
+    if (url.pathname !== '/lifts' && url.pathname !== '/loipen') {
+      return json({ error: 'not found', hint: 'GET /lifts or /loipen' }, 404, request);
+    }
 
     // Edge cache for the reduced response (shared by all visitors)
     const cache = caches.default;
     const cacheKey = new Request(`${url.origin}/lifts`, { method: 'GET' });
+    const respond = (payload, cacheStatus) => {
+      const out = url.pathname === '/loipen'
+        ? { updated: payload.updated, source: payload.source, sourceUpdatedAt: payload.sourceUpdatedAt, loipen: payload.loipen }
+        : payload;
+      return json(out, 200, request, { 'Cache-Control': `public, max-age=${CACHE_SECONDS}`, 'X-Cache': cacheStatus });
+    };
     const hit = await cache.match(cacheKey);
     if (hit) {
-      const r = new Response(hit.body, hit);
-      Object.entries(corsHeaders(request)).forEach(([k, v]) => r.headers.set(k, v));
-      r.headers.set('X-Cache', 'HIT');
-      return r;
+      if (url.pathname === '/lifts') {
+        const r = new Response(hit.body, hit);
+        Object.entries(corsHeaders(request)).forEach(([k, v]) => r.headers.set(k, v));
+        r.headers.set('X-Cache', 'HIT');
+        return r;
+      }
+      return respond(await hit.json(), 'HIT');
     }
     try {
       const body = await loadLifts();
-      const res = json(body, 200, request, { 'Cache-Control': `public, max-age=${CACHE_SECONDS}`, 'X-Cache': 'MISS' });
-      ctx.waitUntil(cache.put(cacheKey, res.clone()));
-      return res;
+      const cached = json(body, 200, request, { 'Cache-Control': `public, max-age=${CACHE_SECONDS}`, 'X-Cache': 'MISS' });
+      ctx.waitUntil(cache.put(cacheKey, cached.clone()));
+      return url.pathname === '/lifts' ? cached : respond(body, 'MISS');
     } catch (err) {
       return json({ error: String(err.message || err) }, 502, request, { 'Cache-Control': 'no-store' });
     }
