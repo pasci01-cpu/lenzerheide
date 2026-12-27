@@ -1172,6 +1172,7 @@
       });
 
 
+      if (tabId === 'lifts') setSportMode('lifts');
       Object.keys(FORECAST_PLAYERS).forEach(k => { if (k !== tabId && playerState[k] && playerState[k].playing) togglePlayerPlayback(k); });
       if (tabId === 'wind' && playerState.wind && playerState.wind.focus === 'lenzerheide') startWindParticles();
     }
@@ -3417,7 +3418,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-27-10';
+    const APP_VERSION = '2026-12-27-11';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
