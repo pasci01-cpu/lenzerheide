@@ -2621,10 +2621,10 @@
       const maxT = Math.max(...temps) + 3;
       const rangeT = Math.max(4, maxT - minT);
 
-      // Hourly intervals from 08:00 to 18:00, every 2 hours during off-peak hours (always keeping the first hour).
+      // Hourly intervals from 07:00 to 18:00, every 2 hours during off-peak hours (always keeping the first hour).
       const hours = times.map(t => (t ? parseInt(t.split('T')[1].slice(0, 2), 10) : 0));
       const tickIndices = hours
-        .map((h, i) => ((i === 0 || (h >= 8 && h <= 18) || h % 2 === 0) ? i : -1))
+        .map((h, i) => ((i === 0 || (h >= 7 && h <= 18) || h % 2 === 0) ? i : -1))
         .filter(i => i >= 0);
 
       const padX = 32;
@@ -2686,7 +2686,10 @@
           ${labelsSvg}
         </svg>
       `;
-      container.scrollLeft = 0;
+      const idx07 = meteoState.day > 0 ? hours.indexOf(7) : -1;
+      const targetScroll = idx07 >= 0 ? Math.max(0, Math.round(xForIndex(idx07) - padX)) : 0;
+      container.scrollLeft = targetScroll;
+      requestAnimationFrame(() => { container.scrollLeft = targetScroll; });
     }
 
     function render5DayForecast() {
@@ -3271,7 +3274,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-27-3';
+    const APP_VERSION = '2026-12-27-4';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
