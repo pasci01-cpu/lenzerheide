@@ -489,19 +489,15 @@
          TAB 4: WEATHER MAP (search.ch clouds + radar/precipitation on one map)
          ========================================================= -->
     <section id="tab-precip" class="hidden space-y-3">
-      <div class="glass-card rounded-2xl p-3.5">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Wolken, Radar &amp; Prognose • search.ch</span>
-            <h2 class="text-base font-bold text-white">Wetterkarte • Lenzerheide-Lai</h2>
-          </div>
-          <a href="https://search.ch/meteo/prognosis/Lenzerheide-Lai" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition shrink-0">In Safari ↗</a>
+      <div class="glass-card rounded-2xl p-2.5">
+        <div class="flex items-center justify-between gap-2 px-1 mb-2">
+          <h2 class="text-base font-bold text-white">Lenzerheide</h2>
+          <a href="https://search.ch/meteo/prognosis/Lenzerheide-Lai" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition shrink-0">In Safari ↗</a>
         </div>
         <div id="comboPlayer"></div>
-        <div class="mt-2.5 grid grid-cols-9 text-center text-[10px] font-bold rounded-lg overflow-hidden">
-          <span class="py-1 bg-[#b9a3c4] text-zinc-900">0.2</span><span class="py-1 bg-[#4f4ff5] text-white">1</span><span class="py-1 bg-[#3fb36f] text-zinc-900">2</span><span class="py-1 bg-[#4cf04c] text-zinc-900">4</span><span class="py-1 bg-[#f5f542] text-zinc-900">6</span><span class="py-1 bg-[#fbd040] text-zinc-900">10</span><span class="py-1 bg-[#f9a23b] text-zinc-900">20</span><span class="py-1 bg-[#f44336] text-white">40</span><span class="py-1 bg-[#c446d8] text-white">60</span>
+        <div class="mt-2 grid grid-cols-9 text-center text-[10px] font-bold rounded-lg overflow-hidden">
+          <span class="py-0.5 bg-[#b9a3c4] text-zinc-900">0.2</span><span class="py-0.5 bg-[#4f4ff5] text-white">1</span><span class="py-0.5 bg-[#3fb36f] text-zinc-900">2</span><span class="py-0.5 bg-[#4cf04c] text-zinc-900">4</span><span class="py-0.5 bg-[#f5f542] text-zinc-900">6</span><span class="py-0.5 bg-[#fbd040] text-zinc-900">10</span><span class="py-0.5 bg-[#f9a23b] text-zinc-900">20</span><span class="py-0.5 bg-[#f44336] text-white">40</span><span class="py-0.5 bg-[#c446d8] text-white">60</span>
         </div>
-        <p class="mt-2 text-[11px] text-slate-400 text-center">Farbskala in mm/h • Vergangenheit = Radarbild, Zukunft = Prognose (alle 10 Minuten).</p>
       </div>
     </section>
 
@@ -2730,14 +2726,7 @@
       if (!mount || playerState[key]) return;
       mount.innerHTML = `
         <div class="rounded-xl overflow-hidden border border-white/15 bg-black shadow-xl">
-          <div class="bg-black px-3.5 pt-2.5 pb-1.5 flex items-center justify-between border-b border-white/10">
-            <span class="text-base font-bold text-white tracking-tight">${cfg.title}</span>
-            <div class="flex items-center gap-4 text-xs">
-              <button id="${key}-focus-lenzerheide" onclick="setPlayerFocus('${key}','lenzerheide')">in Lenzerheide/Lai</button>
-              <button id="${key}-focus-schweiz" onclick="setPlayerFocus('${key}','schweiz')">Schweiz</button>
-            </div>
-          </div>
-          <div class="relative w-full overflow-hidden bg-slate-200" style="aspect-ratio: 746 / 543;">
+          <div id="${key}-viewport" class="relative w-full overflow-hidden bg-slate-200" style="aspect-ratio: ${REGION_W} / ${REGION_H};">
             <div id="${key}-stage" class="absolute inset-0 transition-transform duration-500 ease-out" style="transform-origin: 70.5% 52.7%;">
               <img src="https://search.ch/meteo/images/${cfg.base}" alt="" class="absolute inset-0 w-full h-full select-none" style="${cfg.baseStyle || ''}" draggable="false" />
               ${playerLayers(key).map((l, i) => `<img id="${key}-frame-${i}" alt="${l.label || cfg.title}" class="absolute inset-0 w-full h-full select-none" style="${l.style || ''}" draggable="false" />`).join('')}
@@ -2758,20 +2747,26 @@
             <div id="${key}-pin" class="absolute pointer-events-none" style="left: 70.5%; top: 52.7%; transform: translate(-50%, -100%);">
               <svg width="16" height="23" viewBox="0 0 14 20"><path d="M7 0C3.1 0 0 3.1 0 7c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="7" r="2.4" fill="#fff"/></svg>
             </div>
-            <div id="${key}-badge" class="absolute top-2 left-1/2 -translate-x-1/2 px-3.5 py-1 bg-white text-zinc-900 text-base font-bold shadow-md pointer-events-none whitespace-nowrap">–</div>
+            <div id="${key}-badge" class="absolute top-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-md bg-white/95 text-zinc-900 text-sm font-bold shadow-md pointer-events-none whitespace-nowrap">–</div>
             <div id="${key}-note" class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 pointer-events-none px-3 py-1 rounded bg-black/70 text-[11px] text-white whitespace-nowrap"></div>
             <div class="absolute bottom-1.5 left-2 text-[9px] text-white/90 drop-shadow pointer-events-none">© search.ch, MeteoSchweiz</div>
           </div>
-          <div class="bg-white px-3 py-2 flex items-center gap-3 border-t border-zinc-200">
+          <div class="bg-white px-2.5 pt-2 pb-1.5 flex items-center gap-2.5 border-t border-zinc-200">
             <button onclick="togglePlayerPlayback('${key}')" aria-label="Abspielen / Pause" class="w-7 h-7 flex items-center justify-center text-zinc-900 hover:bg-zinc-100 rounded transition shrink-0">
               <svg id="${key}-pause" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
               <svg id="${key}-play" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"></polygon></svg>
             </button>
             <input id="${key}-slider" type="range" min="0" max="1" value="0" oninput="scrubPlayer('${key}', this.value)" class="search-ch-slider flex-1 h-5" />
           </div>
-          ${cfg.layers ? `<div class="bg-white px-3 pb-2.5 flex items-center gap-2">
-            ${cfg.layers.map((l, i) => `<button id="${key}-toggle-${i}" onclick="togglePlayerLayer('${key}', ${i})" aria-pressed="true" class="px-3 py-1 rounded-full text-xs font-bold border transition">${l.label}</button>`).join('')}
-          </div>` : ''}
+          <div class="bg-white px-2.5 pb-2 flex items-center justify-between gap-1.5 flex-wrap">
+            ${cfg.layers ? `<div class="flex items-center gap-1.5">
+              ${cfg.layers.map((l, i) => `<button id="${key}-toggle-${i}" onclick="togglePlayerLayer('${key}', ${i})" aria-pressed="true" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition">${l.label}</button>`).join('')}
+            </div>` : '<div></div>'}
+            <div class="inline-flex items-center p-0.5 rounded-full bg-zinc-100 border border-zinc-200">
+              <button id="${key}-focus-lenzerheide" onclick="setPlayerFocus('${key}','lenzerheide')">Lenzerheide</button>
+              <button id="${key}-focus-schweiz" onclick="setPlayerFocus('${key}','schweiz')">Schweiz</button>
+            </div>
+          </div>
         </div>`;
 
       const nowFrame = Math.floor(Date.now() / 600000) * 600;
@@ -2857,7 +2852,7 @@
       const on = !playerState[key].hidden[i];
       const btn = document.getElementById(`${key}-toggle-${i}`);
       btn.setAttribute('aria-pressed', String(on));
-      btn.className = 'px-3 py-1 rounded-full text-xs font-bold border transition ' +
+      btn.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold border transition ' +
         (on ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-500 border-zinc-300');
     }
 
@@ -2884,9 +2879,9 @@
     let windData = null;       // Switzerland overview (20 x 15 arrows)
     let windLocalData = null;  // region around Lenzerheide (model grid, 28 x 20 cells)
 
-    // Regional maps like search.ch: static map around the Swiss LV03 centre of Lenzerheide/Lai, 583 x 426 px,
+    // Regional maps like search.ch: static map around the Swiss LV03 centre of Lenzerheide/Lai, 583 x 560 px,
     // zd = metres per pixel (32 ≈ 19 km wide … 512 ≈ 300 km wide).
-    const REGION_CENTER = { x: 761760, y: 177233 }, REGION_W = 583, REGION_H = 426;
+    const REGION_CENTER = { x: 761760, y: 177233 }, REGION_W = 583, REGION_H = 560;
     function lv03ToWgs(y, x) {   // swisstopo approximation, good to a few metres
       const yy = (y - 600000) / 1e6, xx = (x - 200000) / 1e6;
       const lon = 2.6779094 + 4.728982 * yy + 0.791484 * yy * xx + 0.1306 * yy * xx * xx - 0.0436 * yy ** 3;
@@ -3097,8 +3092,10 @@
       const local = document.getElementById(`${key}-local`);
       const pin = document.getElementById(`${key}-pin`);
       if (local) {
-        // "in Lenzerheide/Lai" = detailed search.ch regional map with zoom (like the original), "Schweiz" = overview.
+        // "Lenzerheide" = detailed search.ch regional map with zoom (taller 583x560), "Schweiz" = overview (746x543).
         const isLocal = focusMode === 'lenzerheide';
+        const vp = document.getElementById(`${key}-viewport`);
+        if (vp) vp.style.aspectRatio = isLocal ? `${REGION_W} / ${REGION_H}` : '746 / 543';
         local.classList.toggle('hidden', !isLocal);
         document.getElementById(`${key}-zoom`).classList.toggle('hidden', !isLocal);
         stage.classList.toggle('invisible', isLocal);
@@ -3107,8 +3104,8 @@
         pin.style.top = isLocal ? '50%' : '52.7%';
         if (isLocal && key === 'wind') startWindParticles();
       } else if (stage) stage.style.transform = focusMode === 'lenzerheide' ? 'scale(2.2)' : 'scale(1)';
-      const on = 'pb-1 font-semibold text-white border-b-2 border-[#dc2626] transition';
-      const off = 'pb-1 font-medium text-[#60a5fa] hover:text-white border-b-2 border-transparent transition';
+      const on = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-900 text-white shadow-sm transition';
+      const off = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-zinc-600 hover:text-zinc-900 transition';
       document.getElementById(`${key}-focus-lenzerheide`).className = focusMode === 'lenzerheide' ? on : off;
       document.getElementById(`${key}-focus-schweiz`).className = focusMode === 'schweiz' ? on : off;
     }
@@ -3275,7 +3272,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-27-5';
+    const APP_VERSION = '2026-12-27-6';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
