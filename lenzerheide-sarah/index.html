@@ -689,7 +689,7 @@
       combo: { el: 'comboPlayer', title: 'Wolken & Niederschlag', base: 'meteomap1e_aerial.jpg',
                baseStyle: 'filter: brightness(0.62) saturate(1.5) contrast(1.15);',
                pastHours: 6, futureHours: 33, radarLabel: true,
-               regional: { levels: [128, 256, 512], def: 128, baseStyle: 'opacity: 0.75;',
+               regional: { levels: [64, 128, 256, 512], def: 128, baseStyle: 'opacity: 0.75;',
                           cloudBaseStyle: 'filter: brightness(0.5) saturate(1.35) contrast(1.15);' },
                layers: [
                  { dir: 'CLCT1', label: 'Wolken', style: 'filter: drop-shadow(0 0 2px rgba(15,23,42,0.55)) brightness(0.97); opacity: 0.85;',
@@ -2766,7 +2766,7 @@
       if (!mount || playerState[key]) return;
       mount.innerHTML = `
         <div class="rounded-xl overflow-hidden border border-white/15 bg-black shadow-xl">
-          <div id="${key}-viewport" class="relative w-full overflow-hidden bg-slate-200" style="aspect-ratio: ${REGION_W} / ${REGION_H};">
+          <div id="${key}-viewport" class="relative w-full overflow-hidden bg-slate-200" style="aspect-ratio: ${REGION_W} / ${REGION_H}; touch-action: pan-y;">
             <div id="${key}-stage" class="absolute inset-0 transition-transform duration-500 ease-out" style="transform-origin: 70.5% 52.7%;">
               <img src="https://search.ch/meteo/images/${cfg.base}" alt="" class="absolute inset-0 w-full h-full select-none" style="${cfg.baseStyle || ''}" draggable="false" />
               ${playerLayers(key).map((l, i) => `<img id="${key}-frame-${i}" alt="${l.label || cfg.title}" class="absolute inset-0 w-full h-full select-none" style="${l.style || ''}" draggable="false" />`).join('')}
@@ -2829,8 +2829,95 @@
       });
       if (cfg.regional) { playerState[key].zd = cfg.regional.def; applyRegional(key); }
       if (cfg.layers) cfg.layers.forEach((_, i) => styleLayerToggle(key, i));
+      initForecastPinch(key);
       setPlayerFocus(key, 'lenzerheide');
       showPlayerFrame(key);
+    }
+
+    // Two-finger pinch-to-zoom (and trackpad pinch) on Wetterkarte & Wind maps:
+    // live CSS scale feedback while pinching, stepping cleanly across regional zoom levels and Schweiz overview.
+    function initForecastPinch(key) {
+      const vp = document.getElementById(`${key}-viewport`);
+      const cfg = FORECAST_PLAYERS[key];
+      if (!vp || !cfg || !cfg.regional || vp.dataset.pinch) return;
+      vp.dataset.pinch = '1';
+      let startD = 0, lastWheelAt = 0;
+      const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      const activeEl = () => playerState[key] && playerState[key].focus === 'lenzerheide'
+        ? document.getElementById(`${key}-local`)
+        : document.getElementById(`${key}-stage`);
+      const setPreview = (s) => {
+        const el = activeEl();
+        if (!el) return;
+        el.style.transformOrigin = '50% 50%';
+        el.style.transition = s === 1 ? 'transform 160ms ease-out' : 'none';
+        el.style.transform = `scale(${s.toFixed(3)})`;
+      };
+      const stepZoom = (dir) => {
+        const st = playerState[key];
+        if (!st) return false;
+        const lv = cfg.regional.levels;
+        if (st.focus === 'schweiz') {
+          if (dir < 0) {
+            st.zd = lv[lv.length - 1];
+            applyRegional(key);
+            setPlayerFocus(key, 'lenzerheide');
+            return true;
+          }
+          return false;
+        }
+        const idx = lv.indexOf(st.zd);
+        if (dir < 0 && idx > 0) {
+          zoomRegional(key, -1);
+          return true;
+        }
+        if (dir > 0) {
+          if (idx < lv.length - 1) {
+            zoomRegional(key, 1);
+            return true;
+          }
+          setPlayerFocus(key, 'schweiz');
+          return true;
+        }
+        return false;
+      };
+
+      vp.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          startD = dist(e.touches);
+        }
+      }, { passive: false });
+
+      vp.addEventListener('touchmove', e => {
+        if (!startD || e.touches.length !== 2) return;
+        e.preventDefault();
+        const curD = dist(e.touches);
+        const ratio = curD / startD;
+        if (ratio >= 1.28) {
+          setPreview(1);
+          if (stepZoom(-1)) startD = curD;
+        } else if (ratio <= 0.78) {
+          setPreview(1);
+          if (stepZoom(1)) startD = curD;
+        } else {
+          setPreview(Math.max(0.75, Math.min(1.32, ratio)));
+        }
+      }, { passive: false });
+
+      const finish = () => { if (startD) { startD = 0; setPreview(1); } };
+      vp.addEventListener('touchend', e => { if (e.touches.length < 2) finish(); });
+      vp.addEventListener('touchcancel', finish);
+      ['gesturestart', 'gesturechange'].forEach(n => vp.addEventListener(n, e => e.preventDefault()));
+
+      vp.addEventListener('wheel', e => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        const now = Date.now();
+        if (now - lastWheelAt < 280 || Math.abs(e.deltaY) < 4) return;
+        lastWheelAt = now;
+        stepZoom(e.deltaY > 0 ? 1 : -1);
+      }, { passive: false });
     }
 
     function showPlayerFrame(key) {
@@ -3312,7 +3399,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-27-8';
+    const APP_VERSION = '2026-12-27-9';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
