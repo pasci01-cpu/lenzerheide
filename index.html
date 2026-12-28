@@ -432,18 +432,6 @@
 
           <!-- Selected Piste Quick Info Bar -->
           <div id="pistenSelectedBar" class="hidden px-3.5 py-2.5 bg-slate-950/90 border-t border-white/10"></div>
-
-          <!-- Map Legend -->
-          <div class="px-3.5 py-2 bg-slate-950/60 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
-            <div class="flex items-center gap-2.5">
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Blau</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Rot</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-950 ring-1 ring-white/70"></span>Schwarz</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>Route</span>
-              <span class="inline-flex items-center gap-1 text-slate-400"><span class="w-3 border-t-2 border-dashed border-slate-400"></span>Zu</span>
-            </div>
-            <span class="text-[10px] text-slate-400">2 Finger = Zoom</span>
-          </div>
         </div>
 
         <!-- Pisten Filter Pills -->
@@ -3822,7 +3810,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-28-5';
+    const APP_VERSION = '2026-12-28-6';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
