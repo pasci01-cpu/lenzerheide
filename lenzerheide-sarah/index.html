@@ -175,7 +175,7 @@
 <body class="flex flex-col min-h-screen select-none">
 
   <!-- Sticky Top App Header -->
-  <header class="glass-header sticky top-0 z-40 safe-top px-4 pb-3">
+  <header class="glass-header sticky top-0 z-40 safe-top px-4 pb-2.5">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <!-- App logo (same artwork as the home screen icon) -->
@@ -206,16 +206,9 @@
         </button>
       </div>
     </div>
-  </header>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-3 main-scroll-area">
-
-    <!-- =========================================================
-         TAB 1: BAHNEN & LL LOIPEN (Lenzerheide Only - Default: Bahnen)
-         ========================================================= -->
-    <section id="tab-lifts" class="space-y-3.5">
-      <!-- Mode Switch: Bahnen (Default) | Pisten | LL Loipen -->
+    <!-- Sticky Mode Switch (Tab 1 only): Bahnen (Default) | Pisten | LL Loipen -->
+    <div id="sportModeBar" class="max-w-lg mx-auto mt-2.5">
       <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-white/10">
         <button id="modeBtn-lifts" onclick="setSportMode('lifts')" aria-pressed="true" class="py-2 px-2 rounded-xl text-xs font-bold transition bg-sky-500 text-slate-950 shadow-sm">
           Bahnen
@@ -227,6 +220,16 @@
           LL Loipen
         </button>
       </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-3 main-scroll-area">
+
+    <!-- =========================================================
+         TAB 1: BAHNEN, PISTEN & LL LOIPEN (Default: Bahnen)
+         ========================================================= -->
+    <section id="tab-lifts" class="space-y-3.5">
 
       <!-- BAHNEN VIEW -->
       <div id="liftsView" class="space-y-3.5">
@@ -1314,6 +1317,8 @@
       });
 
 
+      const modeBar = document.getElementById('sportModeBar');
+      if (modeBar) modeBar.classList.toggle('hidden', tabId !== 'lifts');
       if (tabId === 'lifts') setSportMode('lifts');
       Object.keys(FORECAST_PLAYERS).forEach(k => { if (k !== tabId && playerState[k] && playerState[k].playing) togglePlayerPlayback(k); });
       if (tabId === 'wind' && playerState.wind && playerState.wind.focus === 'lenzerheide') startWindParticles();
@@ -1664,7 +1669,9 @@
     // 4B. LL LOIPEN (SWITCH, LIVE DATA, INTERACTIVE PANORAMA SVG MAP & LIST)
     // =========================================================================
     function setSportMode(mode) {
+      const changed = sportMode !== ((mode === 'loipen' || mode === 'pisten') ? mode : 'lifts');
       sportMode = (mode === 'loipen' || mode === 'pisten') ? mode : 'lifts';
+      if (changed) window.scrollTo({ top: 0 });
       ['lifts', 'pisten', 'loipen'].forEach(m => {
         const view = document.getElementById(`${m}View`);
         const btn = document.getElementById(`modeBtn-${m}`);
@@ -3902,7 +3909,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-28-11';
+    const APP_VERSION = '2026-12-28-12';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
