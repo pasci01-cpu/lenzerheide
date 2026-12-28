@@ -445,14 +445,8 @@
           <button data-pfilter="open" onclick="setPistenFilter('open')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
             Offen
           </button>
-          <button data-pfilter="blue" onclick="setPistenFilter('blue')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
-            Blau
-          </button>
-          <button data-pfilter="red" onclick="setPistenFilter('red')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
-            Rot
-          </button>
-          <button data-pfilter="black" onclick="setPistenFilter('black')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
-            Schwarz
+          <button data-pfilter="closed" onclick="setPistenFilter('closed')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Geschlossen
           </button>
         </div>
 
@@ -2141,28 +2135,29 @@
 
     function pisteMatchesFilter(p) {
       if (!pistenIncludeArosa && p.r !== 'l') return false;
-      if (onlyOpenPisten && p.status !== 'open') return false;
-      if (pistenCatFilter !== 'all' && p.cat !== pistenCatFilter) return false;
+      if (pistenCatFilter === 'open') return p.status === 'open';
+      if (pistenCatFilter === 'closed') return p.status === 'closed';
       return true;
     }
 
     function setPistenFilter(filter) {
-      if (filter === 'open') onlyOpenPisten = !onlyOpenPisten;
-      else if (filter === 'all') { pistenCatFilter = 'all'; onlyOpenPisten = false; }
-      else pistenCatFilter = (pistenCatFilter === filter) ? 'all' : filter;
+      pistenCatFilter = (filter === 'open' || filter === 'closed') ? filter : 'all';
       renderPisten();
     }
 
     function updatePistenFilterPills() {
       const ACTIVE = 'pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0';
       const INACTIVE = 'pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
-      const total = pistenInScope().length;
+      const scope = pistenInScope();
+      const openCount = scope.filter(p => p.status === 'open').length;
+      const closedCount = scope.filter(p => p.status === 'closed').length;
+      const loaded = !scope.every(p => p.status === 'loading');
       document.querySelectorAll('.pisten-pill').forEach(btn => {
         const f = btn.dataset.pfilter;
-        if (f === 'all') btn.textContent = `Alle (${total})`;
-        const active = f === 'open' ? onlyOpenPisten
-          : f === 'all' ? (pistenCatFilter === 'all' && !onlyOpenPisten)
-          : f === pistenCatFilter;
+        if (f === 'all') btn.textContent = `Alle (${scope.length})`;
+        else if (f === 'open') btn.textContent = loaded ? `Offen (${openCount})` : 'Offen';
+        else if (f === 'closed') btn.textContent = loaded ? `Geschlossen (${closedCount})` : 'Geschlossen';
+        const active = f === pistenCatFilter;
         btn.className = active ? ACTIVE : INACTIVE;
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
@@ -3953,7 +3948,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-28-14';
+    const APP_VERSION = '2026-12-28-15';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
