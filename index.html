@@ -413,7 +413,7 @@
             </div>
           </div>
 
-          <div class="relative w-full h-[340px] sm:h-[390px] bg-slate-950">
+          <div class="relative w-full h-[430px] sm:h-[460px] bg-slate-950">
             <div id="pistenMapScroller" class="w-full h-full overflow-auto no-scrollbar" style="touch-action: pan-x pan-y;">
               <div id="pistenMapStage" class="relative select-none" style="width: 780px; height: 402px;">
                 <img
@@ -1218,7 +1218,7 @@
     let onlyOpenPisten = false;
     let selectedPisteId = null;
     let selectedLiftIdx = null;
-    const PISTEN_ZOOM_MIN = 1, PISTEN_ZOOM_MAX = 6.0, PISTEN_ZOOM_DEFAULT = 2.0;
+    const PISTEN_ZOOM_MIN = 1, PISTEN_ZOOM_MAX = 12.0, PISTEN_ZOOM_DEFAULT = 2.6;
     let pistenZoom = PISTEN_ZOOM_DEFAULT;
     let pistenZoomBucket = 0;
     let pistenPinch = null;
@@ -2243,7 +2243,7 @@
       stage.style.height = `${newH}px`;
       scroller.scrollLeft = Math.max(0, Math.round(rx * newW - anchorX));
       scroller.scrollTop = Math.max(0, Math.round(ry * newH - anchorY));
-      const bucket = Math.round(pistenZoom * 2);
+      const bucket = Math.round(Math.log2(pistenZoom) * 3);
       if (bucket !== pistenZoomBucket) {
         pistenZoomBucket = bucket;
         renderPistenMap();
@@ -2342,7 +2342,7 @@
       const svg = document.getElementById('pistenMapSvg');
       if (!svg) return;
       const DIFF_COL = { blue: '#1d4ed8', red: '#dc2626', black: '#0f172a', yellow: '#eab308' };
-      const zScale = Math.max(0.45, Math.min(1.15, 2.0 / Math.max(1, pistenZoom)));
+      const zScale = Math.max(0.32, Math.min(1.15, 2.2 / Math.pow(Math.max(1, pistenZoom), 0.75)));
       const hasSel = selectedPisteId != null || selectedLiftIdx != null;
       const inScope = pistenInScope().filter(p => p.d);
 
@@ -3948,7 +3948,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-28-15';
+    const APP_VERSION = '2026-12-28-16';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
