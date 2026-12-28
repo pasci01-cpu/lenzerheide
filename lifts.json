@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-28T15:30:38.579Z",
+  "updated": "2026-12-28T15:51:49.324Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "28.12.2026 16:29",
+  "sourceUpdatedAt": "28.12.2026 16:50",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -738,6 +738,1408 @@
       "difficulty": 14,
       "lighted": false,
       "remarks": null
+    }
+  ],
+  "pisten": [
+    {
+      "id": 3751,
+      "r": "l",
+      "num": "43",
+      "name": "Alte FIS",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 2000,
+      "openM": 0
+    },
+    {
+      "id": 1981834,
+      "r": "l",
+      "num": "",
+      "name": "Aufstiegsroute Skitourenpiste",
+      "cat": "yellow",
+      "status": "open",
+      "lenM": 0,
+      "openM": 0
+    },
+    {
+      "id": 15512,
+      "r": "l",
+      "num": "73b",
+      "name": "Bananen Wald",
+      "cat": "yellow",
+      "status": "closed",
+      "lenM": 1300,
+      "openM": 0
+    },
+    {
+      "id": 12660,
+      "r": "l",
+      "num": "20b",
+      "name": "Bischofsboden",
+      "cat": "red",
+      "status": "open",
+      "lenM": 2300,
+      "openM": 2300
+    },
+    {
+      "id": 3765,
+      "r": "l",
+      "num": "72",
+      "name": "Black Viper",
+      "cat": "black",
+      "status": "open",
+      "lenM": 2850,
+      "openM": 2850
+    },
+    {
+      "id": 12663,
+      "r": "l",
+      "num": "31",
+      "name": "Bossi-Hang",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 1250,
+      "openM": 0
+    },
+    {
+      "id": 12655,
+      "r": "l",
+      "num": "21b",
+      "name": "Caracciola-Weg",
+      "cat": "red",
+      "status": "open",
+      "lenM": 2050,
+      "openM": 2050
+    },
+    {
+      "id": 3759,
+      "r": "l",
+      "num": "68a",
+      "name": "Chumascheals rot",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1750,
+      "openM": 1750
+    },
+    {
+      "id": 3739,
+      "r": "l",
+      "num": "21c",
+      "name": "Crapera",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 4500,
+      "openM": 0
+    },
+    {
+      "id": 3763,
+      "r": "l",
+      "num": "65",
+      "name": "Cresta",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1000,
+      "openM": 1000
+    },
+    {
+      "id": 3783,
+      "r": "l",
+      "num": "47",
+      "name": "Crestas",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 2000,
+      "openM": 2000
+    },
+    {
+      "id": 3784,
+      "r": "l",
+      "num": "46",
+      "name": "Crestas",
+      "cat": "red",
+      "status": "open",
+      "lenM": 2000,
+      "openM": 2000
+    },
+    {
+      "id": 3758,
+      "r": "l",
+      "num": "66",
+      "name": "Cumascheals Alter Rennhang",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1450,
+      "openM": 1450
+    },
+    {
+      "id": 12681,
+      "r": "l",
+      "num": "67",
+      "name": "Cumascheals blau",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 1200,
+      "openM": 0
+    },
+    {
+      "id": 3738,
+      "r": "l",
+      "num": "30",
+      "name": "Curtschin",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 2300,
+      "openM": 0
+    },
+    {
+      "id": 12680,
+      "r": "l",
+      "num": "78",
+      "name": "Damiez",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1450,
+      "openM": 1450
+    },
+    {
+      "id": 3754,
+      "r": "l",
+      "num": "51",
+      "name": "Danis",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1300,
+      "openM": 1300
+    },
+    {
+      "id": 12670,
+      "r": "l",
+      "num": "51a",
+      "name": "Danis ↦ Lavoz",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 800,
+      "openM": 0
+    },
+    {
+      "id": 3767,
+      "r": "l",
+      "num": "70",
+      "name": "Die Rote",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1900,
+      "openM": 1900
+    },
+    {
+      "id": 3785,
+      "r": "l",
+      "num": "",
+      "name": "Dieschen",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1800,
+      "openM": 1800
+    },
+    {
+      "id": 3764,
+      "r": "l",
+      "num": "49",
+      "name": "Fadail",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 3000,
+      "openM": 3000
+    },
+    {
+      "id": 12653,
+      "r": "l",
+      "num": "40b",
+      "name": "Fadail",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1200,
+      "openM": 1200
+    },
+    {
+      "id": 1533412,
+      "r": "l",
+      "num": "49a",
+      "name": "Fadail",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 0,
+      "openM": 0
+    },
+    {
+      "id": 3773,
+      "r": "l",
+      "num": "78a",
+      "name": "Farbela ↦ Churwalden",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 1000,
+      "openM": 0
+    },
+    {
+      "id": 3782,
+      "r": "l",
+      "num": "",
+      "name": "Fastatsch",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 2400,
+      "openM": 2400
+    },
+    {
+      "id": 3744,
+      "r": "l",
+      "num": "42a",
+      "name": "FIS",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1350,
+      "openM": 1350
+    },
+    {
+      "id": 3748,
+      "r": "l",
+      "num": "55a",
+      "name": "FIS Traverse",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 2450,
+      "openM": 2450
+    },
+    {
+      "id": 3755,
+      "r": "l",
+      "num": "62",
+      "name": "Foppa",
+      "cat": "black",
+      "status": "closed",
+      "lenM": 1950,
+      "openM": 0
+    },
+    {
+      "id": 975618,
+      "r": "l",
+      "num": "45a",
+      "name": "Friedmann",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 300,
+      "openM": 0
+    },
+    {
+      "id": 1981878,
+      "r": "l",
+      "num": "",
+      "name": "Globipiste",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 0,
+      "openM": 0
+    },
+    {
+      "id": 3779,
+      "r": "l",
+      "num": "80",
+      "name": "Grünbühl",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 4500,
+      "openM": 4500
+    },
+    {
+      "id": 3727,
+      "r": "l",
+      "num": "22",
+      "name": "Hansruedisträumli",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 800,
+      "openM": 0
+    },
+    {
+      "id": 3725,
+      "r": "l",
+      "num": "25",
+      "name": "Heimberg",
+      "cat": "red",
+      "status": "open",
+      "lenM": 3100,
+      "openM": 3100
+    },
+    {
+      "id": 12659,
+      "r": "l",
+      "num": "23b",
+      "name": "Heimberg ↦ Speed",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1200,
+      "openM": 1200
+    },
+    {
+      "id": 12715,
+      "r": "l",
+      "num": "50a",
+      "name": "Jammeri",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 800,
+      "openM": 0
+    },
+    {
+      "id": 1564438,
+      "r": "l",
+      "num": "82a",
+      "name": "Kill Bill",
+      "cat": "black",
+      "status": "closed",
+      "lenM": 0,
+      "openM": 0
+    },
+    {
+      "id": 12674,
+      "r": "l",
+      "num": "65a",
+      "name": "Lavoz ↦ Stätz",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 2200,
+      "openM": 2200
+    },
+    {
+      "id": 12672,
+      "r": "l",
+      "num": "61",
+      "name": "Livia Piste",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1000,
+      "openM": 1000
+    },
+    {
+      "id": 3731,
+      "r": "l",
+      "num": "21a",
+      "name": "Lunar Lane",
+      "cat": "red",
+      "status": "open",
+      "lenM": 2250,
+      "openM": 2250
+    },
+    {
+      "id": 3747,
+      "r": "l",
+      "num": "45",
+      "name": "Madlainas",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 1200,
+      "openM": 0
+    },
+    {
+      "id": 3762,
+      "r": "l",
+      "num": "52a",
+      "name": "Milchstrasse/Hochstand",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1900,
+      "openM": 1900
+    },
+    {
+      "id": 12657,
+      "r": "l",
+      "num": "20a",
+      "name": "Motta",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1600,
+      "openM": 1600
+    },
+    {
+      "id": 12691,
+      "r": "l",
+      "num": "63",
+      "name": "Mulde",
+      "cat": "red",
+      "status": "open",
+      "lenM": 800,
+      "openM": 800
+    },
+    {
+      "id": 1981973,
+      "r": "l",
+      "num": "",
+      "name": "Nachtskifahren",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 0,
+      "openM": 0
+    },
+    {
+      "id": 12690,
+      "r": "l",
+      "num": "64",
+      "name": "Netzpiste",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 700,
+      "openM": 0
+    },
+    {
+      "id": 3753,
+      "r": "l",
+      "num": "50",
+      "name": "Nova",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 2250,
+      "openM": 0
+    },
+    {
+      "id": 3749,
+      "r": "l",
+      "num": "52",
+      "name": "Nova ↦ Lavoz",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1400,
+      "openM": 1400
+    },
+    {
+      "id": 1533435,
+      "r": "l",
+      "num": "43a",
+      "name": "Obere See Abfahrt",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 0,
+      "openM": 0
+    },
+    {
+      "id": 3775,
+      "r": "l",
+      "num": "77",
+      "name": "Obertor",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1400,
+      "openM": 1400
+    },
+    {
+      "id": 3757,
+      "r": "l",
+      "num": "60a",
+      "name": "Originale Lavoz Abschnitt 1",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1950,
+      "openM": 1950
+    },
+    {
+      "id": 16123,
+      "r": "l",
+      "num": "60b",
+      "name": "Originale Lavoz Abschnitt 2",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1700,
+      "openM": 1700
+    },
+    {
+      "id": 12671,
+      "r": "l",
+      "num": "53",
+      "name": "Pedra Grossa Abfahrt",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 3000,
+      "openM": 0
+    },
+    {
+      "id": 3822,
+      "r": "l",
+      "num": "",
+      "name": "Permanente Rennstrecke Pedra Grossa",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 450,
+      "openM": 0
+    },
+    {
+      "id": 3743,
+      "r": "l",
+      "num": "42",
+      "name": "Plam da Bots",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1450,
+      "openM": 1450
+    },
+    {
+      "id": 12654,
+      "r": "l",
+      "num": "22a",
+      "name": "Plams",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 1400,
+      "openM": 0
+    },
+    {
+      "id": 3776,
+      "r": "l",
+      "num": "84",
+      "name": "Pradafenz",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 2000,
+      "openM": 2000
+    },
+    {
+      "id": 3771,
+      "r": "l",
+      "num": "70b",
+      "name": "Proschieri",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1800,
+      "openM": 1800
+    },
+    {
+      "id": 12676,
+      "r": "l",
+      "num": "70c",
+      "name": "Proschieri Abschnitt 2",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1000,
+      "openM": 1000
+    },
+    {
+      "id": 3774,
+      "r": "l",
+      "num": "79",
+      "name": "Proschieri ↦ Churwalden",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 4200,
+      "openM": 4200
+    },
+    {
+      "id": 3752,
+      "r": "l",
+      "num": "42b",
+      "name": "Ravugn",
+      "cat": "red",
+      "status": "open",
+      "lenM": 4450,
+      "openM": 4450
+    },
+    {
+      "id": 12666,
+      "r": "l",
+      "num": "73a",
+      "name": "Riedboden",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1800,
+      "openM": 1800
+    },
+    {
+      "id": 1640838,
+      "r": "l",
+      "num": "81a",
+      "name": "Rot zur Alp",
+      "cat": "red",
+      "status": "open",
+      "lenM": 0,
+      "openM": 0
+    },
+    {
+      "id": 12665,
+      "r": "l",
+      "num": "73",
+      "name": "Safari",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1000,
+      "openM": 1000
+    },
+    {
+      "id": 3769,
+      "r": "l",
+      "num": "76",
+      "name": "Sartons ↦ Valbella",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1800,
+      "openM": 1800
+    },
+    {
+      "id": 12661,
+      "r": "l",
+      "num": "28",
+      "name": "Scharmoin",
+      "cat": "red",
+      "status": "open",
+      "lenM": 900,
+      "openM": 900
+    },
+    {
+      "id": 3780,
+      "r": "l",
+      "num": "81",
+      "name": "Schrägrot",
+      "cat": "red",
+      "status": "open",
+      "lenM": 2000,
+      "openM": 2000
+    },
+    {
+      "id": 3778,
+      "r": "l",
+      "num": "82",
+      "name": "Schwarz",
+      "cat": "black",
+      "status": "open",
+      "lenM": 2000,
+      "openM": 2000
+    },
+    {
+      "id": 3741,
+      "r": "l",
+      "num": "40",
+      "name": "Schäfermulde",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 4250,
+      "openM": 0
+    },
+    {
+      "id": 3746,
+      "r": "l",
+      "num": "40a",
+      "name": "Sie & Er",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 3000,
+      "openM": 3000
+    },
+    {
+      "id": 3756,
+      "r": "l",
+      "num": "55",
+      "name": "Sisseala",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 2050,
+      "openM": 2050
+    },
+    {
+      "id": 3761,
+      "r": "l",
+      "num": "54",
+      "name": "Sissi",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 3200,
+      "openM": 0
+    },
+    {
+      "id": 12668,
+      "r": "l",
+      "num": "46",
+      "name": "Skischul-Piste",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1800,
+      "openM": 1800
+    },
+    {
+      "id": 3735,
+      "r": "l",
+      "num": "27",
+      "name": "Slalomhang Crappa Grossa",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1000,
+      "openM": 1000
+    },
+    {
+      "id": 12746,
+      "r": "l",
+      "num": "74a",
+      "name": "Stallpiste",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 1200,
+      "openM": 0
+    },
+    {
+      "id": 3734,
+      "r": "l",
+      "num": "26",
+      "name": "Standard Scharmoin",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 1500,
+      "openM": 0
+    },
+    {
+      "id": 12662,
+      "r": "l",
+      "num": "25a",
+      "name": "Stierenstall",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 2000,
+      "openM": 0
+    },
+    {
+      "id": 12714,
+      "r": "l",
+      "num": "60",
+      "name": "Stätzerhorn ↦ Lavoz",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1800,
+      "openM": 1800
+    },
+    {
+      "id": 3781,
+      "r": "l",
+      "num": "83",
+      "name": "Talabfahrt",
+      "cat": "red",
+      "status": "open",
+      "lenM": 2200,
+      "openM": 2200
+    },
+    {
+      "id": 3728,
+      "r": "l",
+      "num": "21",
+      "name": "Totälpli",
+      "cat": "red",
+      "status": "open",
+      "lenM": 4050,
+      "openM": 4050
+    },
+    {
+      "id": 3768,
+      "r": "l",
+      "num": "70a",
+      "name": "Täli",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1700,
+      "openM": 1700
+    },
+    {
+      "id": 12658,
+      "r": "l",
+      "num": "23a",
+      "name": "Untere Leons",
+      "cat": "red",
+      "status": "open",
+      "lenM": 900,
+      "openM": 900
+    },
+    {
+      "id": 3726,
+      "r": "l",
+      "num": "20",
+      "name": "Urdenfürggli",
+      "cat": "red",
+      "status": "open",
+      "lenM": 2800,
+      "openM": 2800
+    },
+    {
+      "id": 12717,
+      "r": "l",
+      "num": "68b",
+      "name": "Val Schameala",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1700,
+      "openM": 1700
+    },
+    {
+      "id": 3745,
+      "r": "l",
+      "num": "44",
+      "name": "Val Sporz",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 1800,
+      "openM": 0
+    },
+    {
+      "id": 3737,
+      "r": "l",
+      "num": "29",
+      "name": "Valbella",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1500,
+      "openM": 1500
+    },
+    {
+      "id": 3760,
+      "r": "l",
+      "num": "68",
+      "name": "Valetta",
+      "cat": "black",
+      "status": "open",
+      "lenM": 1950,
+      "openM": 1950
+    },
+    {
+      "id": 16763,
+      "r": "l",
+      "num": "20c",
+      "name": "Verbindung Motta - Caracciolaweg",
+      "cat": "yellow",
+      "status": "closed",
+      "lenM": 500,
+      "openM": 0
+    },
+    {
+      "id": 12669,
+      "r": "l",
+      "num": "48",
+      "name": "Verbindung: Crestas ↦ Val Sporz",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1500,
+      "openM": 1500
+    },
+    {
+      "id": 12679,
+      "r": "l",
+      "num": "75",
+      "name": "Verbindung: Valbella ↦ Stätz",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1500,
+      "openM": 1500
+    },
+    {
+      "id": 12678,
+      "r": "l",
+      "num": "74",
+      "name": "Wasserböden",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1050,
+      "openM": 1050
+    },
+    {
+      "id": 3733,
+      "r": "l",
+      "num": "24",
+      "name": "Weltcup-Strecke Silvano Beltrametti",
+      "cat": "black",
+      "status": "closed",
+      "lenM": 3000,
+      "openM": 0
+    },
+    {
+      "id": 3766,
+      "r": "l",
+      "num": "71",
+      "name": "Zündhölzli",
+      "cat": "black",
+      "status": "closed",
+      "lenM": 1800,
+      "openM": 0
+    },
+    {
+      "id": 15103,
+      "r": "l",
+      "num": "25b",
+      "name": "Älpliweg",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1500,
+      "openM": 1500
+    },
+    {
+      "id": 12689,
+      "r": "l",
+      "num": "28a",
+      "name": "Älpliweg / Schluocht",
+      "cat": "red",
+      "status": "open",
+      "lenM": 2300,
+      "openM": 2300
+    },
+    {
+      "id": 14998,
+      "r": "a",
+      "num": "2c",
+      "name": "Alpenblick - Hörnli-Express Tal",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 1200,
+      "openM": 0
+    },
+    {
+      "id": 3138,
+      "r": "a",
+      "num": "9",
+      "name": "Carmenna Berg-Carmenna Mitte",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 2300,
+      "openM": 2300
+    },
+    {
+      "id": 11389,
+      "r": "a",
+      "num": "9a",
+      "name": "Carmenna Mitte-Briggerhang Traverse-Ried Berg",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1400,
+      "openM": 1400
+    },
+    {
+      "id": 13856,
+      "r": "a",
+      "num": "9b",
+      "name": "Carmenna Mitte-Emsla",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1900,
+      "openM": 1900
+    },
+    {
+      "id": 15000,
+      "r": "a",
+      "num": "13a",
+      "name": "Carmenna Tal - Hörnli-Express Tal",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1000,
+      "openM": 1000
+    },
+    {
+      "id": 13855,
+      "r": "a",
+      "num": "8a",
+      "name": "Carmennaberg-Carmennahütte",
+      "cat": "black",
+      "status": "closed",
+      "lenM": 1500,
+      "openM": 0
+    },
+    {
+      "id": 12705,
+      "r": "a",
+      "num": "12",
+      "name": "Diamond Slope",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 2400,
+      "openM": 0
+    },
+    {
+      "id": 3132,
+      "r": "a",
+      "num": "3",
+      "name": "Direttisima",
+      "cat": "black",
+      "status": "closed",
+      "lenM": 1500,
+      "openM": 0
+    },
+    {
+      "id": 1263623,
+      "r": "a",
+      "num": "9d",
+      "name": "Donauwellen",
+      "cat": "red",
+      "status": "open",
+      "lenM": 400,
+      "openM": 400
+    },
+    {
+      "id": 13854,
+      "r": "a",
+      "num": "6a",
+      "name": "Emsla",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1700,
+      "openM": 1700
+    },
+    {
+      "id": 14248,
+      "r": "a",
+      "num": "14a",
+      "name": "Gondelbahn Kulm Berg - Ried Berg",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 700,
+      "openM": 700
+    },
+    {
+      "id": 3143,
+      "r": "a",
+      "num": "14",
+      "name": "Gondelbahn Kulm Berg-Tschuggenhütte-Ried Tal",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1200,
+      "openM": 1200
+    },
+    {
+      "id": 12706,
+      "r": "a",
+      "num": "1h",
+      "name": "Heimfahrtspiste Robinson",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1500,
+      "openM": 1500
+    },
+    {
+      "id": 12708,
+      "r": "a",
+      "num": "14h",
+      "name": "Heimfahrtspiste Tschuggen",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1000,
+      "openM": 1000
+    },
+    {
+      "id": 12707,
+      "r": "a",
+      "num": "11h",
+      "name": "Heimfahrtspiste Valsana",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1900,
+      "openM": 1900
+    },
+    {
+      "id": 13850,
+      "r": "a",
+      "num": "2b",
+      "name": "Herrenbächli - Hundschopf - Alpenblick",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 1500,
+      "openM": 0
+    },
+    {
+      "id": 3130,
+      "r": "a",
+      "num": "1",
+      "name": "Hintere Piste oberer Teil",
+      "cat": "red",
+      "status": "open",
+      "lenM": 600,
+      "openM": 600
+    },
+    {
+      "id": 1263621,
+      "r": "a",
+      "num": "1a",
+      "name": "Hintere Piste unterer Teil",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 900,
+      "openM": 0
+    },
+    {
+      "id": 3134,
+      "r": "a",
+      "num": "5",
+      "name": "Hörnli Traverse",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1800,
+      "openM": 1800
+    },
+    {
+      "id": 14999,
+      "r": "a",
+      "num": "5e",
+      "name": "Klempen - Alpentobel",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 1200,
+      "openM": 0
+    },
+    {
+      "id": 1263624,
+      "r": "a",
+      "num": "9e",
+      "name": "Kollerhupf Verlängerung",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 700,
+      "openM": 0
+    },
+    {
+      "id": 1263622,
+      "r": "a",
+      "num": "10b",
+      "name": "Kreuzung Hintere Hütte- Ried Tal",
+      "cat": "red",
+      "status": "open",
+      "lenM": 690,
+      "openM": 690
+    },
+    {
+      "id": 15001,
+      "r": "a",
+      "num": "13b",
+      "name": "Kulmwiese",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 1000,
+      "openM": 0
+    },
+    {
+      "id": 14412,
+      "r": "a",
+      "num": "15a",
+      "name": "LAW Mittelstation - Tomeli Tal - Vetter",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 3000,
+      "openM": 3000
+    },
+    {
+      "id": 3140,
+      "r": "a",
+      "num": "11",
+      "name": "Leichte Maran Oberer Teil",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 2500,
+      "openM": 0
+    },
+    {
+      "id": 17995,
+      "r": "a",
+      "num": "11a",
+      "name": "Leichte Maran Unterer Teil",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 2800,
+      "openM": 0
+    },
+    {
+      "id": 3131,
+      "r": "a",
+      "num": "2",
+      "name": "Mittlere Piste",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1500,
+      "openM": 1500
+    },
+    {
+      "id": 13849,
+      "r": "a",
+      "num": "2a",
+      "name": "Munggaegg",
+      "cat": "red",
+      "status": "open",
+      "lenM": 800,
+      "openM": 800
+    },
+    {
+      "id": 3136,
+      "r": "a",
+      "num": "7",
+      "name": "Obersässpiste",
+      "cat": "red",
+      "status": "open",
+      "lenM": 1500,
+      "openM": 1500
+    },
+    {
+      "id": 13469,
+      "r": "a",
+      "num": "",
+      "name": "Permanete Rennstrecke",
+      "cat": "blue",
+      "status": "closed",
+      "lenM": 0,
+      "openM": 0
+    },
+    {
+      "id": 13857,
+      "r": "a",
+      "num": "9c",
+      "name": "PGS",
+      "cat": "red",
+      "status": "closed",
+      "lenM": 1600,
+      "openM": 0
+    },
+    {
+      "id": 12719,
+      "r": "a",
+      "num": "3a",
+      "name": "Piste 3",
+      "cat": "yellow",
+      "status": "closed",
+      "lenM": 700,
+      "openM": 0
+    },
+    {
+      "id": 12651,
+      "r": "a",
+      "num": "16",
+      "name": "Prätschli Pisten",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1400,
+      "openM": 1400
+    },
+    {
+      "id": 3142,
+      "r": "a",
+      "num": "13",
+      "name": "Ried Berg-Gondelbahn Kulm Tal",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1500,
+      "openM": 1500
+    },
+    {
+      "id": 3135,
+      "r": "a",
+      "num": "6",
+      "name": "SBP Berg-Oberer Carmennahang-Unterer Carmennahang-Zufahrt SBP Tal",
+      "cat": "red",
+      "status": "open",
+      "lenM": 2600,
+      "openM": 2600
+    },
+    {
+      "id": 13853,
+      "r": "a",
+      "num": "5d",
+      "name": "SBP Tal - Carmenna Tal",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1100,
+      "openM": 1100
+    },
+    {
+      "id": 13837,
+      "r": "a",
+      "num": "1b",
+      "name": "Skibob Piste",
+      "cat": "yellow",
+      "status": "closed",
+      "lenM": 1500,
+      "openM": 0
+    },
+    {
+      "id": 3133,
+      "r": "a",
+      "num": "4",
+      "name": "Skiclub",
+      "cat": "black",
+      "status": "closed",
+      "lenM": 1400,
+      "openM": 0
+    },
+    {
+      "id": 13851,
+      "r": "a",
+      "num": "5a",
+      "name": "Strada Oberer Teil",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 600,
+      "openM": 600
+    },
+    {
+      "id": 15513,
+      "r": "a",
+      "num": "5c",
+      "name": "Strada Unterer Teil",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 1300,
+      "openM": 1300
+    },
+    {
+      "id": 3144,
+      "r": "a",
+      "num": "15",
+      "name": "Tomelisteilhang",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 900,
+      "openM": 900
+    },
+    {
+      "id": 11388,
+      "r": "a",
+      "num": "10a",
+      "name": "Traxloch-Kreuzung Hintere Hütte",
+      "cat": "red",
+      "status": "open",
+      "lenM": 510,
+      "openM": 510
+    },
+    {
+      "id": 3137,
+      "r": "a",
+      "num": "8",
+      "name": "Weisshorn-Carmennaberg",
+      "cat": "black",
+      "status": "open",
+      "lenM": 700,
+      "openM": 700
+    },
+    {
+      "id": 3139,
+      "r": "a",
+      "num": "10",
+      "name": "Weisshorngipfel-Sattelhütte-LAW Mitte",
+      "cat": "red",
+      "status": "open",
+      "lenM": 3700,
+      "openM": 3700
+    },
+    {
+      "id": 15048,
+      "r": "a",
+      "num": "",
+      "name": "Zufahrt GOB Hörnli Express",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 400,
+      "openM": 400
+    },
+    {
+      "id": 13852,
+      "r": "a",
+      "num": "5b",
+      "name": "Zufahrt SB Hörnli Talstation",
+      "cat": "blue",
+      "status": "open",
+      "lenM": 500,
+      "openM": 500
     }
   ]
 }

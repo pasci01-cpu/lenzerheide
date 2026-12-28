@@ -215,12 +215,15 @@
          TAB 1: BAHNEN & LL LOIPEN (Lenzerheide Only - Default: Bahnen)
          ========================================================= -->
     <section id="tab-lifts" class="space-y-3.5">
-      <!-- Mode Switch: Bahnen (Default) | LL Loipen -->
-      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-white/10">
-        <button id="modeBtn-lifts" onclick="setSportMode('lifts')" aria-pressed="true" class="py-2 px-3 rounded-xl text-xs font-bold transition bg-sky-500 text-slate-950 shadow-sm">
+      <!-- Mode Switch: Bahnen (Default) | Pisten | LL Loipen -->
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-900/90 border border-white/10">
+        <button id="modeBtn-lifts" onclick="setSportMode('lifts')" aria-pressed="true" class="py-2 px-2 rounded-xl text-xs font-bold transition bg-sky-500 text-slate-950 shadow-sm">
           Bahnen
         </button>
-        <button id="modeBtn-loipen" onclick="setSportMode('loipen')" aria-pressed="false" class="py-2 px-3 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white">
+        <button id="modeBtn-pisten" onclick="setSportMode('pisten')" aria-pressed="false" class="py-2 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white">
+          Pisten
+        </button>
+        <button id="modeBtn-loipen" onclick="setSportMode('loipen')" aria-pressed="false" class="py-2 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white">
           LL Loipen
         </button>
       </div>
@@ -365,6 +368,110 @@
         <div id="loipenContainer" class="space-y-2.5"></div>
         <p class="text-center pt-1 pb-2">
           <a href="https://apps.lenzerheide.swiss/maps/langlauf/" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-sky-300">Quelle: Langlaufkarte apps.lenzerheide.swiss ↗</a>
+        </p>
+      </div>
+
+      <!-- SKIPISTEN VIEW -->
+      <div id="pistenView" class="hidden space-y-3.5">
+        <!-- Pisten KPI Strip -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Pisten Offen</div>
+            <div class="mt-0.5 text-xl font-extrabold font-mono text-emerald-400">
+              <span id="pistenOpenCount">–</span><span class="text-xs text-slate-400 font-normal">/<span id="pistenTotalCount">94</span></span>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Offene km</div>
+            <div class="mt-0.5 text-sm font-bold font-mono text-sky-300 leading-7">
+              <span id="pistenOpenKm">–</span><span class="text-[11px] text-slate-400 font-normal">/<span id="pistenTotalKm">162.4</span></span>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-3 text-center">
+            <div class="text-[11px] font-medium text-slate-400">Gebiet</div>
+            <div id="pistenAreaLabel" class="mt-0.5 text-xs font-bold text-white leading-7 truncate">Lenzerheide</div>
+          </div>
+        </div>
+
+        <!-- Interactive Ski Panorama Map with Live Piste Overlay -->
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-white/10">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Pistenplan • Live</span>
+              <h2 id="pistenMapTitle" class="text-sm font-bold text-white truncate">Lenzerheide</h2>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="pistenArosaBtn" onclick="togglePistenArosa()" aria-pressed="false" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-white/15 transition">
+                + Arosa
+              </button>
+              <a href="https://apps.lenzerheide.swiss/maps/pistenplan/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition">
+                Karte ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="relative w-full h-[280px] sm:h-[320px] bg-slate-950">
+            <div id="pistenMapScroller" class="w-full h-full overflow-auto no-scrollbar" style="touch-action: pan-x pan-y;">
+              <div id="pistenMapStage" class="relative select-none" style="width: 780px; height: 402px;">
+                <img
+                  src="https://apps.lenzerheide.swiss/maps/assets/panorama.jpg"
+                  alt="Pistenplan Arosa Lenzerheide"
+                  class="block w-full h-full select-none pointer-events-none"
+                  draggable="false"
+                  loading="lazy"
+                />
+                <svg id="pistenMapSvg" viewBox="0 0 2048 1056" class="absolute inset-0 w-full h-full"></svg>
+              </div>
+            </div>
+            <div class="absolute right-2.5 bottom-2.5 flex items-center gap-1.5">
+              <button onclick="zoomPistenMap(-1)" aria-label="Herauszoomen" class="w-8 h-8 rounded-lg bg-slate-950/85 border border-white/15 text-white text-base font-bold active:scale-95">−</button>
+              <button onclick="zoomPistenMap(1)" aria-label="Hineinzoomen" class="w-8 h-8 rounded-lg bg-slate-950/85 border border-white/15 text-white text-base font-bold active:scale-95">+</button>
+              <button onclick="resetPistenMap()" aria-label="Ansicht zurücksetzen" class="px-2 h-8 rounded-lg bg-slate-950/85 border border-white/15 text-slate-200 text-xs font-bold active:scale-95">↺</button>
+            </div>
+          </div>
+
+          <!-- Selected Piste Quick Info Bar -->
+          <div id="pistenSelectedBar" class="hidden px-3.5 py-2.5 bg-slate-950/90 border-t border-white/10"></div>
+
+          <!-- Map Legend -->
+          <div class="px-3.5 py-2 bg-slate-950/60 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+            <div class="flex items-center gap-2.5">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Blau</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Rot</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-950 ring-1 ring-white/70"></span>Schwarz</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>Route</span>
+              <span class="inline-flex items-center gap-1 text-slate-400"><span class="w-3 border-t-2 border-dashed border-slate-400"></span>Zu</span>
+            </div>
+            <span class="text-[10px] text-slate-400">2 Finger = Zoom</span>
+          </div>
+        </div>
+
+        <!-- Pisten Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="pistenFilters">
+          <button data-pfilter="all" onclick="setPistenFilter('all')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0">
+            Alle
+          </button>
+          <button data-pfilter="open" onclick="setPistenFilter('open')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Offen
+          </button>
+          <button data-pfilter="blue" onclick="setPistenFilter('blue')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Blau
+          </button>
+          <button data-pfilter="red" onclick="setPistenFilter('red')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Rot
+          </button>
+          <button data-pfilter="black" onclick="setPistenFilter('black')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Schwarz
+          </button>
+          <button data-pfilter="yellow" onclick="setPistenFilter('yellow')" class="pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0">
+            Route
+          </button>
+        </div>
+
+        <!-- Pisten Cards List -->
+        <div id="pistenContainer" class="space-y-2"></div>
+        <p class="text-center pt-1 pb-2">
+          <a href="https://arosalenzerheide.swiss/de/Skigebiet/Skifahren-Snowboarden/Pistenplan/Panoramakarte" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-sky-300">Quelle: Panoramakarte arosalenzerheide.swiss ↗</a>
         </p>
       </div>
     </section>
@@ -673,6 +780,7 @@
       liftsSource: 'https://arosalenzerheide.swiss/de/Skigebiet/Bergbahnen/Wintersportbericht#lifts',
       // Cloudflare Worker (source in cloudflare-worker/), passes apps.lenzerheide.swiss through with CORS
       liftsWorker: 'https://lenzerheide-lifts.pasci01.workers.dev/lifts',
+      pistenMap: 'https://apps.lenzerheide.swiss/maps/pistenplan/',
       loipenMap: 'https://apps.lenzerheide.swiss/maps/langlauf/',
       webcamsSource: 'https://arosalenzerheide.swiss/de/Lenzerheide/Aktuell/Webcams',
       roundshotBase: 'https://lenzerheide.roundshot.com/',
@@ -956,6 +1064,177 @@
     let loipenPinch = null;
     let loipenMapInitialized = false;
 
+    // Ski pistes (Lenzerheide + optional Arosa): geometry from apps.lenzerheide.swiss/maps/api/map.php
+    // in the 2048x1056 ski panorama coordinate space.
+    const PISTEN_META = [
+      {"id":3726,"r":"l","num":"20","name":"Urdenfürggli","cat":"red","len":2800,"slug":"220779392679","cx":679,"cy":388,"d":"M616,350L632,350L642,355L659,390L693,412L735,428L774,432"},
+      {"id":12657,"r":"l","num":"20a","name":"Motta","cat":"blue","len":1600,"slug":"297348146421","cx":843,"cy":425,"d":"M776,432L825,427L862,428L873,424L878,417"},
+      {"id":12660,"r":"l","num":"20b","name":"Bischofsboden","cat":"red","len":2300,"slug":"368154994107","cx":1001,"cy":478,"d":"M878,417L892,411L910,416L991,484L1034,496L1077,498M1023,494L1043,509L1075,524L1085,534"},
+      {"id":16763,"r":"l","num":"20c","name":"Verbindung Motta - Caracciolaweg","cat":"yellow","len":500},
+      {"id":3728,"r":"l","num":"21","name":"Totälpli","cat":"red","len":4050,"slug":"548931977711","cx":748,"cy":230,"d":"M831,135L773,172L771,177L783,194L767,208L730,211L730,224L724,234L733,240L733,261L738,265L719,269L715,278L724,287L747,291"},
+      {"id":3731,"r":"l","num":"21a","name":"Lunar Lane","cat":"red","len":2250,"slug":"776769711066","cx":812,"cy":324,"d":"M732,288L743,285L759,289L815,319L843,324L852,333L869,366L885,387"},
+      {"id":12655,"r":"l","num":"21b","name":"Caracciola-Weg","cat":"red","len":2050,"slug":"245491733468","cx":959,"cy":409,"d":"M885,387L899,394L942,400L977,417L1020,429L1030,429"},
+      {"id":3739,"r":"l","num":"21c","name":"Crapera","cat":"blue","len":4500,"slug":"334088029463","cx":1176,"cy":472,"d":"M1030,429L1061,434L1075,428L1100,429L1137,422L1161,439L1172,427L1178,426L1180,437L1195,449L1215,482L1228,493L1237,519L1248,537L1249,547L1260,558L1260,565"},
+      {"id":3727,"r":"l","num":"22","name":"Hansruedisträumli","cat":"yellow","len":800,"slug":"956213126789","cx":726,"cy":331,"d":"M733,287L728,293L729,305L712,325M712,325L734,377L733,400"},
+      {"id":12654,"r":"l","num":"22a","name":"Plams","cat":"red","len":1400,"slug":"991660592462","cx":724,"cy":386,"d":"M712,325L699,343L714,373L734,399L729,411L731,419L751,431"},
+      {"id":12658,"r":"l","num":"23a","name":"Untere Leons","cat":"blue","len":900,"slug":"478751000099","cx":914,"cy":457,"d":"M878,417L885,420L911,452L942,499L954,497"},
+      {"id":12659,"r":"l","num":"23b","name":"Heimberg ↦ Speed","cat":"blue","len":1200,"slug":"251775600195","cx":964,"cy":488,"d":"M950,504L955,496L966,489L970,477L979,476"},
+      {"id":3733,"r":"l","num":"24","name":"Weltcup-Strecke Silvano Beltrametti","cat":"black","len":3000,"slug":"614403253795","cx":954,"cy":558,"d":"M852,445L829,442L803,444M821,427L846,438L864,473L875,487L937,531L972,569L989,581L992,593L1008,608L1029,648L1048,659L1064,684L1097,695L1182,758"},
+      {"id":3725,"r":"l","num":"25","name":"Heimberg","cat":"red","len":3100,"slug":"614109466489","cx":1044,"cy":610,"d":"M885,387L931,444L946,480L993,536L1003,574L1015,591L1019,607L1031,625L1038,644L1067,682L1102,695L1181,755L1195,760L1216,761"},
+      {"id":12662,"r":"l","num":"25a","name":"Stierenstall","cat":"blue","len":2000,"slug":"939496095641","cx":1154,"cy":761,"d":"M1099,693L1101,718L1112,729L1114,741L1121,748L1171,771L1189,770L1215,762M1135,754L1144,761L1151,777L1176,798L1206,815L1223,819"},
+      {"id":15103,"r":"l","num":"25b","name":"Älpliweg","cat":"blue","len":1500,"slug":"170615956926","cx":1125,"cy":681,"d":"M1080,687L1136,681L1159,673"},
+      {"id":3734,"r":"l","num":"26","name":"Standard Scharmoin","cat":"blue","len":1500,"slug":"380528031269","cx":1023,"cy":421,"d":"M970,356L996,378L1016,414L1056,459L1077,498"},
+      {"id":3735,"r":"l","num":"27","name":"Slalomhang Crappa Grossa","cat":"red","len":1000,"slug":"561793222338","cx":1043,"cy":389,"d":"M981,362L1034,373L1073,401L1084,418"},
+      {"id":12661,"r":"l","num":"28","name":"Scharmoin","cat":"blue","len":900,"slug":"812987953159","cx":1080,"cy":494,"d":"M1073,435L1069,438L1067,460L1076,486L1078,518L1086,534M1078,520L1089,527L1101,529"},
+      {"id":12689,"r":"l","num":"28a","name":"Älpliweg / Schluocht","cat":"blue","len":2300,"slug":"334780840277","cx":1155,"cy":653,"d":"M1077,498L1115,531L1125,544L1133,576L1123,614L1130,632L1127,645L1173,685L1189,713L1182,720L1183,727L1195,741L1200,755L1216,760"},
+      {"id":3737,"r":"l","num":"29","name":"Valbella","cat":"red","len":1500,"slug":"901415003781","cx":1165,"cy":621,"d":"M1125,599L1139,620L1162,631L1173,632L1190,623L1199,624"},
+      {"id":3738,"r":"l","num":"30","name":"Curtschin","cat":"blue","len":2300,"slug":"394306864405","cx":1175,"cy":472,"d":"M1085,429L1101,438L1136,445L1171,468L1193,471L1200,480L1196,493L1200,499L1211,497L1213,483L1217,484"},
+      {"id":12663,"r":"l","num":"31","name":"Bossi-Hang","cat":"blue","len":1250,"slug":"619270870664","cx":1217,"cy":446,"d":"M1233,434L1220,430L1222,448L1207,455L1204,461"},
+      {"id":3741,"r":"l","num":"40","name":"Schäfermulde","cat":"red","len":4250,"slug":"867026973062","cx":1513,"cy":178,"d":"M1590,141L1578,142L1557,153L1512,156L1496,164L1470,169L1474,179L1472,190L1478,197L1462,206L1470,213L1482,238L1468,263M1581,141L1561,143L1551,154"},
+      {"id":3746,"r":"l","num":"40a","name":"Sie & Er","cat":"blue","len":3000,"slug":"888798571990","cx":1430,"cy":367,"d":"M1443,282L1458,293L1462,308L1449,329L1433,335L1428,353L1414,363L1426,399L1425,410L1418,430L1397,448L1411,455"},
+      {"id":12653,"r":"l","num":"40b","name":"Fadail","cat":"blue","len":1200,"slug":"628530626814","cx":1372,"cy":455,"d":"M1400,452L1376,444L1363,434L1366,442L1360,472L1380,454L1398,445M1360,472L1349,481"},
+      {"id":3743,"r":"l","num":"42","name":"Plam da Bots","cat":"blue","len":1450,"slug":"285696082394","cx":1608,"cy":171,"d":"M1590,142L1581,145L1612,160L1623,193L1634,213"},
+      {"id":3744,"r":"l","num":"42a","name":"FIS","cat":"red","len":1350,"slug":"950303449959","cx":1612,"cy":260,"d":"M1634,213L1635,221L1626,235L1624,254L1601,263L1601,278L1592,290L1585,324"},
+      {"id":3752,"r":"l","num":"42b","name":"Ravugn","cat":"red","len":4450,"slug":"375890773201","cx":1532,"cy":357,"d":"M1584,326L1567,349L1539,349L1529,353L1497,394L1469,394M1593,316L1588,318L1582,328L1556,333L1534,349L1514,357L1476,391L1414,434"},
+      {"id":3751,"r":"l","num":"43","name":"Alte FIS","cat":"red","len":2000,"slug":"860116792208","cx":1503,"cy":337,"d":"M1574,308L1513,321L1475,346L1448,372"},
+      {"id":1533435,"r":"l","num":"43a","name":"Obere See Abfahrt","cat":"blue","len":0,"slug":"751180359972","cx":1447,"cy":364,"d":"M1424,415L1446,387L1449,352L1464,339L1451,326"},
+      {"id":3745,"r":"l","num":"44","name":"Val Sporz","cat":"blue","len":1800,"slug":"115605297524","cx":1377,"cy":323,"d":"M1442,283L1419,286L1400,305L1378,310L1350,327L1325,369L1325,381"},
+      {"id":3747,"r":"l","num":"45","name":"Madlainas","cat":"blue","len":1200,"slug":"916341190828","cx":1398,"cy":339,"d":"M1443,282L1443,291L1431,300L1433,311L1418,324L1416,338L1400,349L1384,354L1375,372L1362,380L1351,384L1325,382"},
+      {"id":975618,"r":"l","num":"45a","name":"Friedmann","cat":"blue","len":300,"slug":"388155970825","cx":1395,"cy":367,"d":"M1417,360L1372,374"},
+      {"id":3784,"r":"l","num":"46","name":"Crestas","cat":"red","len":2000,"slug":"804547970912","cx":1274,"cy":342,"d":"M1300,321L1295,321L1290,328L1279,332L1263,352L1250,361L1243,378"},
+      {"id":12668,"r":"l","num":"46","name":"Skischul-Piste","cat":"red","len":1800,"slug":"301086417375","cx":1351,"cy":401,"d":"M1380,388L1353,383M1422,382L1418,388L1390,386L1369,393L1344,395L1313,412L1309,420L1292,425L1275,437"},
+      {"id":3783,"r":"l","num":"47","name":"Crestas","cat":"blue","len":2000,"slug":"667823898414","cx":1286,"cy":351,"d":"M1299,322L1281,333L1288,350L1254,361L1246,371L1244,381M1288,350L1301,346L1318,353L1341,346"},
+      {"id":12669,"r":"l","num":"48","name":"Verbindung: Crestas ↦ Val Sporz","cat":"blue","len":1500,"slug":"409596448840","cx":1304,"cy":346,"d":"M1300,322L1296,325L1310,357L1310,379"},
+      {"id":3764,"r":"l","num":"49","name":"Fadail","cat":"blue","len":3000,"slug":"468129942740","cx":1352,"cy":455,"d":"M1362,434L1355,440L1343,466L1348,480"},
+      {"id":1533412,"r":"l","num":"49a","name":"Fadail","cat":"blue","len":0},
+      {"id":3753,"r":"l","num":"50","name":"Nova","cat":"blue","len":2250,"slug":"328784412713","cx":1669,"cy":297,"d":"M1735,271L1722,268L1677,278L1667,293L1651,307L1620,318L1613,342"},
+      {"id":12715,"r":"l","num":"50a","name":"Jammeri","cat":"blue","len":800,"slug":"830024479869","cx":1648,"cy":248,"d":"M1634,213L1640,221L1641,233L1655,251L1655,273L1662,298"},
+      {"id":3754,"r":"l","num":"51","name":"Danis","cat":"red","len":1300,"slug":"735453208775","cx":1696,"cy":316,"d":"M1735,272L1735,287L1731,292L1669,326L1664,349L1645,370"},
+      {"id":12670,"r":"l","num":"51a","name":"Danis ↦ Lavoz","cat":"blue","len":800,"slug":"339776298508","cx":1635,"cy":395,"d":"M1645,370L1641,396L1619,421"},
+      {"id":3749,"r":"l","num":"52","name":"Nova ↦ Lavoz","cat":"blue","len":1400,"slug":"716768213071","cx":1613,"cy":412,"d":"M1618,349L1625,399L1619,421L1599,438L1601,453"},
+      {"id":3762,"r":"l","num":"52a","name":"Milchstrasse/Hochstand","cat":"blue","len":1900,"slug":"925315076773","cx":1558,"cy":555,"d":"M1602,453L1601,476L1568,511L1560,571L1554,590L1542,598L1523,621L1513,621"},
+      {"id":12671,"r":"l","num":"53","name":"Pedra Grossa Abfahrt","cat":"red","len":3000,"slug":"489114047785","cx":1556,"cy":392,"d":"M1484,420L1498,418L1522,421L1543,416L1585,385L1592,373L1609,358L1613,348"},
+      {"id":3761,"r":"l","num":"54","name":"Sissi","cat":"blue","len":3200,"slug":"648103837203","cx":1531,"cy":445,"d":"M1602,454L1585,469L1567,472L1562,468L1562,459L1547,446L1538,460L1529,463L1522,458L1521,448L1507,435L1487,428L1481,416L1483,401L1468,395"},
+      {"id":3756,"r":"l","num":"55","name":"Sisseala","cat":"blue","len":2050,"slug":"842107520532","cx":1671,"cy":402,"d":"M1616,345L1631,362L1658,380L1668,415L1703,423L1710,443L1714,445"},
+      {"id":3748,"r":"l","num":"55a","name":"FIS Traverse","cat":"blue","len":2450,"slug":"810587467465","cx":1522,"cy":293,"d":"M1616,345L1598,331L1595,317L1575,308L1571,301L1554,289L1509,275L1488,263L1471,261L1460,273L1442,281M1458,275L1457,284"},
+      {"id":12714,"r":"l","num":"60","name":"Stätzerhorn ↦ Lavoz","cat":"blue","len":1800,"slug":"136215037551","cx":1785,"cy":459,"d":"M1765,424L1787,432L1787,468L1794,480L1791,492"},
+      {"id":3757,"r":"l","num":"60a","name":"Originale Lavoz Abschnitt 1","cat":"blue","len":1950,"slug":"401355733378","cx":1721,"cy":445,"d":"M1687,466L1697,446L1734,444L1765,424"},
+      {"id":16123,"r":"l","num":"60b","name":"Originale Lavoz Abschnitt 2","cat":"blue","len":1700,"slug":"839377523508","cx":1647,"cy":463,"d":"M1655,458L1642,452L1602,453L1629,477L1639,473L1650,458L1673,468L1687,466"},
+      {"id":12672,"r":"l","num":"61","name":"Livia Piste","cat":"blue","len":1000,"slug":"980067682192","cx":1756,"cy":419,"d":"M1792,399L1768,422L1709,435"},
+      {"id":3755,"r":"l","num":"62","name":"Foppa","cat":"black","len":1950,"slug":"189411110084","cx":1737,"cy":401,"d":"M1693,420L1711,404L1751,382L1792,397"},
+      {"id":12691,"r":"l","num":"63","name":"Mulde","cat":"red","len":800,"slug":"625712429645","cx":1632,"cy":440,"d":"M1621,455L1629,449L1646,416"},
+      {"id":12690,"r":"l","num":"64","name":"Netzpiste","cat":"blue","len":700,"slug":"994849222887","cx":1631,"cy":433,"d":"M1672,417L1643,418L1607,443L1602,453"},
+      {"id":3763,"r":"l","num":"65","name":"Cresta","cat":"blue","len":1000,"slug":"892815053180","cx":1654,"cy":508,"d":"M1670,484L1663,498L1645,514L1637,536"},
+      {"id":12674,"r":"l","num":"65a","name":"Lavoz ↦ Stätz","cat":"blue","len":2200,"slug":"883435070304","cx":1608,"cy":633,"d":"M1637,536L1619,590L1610,599L1615,616L1582,643L1596,666L1605,702L1603,712"},
+      {"id":3758,"r":"l","num":"66","name":"Cumascheals Alter Rennhang","cat":"blue","len":1450,"slug":"401471209689","cx":1708,"cy":467,"d":"M1750,462L1717,464L1695,460L1669,484"},
+      {"id":12681,"r":"l","num":"67","name":"Cumascheals blau","cat":"blue","len":1200,"slug":"683985305022","cx":1615,"cy":516,"d":"M1669,484L1644,492L1602,524L1594,538L1563,544"},
+      {"id":3760,"r":"l","num":"68","name":"Valetta","cat":"black","len":1950,"slug":"114869889856","cx":1707,"cy":492,"d":"M1752,463L1739,478L1700,490L1636,536"},
+      {"id":3759,"r":"l","num":"68a","name":"Chumascheals rot","cat":"red","len":1750,"slug":"119285404277","cx":1577,"cy":587,"d":"M1637,535L1606,551L1604,568L1594,577L1593,589L1589,594L1534,622L1522,625L1511,622"},
+      {"id":12717,"r":"l","num":"68b","name":"Val Schameala","cat":"red","len":1700,"slug":"145636379545","cx":1426,"cy":642,"d":"M1513,622L1501,626L1492,640L1473,653L1444,654L1406,639L1389,643L1368,640L1344,652L1335,650"},
+      {"id":3767,"r":"l","num":"70","name":"Die Rote","cat":"red","len":1900,"slug":"886732532910","cx":1791,"cy":591,"d":"M1790,492L1802,509L1814,546L1813,562L1804,592L1809,616L1801,625L1763,645L1758,655L1759,668"},
+      {"id":3768,"r":"l","num":"70a","name":"Täli","cat":"blue","len":1700,"slug":"572153919628","cx":1693,"cy":694,"d":"M1763,656L1760,666L1751,675L1676,720L1662,721L1639,710L1603,712"},
+      {"id":3771,"r":"l","num":"70b","name":"Proschieri","cat":"blue","len":1800,"slug":"302712659567","cx":1522,"cy":720,"d":"M1484,725L1561,711L1603,712M1563,728L1491,726L1430,715"},
+      {"id":12676,"r":"l","num":"70c","name":"Proschieri Abschnitt 2","cat":"blue","len":1000,"slug":"169429576296","cx":1374,"cy":750,"d":"M1370,787L1359,782L1355,776L1357,746L1369,725L1382,718L1430,715"},
+      {"id":3766,"r":"l","num":"71","name":"Zündhölzli","cat":"black","len":1800,"slug":"164351479381","cx":1783,"cy":589,"d":"M1808,526L1804,553L1762,621L1758,656"},
+      {"id":3765,"r":"l","num":"72","name":"Black Viper","cat":"black","len":2850,"slug":"800644343326","cx":1719,"cy":607,"d":"M1802,509L1798,521L1764,546L1758,583L1706,612L1680,635L1669,655L1662,692L1637,710"},
+      {"id":12665,"r":"l","num":"73","name":"Safari","cat":"blue","len":1000,"slug":"688150193256","cx":1729,"cy":708,"d":"M1690,751L1704,726L1762,690L1760,667"},
+      {"id":12666,"r":"l","num":"73a","name":"Riedboden","cat":"blue","len":1800,"slug":"456428653411","cx":1597,"cy":782,"d":"M1689,752L1671,759L1655,785L1628,783L1611,790L1592,789L1570,800L1520,800L1517,781L1513,777"},
+      {"id":15512,"r":"l","num":"73b","name":"Bananen Wald","cat":"yellow","len":1300,"slug":"463817125656","cx":1620,"cy":770,"d":"M1689,752L1652,751L1624,771L1597,776L1537,800"},
+      {"id":12678,"r":"l","num":"74","name":"Wasserböden","cat":"blue","len":1050,"slug":"379125325463","cx":1675,"cy":735,"d":"M1658,720L1668,726L1674,736L1686,743L1689,751"},
+      {"id":12746,"r":"l","num":"74a","name":"Stallpiste","cat":"blue","len":1200,"slug":"369841178812","cx":1565,"cy":748,"d":"M1656,719L1620,727L1562,757L1537,763L1510,758L1503,764"},
+      {"id":12679,"r":"l","num":"75","name":"Verbindung: Valbella ↦ Stätz","cat":"blue","len":1500,"slug":"402372914653","cx":1495,"cy":687,"d":"M1496,744L1487,738L1481,718L1462,698L1488,679L1490,663L1495,657L1536,638L1533,633L1516,628L1512,622M1469,733L1478,730L1486,737"},
+      {"id":3769,"r":"l","num":"76","name":"Sartons ↦ Valbella","cat":"blue","len":1800,"slug":"193417818371","cx":1394,"cy":698,"d":"M1335,651L1330,660L1340,686L1351,697L1396,694L1406,699L1413,711L1446,720L1454,729L1469,733"},
+      {"id":3775,"r":"l","num":"77","name":"Obertor","cat":"blue","len":1400,"slug":"729906498121","cx":1340,"cy":754,"d":"M1364,732L1353,740L1317,741L1302,748L1333,776L1368,787"},
+      {"id":12680,"r":"l","num":"78","name":"Damiez","cat":"blue","len":1450,"slug":"935605969461","cx":1523,"cy":747,"d":"M1584,711L1557,732L1531,738L1507,750L1503,762L1512,776M1514,746L1497,745L1504,764"},
+      {"id":3773,"r":"l","num":"78a","name":"Farbela ↦ Churwalden","cat":"red","len":1000,"slug":"341696080315","cx":1457,"cy":825,"d":"M1503,764L1497,797L1460,807L1418,841L1425,862L1440,881"},
+      {"id":3774,"r":"l","num":"79","name":"Proschieri ↦ Churwalden","cat":"blue","len":4200,"slug":"601562113951","cx":1510,"cy":896,"d":"M1371,787L1381,793L1380,815L1401,855L1419,872L1442,882L1475,914L1522,923L1557,944L1631,961L1640,971L1692,971L1720,965"},
+      {"id":3779,"r":"l","num":"80","name":"Grünbühl","cat":"blue","len":4500,"slug":"877761423742","cx":1956,"cy":757,"d":"M1976,758L1951,773M1906,816L1929,813L1933,805M1990,635L2004,636L2020,648L2000,691L1995,726L1999,746L1987,756L1959,762L1947,778L1934,779L1932,807L1912,812L1901,821L1896,821"},
+      {"id":3780,"r":"l","num":"81","name":"Schrägrot","cat":"red","len":2000,"slug":"451656302717","cx":1975,"cy":677,"d":"M1989,636L1982,637L1990,649L1981,678L1931,783"},
+      {"id":1640838,"r":"l","num":"81a","name":"Rot zur Alp","cat":"red","len":0,"slug":"188642218912","cx":1913,"cy":775,"d":"M1907,815L1910,800L1897,782L1940,703"},
+      {"id":3778,"r":"l","num":"82","name":"Schwarz","cat":"black","len":2000,"slug":"774708228560","cx":1926,"cy":723,"d":"M1977,689L1966,696L1934,706L1893,752L1885,771L1893,821M1984,635L1966,640L1944,679L1924,695L1921,718M1887,761L1887,770L1897,782"},
+      {"id":1564438,"r":"l","num":"82a","name":"Kill Bill","cat":"black","len":0},
+      {"id":3781,"r":"l","num":"83","name":"Talabfahrt","cat":"red","len":2200,"slug":"929615412868","cx":1838,"cy":899,"d":"M1905,828L1887,832L1866,852L1862,874L1844,892L1844,918L1831,942L1817,942L1806,951L1791,950L1750,970L1745,977M1895,822L1884,834"},
+      {"id":3776,"r":"l","num":"84","name":"Pradafenz","cat":"blue","len":2000,"slug":"556995901405","cx":1765,"cy":950,"d":"M1808,911L1801,925L1778,945L1745,966L1733,965M1750,970L1737,967"},
+      {"id":1981834,"r":"l","num":"","name":"Aufstiegsroute Skitourenpiste","cat":"yellow","len":0,"slug":"822273867748","cx":1493,"cy":279,"d":"M1351,483L1380,460L1413,442L1425,426L1430,395L1418,366L1434,354L1428,336L1440,328L1444,320L1447,297L1442,280L1454,273L1473,253L1480,226L1513,201L1528,195L1545,197L1580,217L1602,214L1616,206L1621,193L1610,162L1586,154L1578,147L1590,141"},
+      {"id":3785,"r":"l","num":"","name":"Dieschen","cat":"blue","len":1800,"slug":"631274613059","cx":1226,"cy":468,"d":"M1246,468L1239,474L1222,474L1209,471L1205,463L1217,458L1246,468"},
+      {"id":3782,"r":"l","num":"","name":"Fastatsch","cat":"blue","len":2400,"slug":"745007175524","cx":1228,"cy":634,"d":"M1211,628L1236,621L1247,623L1251,637L1249,657L1253,665L1233,648L1207,637L1198,623M1195,613L1199,624L1229,637L1251,637"},
+      {"id":1981878,"r":"l","num":"","name":"Globipiste","cat":"blue","len":0},
+      {"id":1981973,"r":"l","num":"","name":"Nachtskifahren","cat":"blue","len":0},
+      {"id":3822,"r":"l","num":"","name":"Permanente Rennstrecke Pedra Grossa","cat":"blue","len":450},
+      {"id":3130,"r":"a","num":"1","name":"Hintere Piste oberer Teil","cat":"red","len":600,"slug":"472628284607","cx":283,"cy":390,"d":"M296,396L302,374L313,362L295,379L247,402L251,406L276,411"},
+      {"id":1263621,"r":"a","num":"1a","name":"Hintere Piste unterer Teil","cat":"red","len":900,"slug":"205170472852","cx":213,"cy":439,"d":"M250,406L235,412L198,437L197,442L203,447L193,460L214,466"},
+      {"id":13837,"r":"a","num":"1b","name":"Skibob Piste","cat":"yellow","len":1500,"slug":"234246742127","cx":174,"cy":547,"d":"M214,466L201,488L211,502L208,522L203,530L187,541L188,556L133,570L100,591L112,617L153,629"},
+      {"id":12706,"r":"a","num":"1h","name":"Heimfahrtspiste Robinson","cat":"blue","len":1500,"slug":"436327923325","cx":71,"cy":815,"d":"M115,713L100,736L90,764L56,800L67,850L50,868L43,891L47,899"},
+      {"id":3131,"r":"a","num":"2","name":"Mittlere Piste","cat":"red","len":1500,"slug":"580315711489","cx":270,"cy":446,"d":"M326,366L320,369L301,393L247,434L216,464L223,483L244,489L266,506L283,512"},
+      {"id":13849,"r":"a","num":"2a","name":"Munggaegg","cat":"red","len":800,"slug":"694883803718","cx":254,"cy":476,"d":"M264,423L255,465L254,496L241,518"},
+      {"id":13850,"r":"a","num":"2b","name":"Herrenbächli - Hundschopf - Alpenblick","cat":"red","len":1500,"slug":"920377452986","cx":234,"cy":569,"d":"M215,640L212,622L227,612L234,586L224,576L221,566L236,542L238,521L252,513L281,511"},
+      {"id":14998,"r":"a","num":"2c","name":"Alpenblick - Hörnli-Express Tal","cat":"red","len":1200,"slug":"809796147493","cx":169,"cy":643,"d":"M266,592L222,613L194,613L191,619L177,621L172,629L150,631L147,647L139,653L126,681L125,701L116,712"},
+      {"id":3132,"r":"a","num":"3","name":"Direttisima","cat":"black","len":1500,"slug":"782083925883","cx":312,"cy":444,"d":"M344,378L345,385L324,420L324,443L284,471L279,498L282,511"},
+      {"id":12719,"r":"a","num":"3a","name":"Piste 3","cat":"yellow","len":700,"slug":"945716964825","cx":299,"cy":424,"d":"M296,396L296,407L307,431L295,463"},
+      {"id":3133,"r":"a","num":"4","name":"Skiclub","cat":"black","len":1400,"slug":"214313361115","cx":335,"cy":459,"d":"M364,388L365,399L355,426L335,459L335,483L331,494L315,508L284,512"},
+      {"id":3134,"r":"a","num":"5","name":"Hörnli Traverse","cat":"blue","len":1800,"slug":"454918039673","cx":375,"cy":431,"d":"M329,367L341,376L372,392L379,407L388,415L384,439L373,450L386,462L387,470L392,476L392,490"},
+      {"id":13851,"r":"a","num":"5a","name":"Strada Oberer Teil","cat":"blue","len":600,"slug":"234811558036","cx":393,"cy":491,"d":"M414,479L403,482L362,511"},
+      {"id":13852,"r":"a","num":"5b","name":"Zufahrt SB Hörnli Talstation","cat":"blue","len":500,"slug":"192481491893","cx":318,"cy":513,"d":"M284,513L308,516L362,511"},
+      {"id":15513,"r":"a","num":"5c","name":"Strada Unterer Teil","cat":"blue","len":1300,"slug":"104196217450","cx":318,"cy":544,"d":"M362,511L326,528L266,592"},
+      {"id":13853,"r":"a","num":"5d","name":"SBP Tal - Carmenna Tal","cat":"blue","len":1100,"slug":"407111634420","cx":240,"cy":667,"d":"M224,694L223,727L230,734L243,734L239,739M191,717L223,695L231,661L258,639L258,630L254,627L257,622L251,612L253,605L242,617L256,624"},
+      {"id":14999,"r":"a","num":"5e","name":"Klempen - Alpentobel","cat":"blue","len":1200,"slug":"168311126795","cx":217,"cy":660,"d":"M266,592L217,633L216,642L222,651L211,666L210,682L204,699L191,717"},
+      {"id":3135,"r":"a","num":"6","name":"SBP Berg-Oberer Carmennahang-Unterer Carmennahang-Zufahrt SBP Tal","cat":"red","len":2600,"slug":"892536001738","cx":366,"cy":546,"d":"M260,629L290,630L310,626L350,595L372,564L369,534L402,502L407,482L416,480M389,567L368,542M393,488L400,502L399,507"},
+      {"id":13854,"r":"a","num":"6a","name":"Emsla","cat":"red","len":1700,"slug":"516846760239","cx":287,"cy":649,"d":"M334,607L327,615L321,632L263,664L252,678L223,696"},
+      {"id":3136,"r":"a","num":"7","name":"Obersässpiste","cat":"red","len":1500,"slug":"160812081341","cx":401,"cy":540,"d":"M408,480L417,506L408,534L409,555L405,566L396,568L376,566L368,571M417,502L409,556"},
+      {"id":3137,"r":"a","num":"8","name":"Weisshorn-Carmennaberg","cat":"black","len":700,"slug":"100749961155","cx":621,"cy":474,"d":"M633,474L610,474"},
+      {"id":13855,"r":"a","num":"8a","name":"Carmennaberg-Carmennahütte","cat":"black","len":1500,"slug":"909022566214","cx":466,"cy":533,"d":"M610,474L580,467L546,476L514,495L441,554L411,571L375,578L357,587M423,562L405,566"},
+      {"id":3138,"r":"a","num":"9","name":"Carmenna Berg-Carmenna Mitte","cat":"yellow","len":2300,"slug":"165779210704","cx":487,"cy":552,"d":"M598,469L583,471L569,478L543,510L519,528M519,528L470,560L449,581L421,595L413,623L407,629L348,649"},
+      {"id":11389,"r":"a","num":"9a","name":"Carmenna Mitte-Briggerhang Traverse-Ried Berg","cat":"blue","len":1400,"slug":"607042690468","cx":422,"cy":680,"d":"M397,627L440,646L441,653L428,664L440,679L430,692L418,724L382,753"},
+      {"id":13856,"r":"a","num":"9b","name":"Carmenna Mitte-Emsla","cat":"red","len":1900,"slug":"803156466878","cx":310,"cy":656,"d":"M266,662L295,660L308,655L330,656L350,648"},
+      {"id":13857,"r":"a","num":"9c","name":"PGS","cat":"red","len":1600,"slug":"655739661220","cx":292,"cy":689,"d":"M349,648L336,661L305,673L266,704L252,717L244,733"},
+      {"id":1263623,"r":"a","num":"9d","name":"Donauwellen","cat":"red","len":400,"slug":"466955688833","cx":307,"cy":638,"d":"M349,648L327,638L291,638L260,629"},
+      {"id":1263624,"r":"a","num":"9e","name":"Kollerhupf Verlängerung","cat":"red","len":700,"slug":"774105456059","cx":392,"cy":615,"d":"M422,593L405,603L349,648"},
+      {"id":3139,"r":"a","num":"10","name":"Weisshorngipfel-Sattelhütte-LAW Mitte","cat":"red","len":3700,"slug":"674498472059","cx":600,"cy":594,"d":"M636,475L649,476L639,481L642,484L668,489L665,516L677,529L680,544L689,554L687,562L664,588L664,607L652,614L612,624L593,632L558,637L524,653L487,664L444,699L434,711L428,729L388,749M646,627L665,606"},
+      {"id":11388,"r":"a","num":"10a","name":"Traxloch-Kreuzung Hintere Hütte","cat":"red","len":510,"slug":"353040978673","cx":485,"cy":653,"d":"M519,655L496,656L441,649"},
+      {"id":1263622,"r":"a","num":"10b","name":"Kreuzung Hintere Hütte- Ried Tal","cat":"red","len":690,"slug":"598054589058","cx":385,"cy":691,"d":"M441,649L397,667L403,678L376,691L370,703L325,758"},
+      {"id":3140,"r":"a","num":"11","name":"Leichte Maran Oberer Teil","cat":"blue","len":2500,"slug":"464860040937","cx":662,"cy":680,"d":"M665,604L703,640L709,652L697,679L681,690L662,722L662,729L670,738L610,769L571,775L516,799M664,634L693,638L705,644L709,651M646,627L669,622L693,630"},
+      {"id":17995,"r":"a","num":"11a","name":"Leichte Maran Unterer Teil","cat":"blue","len":2800,"slug":"721349007368","cx":600,"cy":859,"d":"M670,738L668,748L637,773L631,784L637,806L667,821L673,830L662,857L661,882L643,900L630,904L614,915L567,928L545,924L533,925L480,913L457,913L422,898"},
+      {"id":12707,"r":"a","num":"11h","name":"Heimfahrtspiste Valsana","cat":"blue","len":1900,"slug":"779982636641","cx":340,"cy":970,"d":"M440,908L448,938L434,945L423,959L344,965L325,975L310,992L296,994L286,1000L247,1003L191,998"},
+      {"id":12705,"r":"a","num":"12","name":"Diamond Slope","cat":"yellow","len":2400,"slug":"224205976299","cx":562,"cy":736,"d":"M648,630L661,628L663,636L626,671L604,703L569,735L559,749L538,756L531,783L517,799M517,799L447,828L423,847"},
+      {"id":3142,"r":"a","num":"13","name":"Ried Berg-Gondelbahn Kulm Tal","cat":"blue","len":1500,"slug":"542938261398","cx":270,"cy":760,"d":"M382,753L362,764L340,766L292,740L220,738L199,752L194,769L169,796"},
+      {"id":15000,"r":"a","num":"13a","name":"Carmenna Tal - Hörnli-Express Tal","cat":"blue","len":1000,"slug":"625666695350","cx":160,"cy":719,"d":"M223,738L193,718L150,715L141,719L132,710L123,715"},
+      {"id":15001,"r":"a","num":"13b","name":"Kulmwiese","cat":"blue","len":1000,"slug":"692632541445","cx":151,"cy":769,"d":"M191,717L159,749L113,773L109,788M158,750L152,769L152,785L159,795L169,797"},
+      {"id":3143,"r":"a","num":"14","name":"Gondelbahn Kulm Berg-Tschuggenhütte-Ried Tal","cat":"blue","len":1200,"slug":"915619125377","cx":274,"cy":772,"d":"M259,771L260,777L266,778M325,757L303,753L277,758L256,777L257,787L266,788"},
+      {"id":14248,"r":"a","num":"14a","name":"Gondelbahn Kulm Berg - Ried Berg","cat":"blue","len":700,"slug":"394675456610","cx":363,"cy":774,"d":"M300,803L296,789L303,779L354,780L371,770L383,752L411,755L422,762M375,796L374,785L383,764L383,753"},
+      {"id":12708,"r":"a","num":"14h","name":"Heimfahrtspiste Tschuggen","cat":"blue","len":1000,"slug":"600758837723","cx":218,"cy":782,"d":"M265,765L249,753L238,756L210,784L188,799L157,836"},
+      {"id":3144,"r":"a","num":"15","name":"Tomelisteilhang","cat":"blue","len":900,"slug":"123622669318","cx":341,"cy":831,"d":"M395,871L392,861L370,842L284,792L266,788"},
+      {"id":14412,"r":"a","num":"15a","name":"LAW Mittelstation - Tomeli Tal - Vetter","cat":"blue","len":3000,"slug":"479421868803","cx":323,"cy":862,"d":"M222,935L203,933L219,923L214,914L226,905L267,901L287,885L325,881L360,886L393,873L402,857L401,833L396,819L376,799L375,792L401,763L422,762"},
+      {"id":12651,"r":"a","num":"16","name":"Prätschli Pisten","cat":"blue","len":1400,"slug":"426696002935","cx":434,"cy":866,"d":"M446,909L444,881L456,862L457,851L449,847L425,846L413,853L403,854L421,866L418,881L419,873L432,854L444,847M458,851L445,856L434,870L418,882L419,897"},
+      {"id":13469,"r":"a","num":"","name":"Permanete Rennstrecke","cat":"blue","len":0},
+      {"id":15048,"r":"a","num":"","name":"Zufahrt GOB Hörnli Express","cat":"blue","len":400}
+    ];
+    const PISTEN_LABELS = [
+      { text: 'Rothorn', x: 834, y: 121, r: 'l' },
+      { text: 'Scharmoin', x: 1085, y: 406, r: 'l' },
+      { text: 'Lenzerheide', x: 1233, y: 419, r: 'l' },
+      { text: 'Valbella', x: 1279, y: 634, r: 'l' },
+      { text: 'Parpan', x: 1268, y: 775, r: 'l' },
+      { text: 'Scalottas', x: 1588, y: 131, r: 'l' },
+      { text: 'Lavoz', x: 1815, y: 395, r: 'l' },
+      { text: 'Stätzerhorn', x: 1846, y: 463, r: 'l' },
+      { text: 'Heidbüel', x: 1716, y: 751, r: 'l' },
+      { text: 'Churwalden', x: 1714, y: 985, r: 'l' },
+      { text: 'Urdenfürggli', x: 591, y: 331, r: 'a' },
+      { text: 'Hörnli', x: 318, y: 340, r: 'a' },
+      { text: 'Weisshorn', x: 655, y: 448, r: 'a' },
+      { text: 'Brüggerhorn', x: 670, y: 588, r: 'a' },
+      { text: 'Arosa', x: 161, y: 923, r: 'a' }
+    ];
+    let pistenState = PISTEN_META.map(m => ({ ...m, status: 'loading', openM: 0 }));
+    let pistenIncludeArosa = false;
+    let pistenCatFilter = 'all';
+    let onlyOpenPisten = false;
+    let selectedPisteId = null;
+    const PISTEN_ZOOM_MIN = 1, PISTEN_ZOOM_MAX = 5.0, PISTEN_ZOOM_DEFAULT = 1.45;
+    let pistenZoom = PISTEN_ZOOM_DEFAULT;
+    let pistenPinch = null;
+    let pistenMapInitialized = false;
+
     let liftsState = [...INITIAL_LIFTS];
     // Two independent filters: sector (all / east / west) and "only open".
     // Default: west side, only open lifts.
@@ -968,188 +1247,6 @@
       currentLiftSector = DEFAULT_LIFT_SECTOR;
       onlyOpenLifts = DEFAULT_ONLY_OPEN;
       renderLifts();
-    }
-
-    function renderLoipenMap() {
-      const svg = document.getElementById('loipenMapSvg');
-      if (!svg) return;
-      const COLOR = { open: '#10b981', partial: '#f59e0b', closed: '#f43f5e', loading: '#94a3b8', unknown: '#94a3b8' };
-      // Draw unselected trails first, then selected trail on top so highlight is never covered
-      const ordered = [...loipenState].sort((a, b) => (a.id === selectedLoipeId ? 1 : b.id === selectedLoipeId ? -1 : 0));
-      const trailsSvg = ordered.map(l => {
-        const info = loipeSummary(l);
-        const isSel = l.id === selectedLoipeId;
-        const matches = loipeMatchesFilter(l);
-        const col = COLOR[info.state] || COLOR.unknown;
-        const opacity = selectedLoipeId ? (isSel ? 1 : 0.35) : (matches ? 0.95 : 0.25);
-        const baseW = isSel ? 11 : 7;
-        const caseW = isSel ? 19 : 11;
-        const caseCol = isSel ? '#ffffff' : 'rgba(15,23,42,0.82)';
-        const dash = info.state === 'closed' ? ' stroke-dasharray="14 10"' : '';
-        return `
-          <g opacity="${opacity}" style="cursor:pointer" onclick="selectLoipe('${l.id}')">
-            <path d="${l.d}" fill="none" stroke="${caseCol}" stroke-width="${caseW}" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="${l.d}" fill="none" stroke="${col}" stroke-width="${baseW}" stroke-linecap="round" stroke-linejoin="round"${dash} />
-            <path d="${l.d}" fill="none" stroke="transparent" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
-          </g>
-        `;
-      }).join('');
-
-      const labelsSvg = LOIPEN_LABELS.map(lb => {
-        const w = lb.text.length * 14 + 22;
-        return `
-          <g pointer-events="none" transform="translate(${lb.x},${lb.y})">
-            <rect x="${-w / 2}" y="-16" width="${w}" height="28" rx="14" fill="rgba(15,23,42,0.78)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
-            <text x="0" y="4" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc" font-family="Inter,sans-serif">${lb.text}</text>
-          </g>
-        `;
-      }).join('');
-
-      svg.innerHTML = trailsSvg + labelsSvg;
-    }
-
-    function renderLoipenSelectedBar() {
-      const bar = document.getElementById('loipenSelectedBar');
-      if (!bar) return;
-      const l = loipenState.find(x => x.id === selectedLoipeId);
-      if (!l) {
-        bar.classList.add('hidden');
-        bar.innerHTML = '';
-        return;
-      }
-      const info = loipeSummary(l);
-      const kmTxt = info.openM > 0 && info.openM < info.totalM
-        ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
-        : fmtKm(info.totalM);
-      const diffCls = l.difficulty === 'schwer' ? 'bg-slate-800 text-slate-200 border-white/20'
-        : l.difficulty === 'mittel' ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-        : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-      const stylePill = (label, open, status) => open
-        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${label} ✓</span>`
-        : status === 'closed'
-        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${label} ✕</span>`
-        : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400 border border-white/10">${label} –</span>`;
-      const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
-      bar.classList.remove('hidden');
-      bar.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-xs font-bold text-white">${l.name}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${diffCls}">${l.difficulty}</span>
-              ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Nachtloipe</span>' : ''}
-            </div>
-            <div class="mt-1.5 flex items-center gap-1.5 flex-wrap text-[11px] text-slate-300">
-              <span class="font-mono font-semibold text-white">${kmTxt}</span>
-              ${info.condition ? `<span class="text-slate-400">• ${info.condition}</span>` : ''}
-              ${stylePill('Klassisch', info.cOpen, l.classic.status)}
-              ${stylePill('Skating', info.sOpen, l.skating.status)}
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <a href="${deepLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">Karte ↗</a>
-            <button onclick="selectLoipe('${l.id}')" aria-label="Schliessen" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 border border-white/10 text-xs font-bold">✕</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderLoipenCards() {
-      const container = document.getElementById('loipenContainer');
-      if (!container) return;
-      const filtered = loipenState.filter(loipeMatchesFilter);
-      if (!filtered.length) {
-        container.innerHTML = `
-          <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
-            Keine Loipen für diesen Filter gefunden.
-          </div>
-        `;
-        return;
-      }
-      container.innerHTML = filtered.map(l => {
-        const info = loipeSummary(l);
-        const isSel = l.id === selectedLoipeId;
-        const kmTxt = info.openM > 0 && info.openM < info.totalM
-          ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
-          : fmtKm(info.totalM);
-        const diffDot = l.difficulty === 'schwer' ? 'bg-slate-200'
-          : l.difficulty === 'mittel' ? 'bg-rose-400' : 'bg-sky-400';
-        let badgeHtml;
-        if (info.state === 'open') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>`;
-        } else if (info.state === 'partial') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Teilweise</span>`;
-        } else if (info.state === 'closed') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen</span>`;
-        } else if (info.state === 'loading') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>Lädt…</span>`;
-        } else {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">–</span>`;
-        }
-        const styleTag = (lbl, open, st) => open
-          ? `<span class="text-emerald-300">${lbl} ✓</span>`
-          : st === 'closed' ? `<span class="text-rose-300/80">${lbl} ✕</span>` : `<span class="text-slate-500">${lbl} –</span>`;
-        const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
-        return `
-          <div onclick="selectLoipe('${l.id}', true)" class="glass-card rounded-2xl p-3.5 cursor-pointer transition ${isSel ? 'ring-1 ring-sky-400 border-sky-400/60 bg-sky-500/10' : 'hover:border-white/20'}">
-            <div class="flex items-center justify-between gap-2.5">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full ${diffDot} shrink-0" title="Schwierigkeit: ${l.difficulty}"></span>
-                  <h3 class="text-sm font-bold text-white truncate">${l.name}</h3>
-                  ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Nacht</span>' : ''}
-                </div>
-                <p class="text-[11px] text-slate-400 mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5">
-                  <span class="font-mono text-slate-200 font-semibold">${kmTxt}</span>
-                  ${info.condition ? `<span>• ${info.condition}</span>` : ''}
-                  <span>• ${styleTag('Klass.', info.cOpen, l.classic.status)} / ${styleTag('Skat.', info.sOpen, l.skating.status)}</span>
-                </p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${badgeHtml}
-                <a href="${deepLink}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Auf Karte öffnen" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-white/10 text-xs font-bold">↗</a>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderLoipen() {
-      const summaries = loipenState.map(l => ({ l, info: loipeSummary(l) }));
-      const openTrails = summaries.filter(x => x.info.state === 'open' || x.info.state === 'partial').length;
-      const totalM = summaries.reduce((s, x) => s + x.info.totalM, 0);
-      const openM = summaries.reduce((s, x) => s + x.info.openM, 0);
-      const anyLoading = summaries.every(x => x.info.state === 'loading');
-      const nightOpen = summaries.some(x => x.l.lighted && (x.info.state === 'open' || x.info.state === 'partial'));
-      const nightKnown = summaries.some(x => x.l.lighted && x.info.state !== 'loading' && x.info.state !== 'unknown');
-
-      const openEl = document.getElementById('loipenOpenCount');
-      const totalEl = document.getElementById('loipenTotalCount');
-      const openKmEl = document.getElementById('loipenOpenKm');
-      const totalKmEl = document.getElementById('loipenTotalKm');
-      const nightEl = document.getElementById('loipenNightStatus');
-      if (openEl) openEl.textContent = anyLoading ? '–' : String(openTrails);
-      if (totalEl) totalEl.textContent = String(loipenState.length);
-      if (openKmEl) openKmEl.textContent = anyLoading ? '–' : (openM / 1000).toFixed(1);
-      if (totalKmEl) totalKmEl.textContent = (totalM / 1000).toFixed(1);
-      if (nightEl) {
-        if (!nightKnown) {
-          nightEl.textContent = '–';
-          nightEl.className = 'mt-0.5 text-sm font-bold text-slate-300 leading-7';
-        } else if (nightOpen) {
-          nightEl.textContent = 'Offen';
-          nightEl.className = 'mt-0.5 text-sm font-bold text-emerald-400 leading-7';
-        } else {
-          nightEl.textContent = 'Zu';
-          nightEl.className = 'mt-0.5 text-sm font-bold text-rose-400 leading-7';
-        }
-      }
-
-      updateLoipenFilterPills();
-      renderLoipenMap();
-      renderLoipenSelectedBar();
-      renderLoipenCards();
     }
 
     // =========================================================================
@@ -1212,188 +1309,6 @@
         if (filter === 'all') onlyOpenLifts = false;
       }
       renderLifts();
-    }
-
-    function renderLoipenMap() {
-      const svg = document.getElementById('loipenMapSvg');
-      if (!svg) return;
-      const COLOR = { open: '#10b981', partial: '#f59e0b', closed: '#f43f5e', loading: '#94a3b8', unknown: '#94a3b8' };
-      // Draw unselected trails first, then selected trail on top so highlight is never covered
-      const ordered = [...loipenState].sort((a, b) => (a.id === selectedLoipeId ? 1 : b.id === selectedLoipeId ? -1 : 0));
-      const trailsSvg = ordered.map(l => {
-        const info = loipeSummary(l);
-        const isSel = l.id === selectedLoipeId;
-        const matches = loipeMatchesFilter(l);
-        const col = COLOR[info.state] || COLOR.unknown;
-        const opacity = selectedLoipeId ? (isSel ? 1 : 0.35) : (matches ? 0.95 : 0.25);
-        const baseW = isSel ? 11 : 7;
-        const caseW = isSel ? 19 : 11;
-        const caseCol = isSel ? '#ffffff' : 'rgba(15,23,42,0.82)';
-        const dash = info.state === 'closed' ? ' stroke-dasharray="14 10"' : '';
-        return `
-          <g opacity="${opacity}" style="cursor:pointer" onclick="selectLoipe('${l.id}')">
-            <path d="${l.d}" fill="none" stroke="${caseCol}" stroke-width="${caseW}" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="${l.d}" fill="none" stroke="${col}" stroke-width="${baseW}" stroke-linecap="round" stroke-linejoin="round"${dash} />
-            <path d="${l.d}" fill="none" stroke="transparent" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
-          </g>
-        `;
-      }).join('');
-
-      const labelsSvg = LOIPEN_LABELS.map(lb => {
-        const w = lb.text.length * 14 + 22;
-        return `
-          <g pointer-events="none" transform="translate(${lb.x},${lb.y})">
-            <rect x="${-w / 2}" y="-16" width="${w}" height="28" rx="14" fill="rgba(15,23,42,0.78)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
-            <text x="0" y="4" text-anchor="middle" font-size="19" font-weight="700" fill="#f8fafc" font-family="Inter,sans-serif">${lb.text}</text>
-          </g>
-        `;
-      }).join('');
-
-      svg.innerHTML = trailsSvg + labelsSvg;
-    }
-
-    function renderLoipenSelectedBar() {
-      const bar = document.getElementById('loipenSelectedBar');
-      if (!bar) return;
-      const l = loipenState.find(x => x.id === selectedLoipeId);
-      if (!l) {
-        bar.classList.add('hidden');
-        bar.innerHTML = '';
-        return;
-      }
-      const info = loipeSummary(l);
-      const kmTxt = info.openM > 0 && info.openM < info.totalM
-        ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
-        : fmtKm(info.totalM);
-      const diffCls = l.difficulty === 'schwer' ? 'bg-slate-800 text-slate-200 border-white/20'
-        : l.difficulty === 'mittel' ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-        : 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-      const stylePill = (label, open, status) => open
-        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${label} ✓</span>`
-        : status === 'closed'
-        ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${label} ✕</span>`
-        : `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-800 text-slate-400 border border-white/10">${label} –</span>`;
-      const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
-      bar.classList.remove('hidden');
-      bar.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-xs font-bold text-white">${l.name}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${diffCls}">${l.difficulty}</span>
-              ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Nachtloipe</span>' : ''}
-            </div>
-            <div class="mt-1.5 flex items-center gap-1.5 flex-wrap text-[11px] text-slate-300">
-              <span class="font-mono font-semibold text-white">${kmTxt}</span>
-              ${info.condition ? `<span class="text-slate-400">• ${info.condition}</span>` : ''}
-              ${stylePill('Klassisch', info.cOpen, l.classic.status)}
-              ${stylePill('Skating', info.sOpen, l.skating.status)}
-            </div>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <a href="${deepLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">Karte ↗</a>
-            <button onclick="selectLoipe('${l.id}')" aria-label="Schliessen" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 border border-white/10 text-xs font-bold">✕</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderLoipenCards() {
-      const container = document.getElementById('loipenContainer');
-      if (!container) return;
-      const filtered = loipenState.filter(loipeMatchesFilter);
-      if (!filtered.length) {
-        container.innerHTML = `
-          <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
-            Keine Loipen für diesen Filter gefunden.
-          </div>
-        `;
-        return;
-      }
-      container.innerHTML = filtered.map(l => {
-        const info = loipeSummary(l);
-        const isSel = l.id === selectedLoipeId;
-        const kmTxt = info.openM > 0 && info.openM < info.totalM
-          ? `${(info.openM / 1000).toFixed(1)} / ${(info.totalM / 1000).toFixed(1)} km`
-          : fmtKm(info.totalM);
-        const diffDot = l.difficulty === 'schwer' ? 'bg-slate-200'
-          : l.difficulty === 'mittel' ? 'bg-rose-400' : 'bg-sky-400';
-        let badgeHtml;
-        if (info.state === 'open') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>`;
-        } else if (info.state === 'partial') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Teilweise</span>`;
-        } else if (info.state === 'closed') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Geschlossen</span>`;
-        } else if (info.state === 'loading') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>Lädt…</span>`;
-        } else {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">–</span>`;
-        }
-        const styleTag = (lbl, open, st) => open
-          ? `<span class="text-emerald-300">${lbl} ✓</span>`
-          : st === 'closed' ? `<span class="text-rose-300/80">${lbl} ✕</span>` : `<span class="text-slate-500">${lbl} –</span>`;
-        const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
-        return `
-          <div onclick="selectLoipe('${l.id}', true)" class="glass-card rounded-2xl p-3.5 cursor-pointer transition ${isSel ? 'ring-1 ring-sky-400 border-sky-400/60 bg-sky-500/10' : 'hover:border-white/20'}">
-            <div class="flex items-center justify-between gap-2.5">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full ${diffDot} shrink-0" title="Schwierigkeit: ${l.difficulty}"></span>
-                  <h3 class="text-sm font-bold text-white truncate">${l.name}</h3>
-                  ${l.lighted ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Nacht</span>' : ''}
-                </div>
-                <p class="text-[11px] text-slate-400 mt-1 flex items-center flex-wrap gap-x-2 gap-y-0.5">
-                  <span class="font-mono text-slate-200 font-semibold">${kmTxt}</span>
-                  ${info.condition ? `<span>• ${info.condition}</span>` : ''}
-                  <span>• ${styleTag('Klass.', info.cOpen, l.classic.status)} / ${styleTag('Skat.', info.sOpen, l.skating.status)}</span>
-                </p>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${badgeHtml}
-                <a href="${deepLink}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Auf Karte öffnen" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-white/10 text-xs font-bold">↗</a>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderLoipen() {
-      const summaries = loipenState.map(l => ({ l, info: loipeSummary(l) }));
-      const openTrails = summaries.filter(x => x.info.state === 'open' || x.info.state === 'partial').length;
-      const totalM = summaries.reduce((s, x) => s + x.info.totalM, 0);
-      const openM = summaries.reduce((s, x) => s + x.info.openM, 0);
-      const anyLoading = summaries.every(x => x.info.state === 'loading');
-      const nightOpen = summaries.some(x => x.l.lighted && (x.info.state === 'open' || x.info.state === 'partial'));
-      const nightKnown = summaries.some(x => x.l.lighted && x.info.state !== 'loading' && x.info.state !== 'unknown');
-
-      const openEl = document.getElementById('loipenOpenCount');
-      const totalEl = document.getElementById('loipenTotalCount');
-      const openKmEl = document.getElementById('loipenOpenKm');
-      const totalKmEl = document.getElementById('loipenTotalKm');
-      const nightEl = document.getElementById('loipenNightStatus');
-      if (openEl) openEl.textContent = anyLoading ? '–' : String(openTrails);
-      if (totalEl) totalEl.textContent = String(loipenState.length);
-      if (openKmEl) openKmEl.textContent = anyLoading ? '–' : (openM / 1000).toFixed(1);
-      if (totalKmEl) totalKmEl.textContent = (totalM / 1000).toFixed(1);
-      if (nightEl) {
-        if (!nightKnown) {
-          nightEl.textContent = '–';
-          nightEl.className = 'mt-0.5 text-sm font-bold text-slate-300 leading-7';
-        } else if (nightOpen) {
-          nightEl.textContent = 'Offen';
-          nightEl.className = 'mt-0.5 text-sm font-bold text-emerald-400 leading-7';
-        } else {
-          nightEl.textContent = 'Zu';
-          nightEl.className = 'mt-0.5 text-sm font-bold text-rose-400 leading-7';
-        }
-      }
-
-      updateLoipenFilterPills();
-      renderLoipenMap();
-      renderLoipenSelectedBar();
-      renderLoipenCards();
     }
 
     function updateFilterPills() {
@@ -1583,8 +1498,20 @@
                 lighted: Boolean(f.lighted),
                 remarks: f.statusRemarks || null
               }));
+            const pisten = api.facilities
+              .filter(f => f.group === 'SKIPISTE' && (f.resortId === 57 || f.resortId === 67) && f.name)
+              .map(f => ({
+                id: f.id,
+                r: f.resortId === 67 ? 'a' : 'l',
+                num: (f.initial || '').trim(),
+                name: f.name.trim(),
+                cat: (f.cartography && f.cartography.difficulty) || (f.cartography && f.cartography.variant === 'ski_touring' ? 'yellow' : 'blue'),
+                status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
+                lenM: f.lengthTotalM || 0,
+                openM: f.lengthOpenM || 0
+              }));
             if (lifts.length < 20) throw new Error('Too few lifts in map API');
-            return { kind: 'json', data: { lifts, loipen } };
+            return { kind: 'json', data: { lifts, loipen, pisten } };
           }
           if (candidate.type === 'json') {
             const data = await res.json();
@@ -1641,18 +1568,18 @@
           if (!map[name]) map[name] = item;
         });
         applyLiftStatusMap(map);
-        if (Array.isArray(result.data.loipen) && result.data.loipen.length > 0) {
-          applyLoipenList(result.data.loipen);
-        } else {
-          fetchLoipenFallback(ts);
-        }
+        const hasLoipen = Array.isArray(result.data.loipen) && result.data.loipen.length > 0;
+        const hasPisten = Array.isArray(result.data.pisten) && result.data.pisten.length > 0;
+        if (hasLoipen) applyLoipenList(result.data.loipen);
+        if (hasPisten) applyPistenList(result.data.pisten);
+        if (!hasLoipen || !hasPisten) fetchExtraFacilitiesFallback(ts, !hasLoipen, !hasPisten);
         document.getElementById('connectionBadgeText').textContent = 'Live';
         document.getElementById('connectionBadge').className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         if (manual) showToast('Live-Status aktualisiert');
         renderLifts();
         return;
       }
-      fetchLoipenFallback(ts);
+      fetchExtraFacilitiesFallback(ts, true, true);
 
       const fetchedHtml = result && result.kind === 'html' ? result.body : null;
 
@@ -1691,23 +1618,19 @@
     // 4B. LL LOIPEN (SWITCH, LIVE DATA, INTERACTIVE PANORAMA SVG MAP & LIST)
     // =========================================================================
     function setSportMode(mode) {
-      sportMode = mode === 'loipen' ? 'loipen' : 'lifts';
-      const liftsView = document.getElementById('liftsView');
-      const loipenView = document.getElementById('loipenView');
-      const btnLifts = document.getElementById('modeBtn-lifts');
-      const btnLoipen = document.getElementById('modeBtn-loipen');
-      if (liftsView) liftsView.classList.toggle('hidden', sportMode !== 'lifts');
-      if (loipenView) loipenView.classList.toggle('hidden', sportMode !== 'loipen');
-      const activeCls = 'py-2 px-3 rounded-xl text-xs font-bold transition bg-sky-500 text-slate-950 shadow-sm';
-      const inactiveCls = 'py-2 px-3 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white';
-      if (btnLifts) {
-        btnLifts.className = sportMode === 'lifts' ? activeCls : inactiveCls;
-        btnLifts.setAttribute('aria-pressed', sportMode === 'lifts' ? 'true' : 'false');
-      }
-      if (btnLoipen) {
-        btnLoipen.className = sportMode === 'loipen' ? activeCls : inactiveCls;
-        btnLoipen.setAttribute('aria-pressed', sportMode === 'loipen' ? 'true' : 'false');
-      }
+      sportMode = (mode === 'loipen' || mode === 'pisten') ? mode : 'lifts';
+      ['lifts', 'pisten', 'loipen'].forEach(m => {
+        const view = document.getElementById(`${m}View`);
+        const btn = document.getElementById(`modeBtn-${m}`);
+        const active = sportMode === m;
+        if (view) view.classList.toggle('hidden', !active);
+        if (btn) {
+          btn.className = active
+            ? 'py-2 px-2 rounded-xl text-xs font-bold transition bg-sky-500 text-slate-950 shadow-sm'
+            : 'py-2 px-2 rounded-xl text-xs font-bold transition text-slate-300 hover:text-white';
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+      });
       if (sportMode === 'loipen') {
         renderLoipen();
         if (!loipenMapInitialized) {
@@ -1715,25 +1638,32 @@
           initLoipenMapGestures();
           requestAnimationFrame(() => applyLoipenMapZoom(loipenZoom, null, null, 760, 520));
         }
+      } else if (sportMode === 'pisten') {
+        renderPisten();
+        if (!pistenMapInitialized) {
+          pistenMapInitialized = true;
+          initPistenMapGestures();
+          requestAnimationFrame(() => applyPistenMapZoom(pistenZoom, null, null, 1340, 540));
+        }
       }
     }
 
-    async function fetchLoipenFallback(ts) {
-      const mapApiUrl = 'https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57';
+    async function fetchExtraFacilitiesFallback(ts, needLoipen, needPisten) {
+      const mapApiUrl = 'https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67';
       const STATUS = { open: 'open', closed: 'closed', preparation: 'standby' };
       const sources = [
         async () => {
           const r = await fetch(`${IS_SARAH ? '../' : './'}lifts.json?t=${ts}`, { cache: 'no-store' });
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const d = await r.json();
-          if (d && Array.isArray(d.loipen) && d.loipen.length) return d.loipen;
-          throw new Error('No loipen in lifts.json');
+          return { loipen: d && d.loipen, pisten: d && d.pisten };
         },
         async () => {
           const r = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(mapApiUrl)}`, { cache: 'no-store' });
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const api = await r.json();
-          const list = (api.facilities || []).filter(f => f.group === 'LOIPE' && f.resortId === 57 && f.name).map(f => ({
+          const facs = api.facilities || [];
+          const loipen = facs.filter(f => f.group === 'LOIPE' && f.resortId === 57 && f.name).map(f => ({
             id: f.id,
             name: f.name.trim(),
             variant: (f.cartography && f.cartography.variant) || null,
@@ -1746,23 +1676,40 @@
             lighted: Boolean(f.lighted),
             remarks: f.statusRemarks || null
           }));
-          if (!list.length) throw new Error('Empty mapapi loipen');
-          return list;
+          const pisten = facs.filter(f => f.group === 'SKIPISTE' && (f.resortId === 57 || f.resortId === 67) && f.name).map(f => ({
+            id: f.id,
+            r: f.resortId === 67 ? 'a' : 'l',
+            num: (f.initial || '').trim(),
+            name: f.name.trim(),
+            cat: (f.cartography && f.cartography.difficulty) || (f.cartography && f.cartography.variant === 'ski_touring' ? 'yellow' : 'blue'),
+            status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
+            lenM: f.lengthTotalM || 0,
+            openM: f.lengthOpenM || 0
+          }));
+          return { loipen, pisten };
         }
       ];
+      let gotLoipen = !needLoipen, gotPisten = !needPisten;
       for (const load of sources) {
+        if (gotLoipen && gotPisten) break;
         try {
-          const list = await load();
-          applyLoipenList(list);
-          return;
+          const res = await load();
+          if (!gotLoipen && Array.isArray(res.loipen) && res.loipen.length) { applyLoipenList(res.loipen); gotLoipen = true; }
+          if (!gotPisten && Array.isArray(res.pisten) && res.pisten.length) { applyPistenList(res.pisten); gotPisten = true; }
         } catch (_) {}
       }
-      loipenState = loipenState.map(l => ({
-        ...l,
-        classic: { ...l.classic, status: l.classic.status === 'loading' ? 'unknown' : l.classic.status },
-        skating: { ...l.skating, status: l.skating.status === 'loading' ? 'unknown' : l.skating.status }
-      }));
-      renderLoipen();
+      if (!gotLoipen) {
+        loipenState = loipenState.map(l => ({
+          ...l,
+          classic: { ...l.classic, status: l.classic.status === 'loading' ? 'unknown' : l.classic.status },
+          skating: { ...l.skating, status: l.skating.status === 'loading' ? 'unknown' : l.skating.status }
+        }));
+        renderLoipen();
+      }
+      if (!gotPisten) {
+        pistenState = pistenState.map(p => ({ ...p, status: p.status === 'loading' ? 'unknown' : p.status }));
+        renderPisten();
+      }
     }
 
     function applyLoipenList(items) {
@@ -2116,6 +2063,345 @@
       renderLoipenMap();
       renderLoipenSelectedBar();
       renderLoipenCards();
+    }
+
+    // =========================================================================
+    // 4C. SKIPISTEN (INTERACTIVE PANORAMA SVG MAP WITH PINCH ZOOM + LIST)
+    // =========================================================================
+    function applyPistenList(items) {
+      const byId = new Map();
+      (items || []).forEach(it => { if (it && it.id != null) byId.set(Number(it.id), it); });
+      pistenState = PISTEN_META.map(m => {
+        const live = byId.get(m.id);
+        return live
+          ? { ...m, status: live.status || 'unknown', openM: live.openM || 0, len: live.lenM || m.len }
+          : { ...m, status: 'unknown', openM: 0 };
+      });
+      renderPisten();
+    }
+
+    function togglePistenArosa() {
+      pistenIncludeArosa = !pistenIncludeArosa;
+      if (!pistenIncludeArosa && selectedPisteId != null) {
+        const sel = pistenState.find(p => p.id === selectedPisteId);
+        if (sel && sel.r === 'a') selectedPisteId = null;
+      }
+      renderPisten();
+      if (pistenIncludeArosa) {
+        applyPistenMapZoom(Math.min(pistenZoom, 1.2), null, null, 700, 560);
+      } else {
+        applyPistenMapZoom(PISTEN_ZOOM_DEFAULT, null, null, 1340, 540);
+      }
+    }
+
+    function pistenInScope() {
+      return pistenState.filter(p => pistenIncludeArosa || p.r === 'l');
+    }
+
+    function pisteMatchesFilter(p) {
+      if (!pistenIncludeArosa && p.r !== 'l') return false;
+      if (onlyOpenPisten && p.status !== 'open') return false;
+      if (pistenCatFilter !== 'all' && p.cat !== pistenCatFilter) return false;
+      return true;
+    }
+
+    function setPistenFilter(filter) {
+      if (filter === 'open') onlyOpenPisten = !onlyOpenPisten;
+      else if (filter === 'all') { pistenCatFilter = 'all'; onlyOpenPisten = false; }
+      else pistenCatFilter = (pistenCatFilter === filter) ? 'all' : filter;
+      renderPisten();
+    }
+
+    function updatePistenFilterPills() {
+      const ACTIVE = 'pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition shrink-0';
+      const INACTIVE = 'pisten-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/90 text-slate-300 border border-white/10 transition shrink-0';
+      const total = pistenInScope().length;
+      document.querySelectorAll('.pisten-pill').forEach(btn => {
+        const f = btn.dataset.pfilter;
+        if (f === 'all') btn.textContent = `Alle (${total})`;
+        const active = f === 'open' ? onlyOpenPisten
+          : f === 'all' ? (pistenCatFilter === 'all' && !onlyOpenPisten)
+          : f === pistenCatFilter;
+        btn.className = active ? ACTIVE : INACTIVE;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
+    function selectPiste(id, focusMap = false) {
+      selectedPisteId = (selectedPisteId === id && !focusMap) ? null : id;
+      renderPistenMap();
+      renderPistenSelectedBar();
+      renderPistenCards();
+      if (selectedPisteId != null && focusMap) {
+        const p = pistenState.find(x => x.id === selectedPisteId);
+        if (p && p.cx != null) {
+          centerPistenMapOn(p.cx, p.cy);
+          const sc = document.getElementById('pistenMapScroller');
+          if (sc) sc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    function initPistenMapGestures() {
+      const sc = document.getElementById('pistenMapScroller');
+      if (!sc || sc.dataset.gestures) return;
+      sc.dataset.gestures = '1';
+      const rel = (x, y) => { const r = sc.getBoundingClientRect(); return [x - r.left, y - r.top]; };
+      const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+      sc.addEventListener('touchstart', e => {
+        if (e.touches.length === 2) {
+          e.preventDefault();
+          pistenPinch = { d: dist(e.touches), z: pistenZoom };
+        }
+      }, { passive: false });
+
+      sc.addEventListener('touchmove', e => {
+        if (!pistenPinch || e.touches.length !== 2) return;
+        e.preventDefault();
+        const [cx, cy] = rel(
+          (e.touches[0].clientX + e.touches[1].clientX) / 2,
+          (e.touches[0].clientY + e.touches[1].clientY) / 2
+        );
+        applyPistenMapZoom(pistenPinch.z * dist(e.touches) / pistenPinch.d, cx, cy);
+      }, { passive: false });
+
+      sc.addEventListener('touchend', e => { if (e.touches.length < 2 && pistenPinch) pistenPinch = null; });
+      sc.addEventListener('touchcancel', () => { pistenPinch = null; });
+      ['gesturestart', 'gesturechange'].forEach(n => sc.addEventListener(n, e => e.preventDefault()));
+      sc.addEventListener('wheel', e => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        const [cx, cy] = rel(e.clientX, e.clientY);
+        applyPistenMapZoom(pistenZoom * Math.exp(-e.deltaY * 0.01), cx, cy);
+      }, { passive: false });
+    }
+
+    function applyPistenMapZoom(z, vpX = null, vpY = null, mapX = null, mapY = null) {
+      const scroller = document.getElementById('pistenMapScroller');
+      const stage = document.getElementById('pistenMapStage');
+      if (!scroller || !stage) return;
+      const baseH = Math.max(260, scroller.clientHeight || 280);
+      const ratio = 2048 / 1056;
+      const clampedZ = Math.max(PISTEN_ZOOM_MIN, Math.min(PISTEN_ZOOM_MAX, z));
+      const prevW = stage.offsetWidth || (baseH * ratio * pistenZoom);
+      const prevH = stage.offsetHeight || (baseH * pistenZoom);
+      const anchorX = vpX != null ? vpX : scroller.clientWidth / 2;
+      const anchorY = vpY != null ? vpY : scroller.clientHeight / 2;
+      const rx = mapX != null ? mapX / 2048 : (scroller.scrollLeft + anchorX) / prevW;
+      const ry = mapY != null ? mapY / 1056 : (scroller.scrollTop + anchorY) / prevH;
+
+      pistenZoom = clampedZ;
+      const newH = Math.round(baseH * pistenZoom);
+      const newW = Math.round(newH * ratio);
+      stage.style.width = `${newW}px`;
+      stage.style.height = `${newH}px`;
+      scroller.scrollLeft = Math.max(0, Math.round(rx * newW - anchorX));
+      scroller.scrollTop = Math.max(0, Math.round(ry * newH - anchorY));
+    }
+
+    function centerPistenMapOn(cx, cy) {
+      const scroller = document.getElementById('pistenMapScroller');
+      const stage = document.getElementById('pistenMapStage');
+      if (!scroller || !stage) return;
+      const w = stage.offsetWidth || 780;
+      const h = stage.offsetHeight || 402;
+      scroller.scrollTo({
+        left: Math.max(0, Math.round((cx / 2048) * w - scroller.clientWidth / 2)),
+        top: Math.max(0, Math.round((cy / 1056) * h - scroller.clientHeight / 2)),
+        behavior: 'smooth'
+      });
+    }
+
+    function zoomPistenMap(delta) {
+      const factor = delta > 0 ? 1.45 : 1 / 1.45;
+      const sel = pistenState.find(x => x.id === selectedPisteId);
+      applyPistenMapZoom(pistenZoom * factor, null, null, sel && sel.cx != null ? sel.cx : null, sel && sel.cy != null ? sel.cy : null);
+    }
+
+    function resetPistenMap() {
+      selectedPisteId = null;
+      applyPistenMapZoom(PISTEN_ZOOM_DEFAULT, null, null, pistenIncludeArosa ? 1024 : 1340, 540);
+      renderPistenMap();
+      renderPistenSelectedBar();
+      renderPistenCards();
+    }
+
+    function renderPistenMap() {
+      const svg = document.getElementById('pistenMapSvg');
+      if (!svg) return;
+      const DIFF_COL = { blue: '#2563eb', red: '#ef4444', black: '#0f172a', yellow: '#eab308' };
+      const inScope = pistenInScope().filter(p => p.d);
+      // Draw closed first, then open, then selected on top so open & selected pistes stay prominent
+      const ordered = [...inScope].sort((a, b) => {
+        const ra = a.id === selectedPisteId ? 2 : a.status === 'open' ? 1 : 0;
+        const rb = b.id === selectedPisteId ? 2 : b.status === 'open' ? 1 : 0;
+        return ra - rb;
+      });
+      const trailsSvg = ordered.map(p => {
+        const isSel = p.id === selectedPisteId;
+        const isOpen = p.status === 'open';
+        const matches = pisteMatchesFilter(p);
+        const col = isOpen || isSel ? (DIFF_COL[p.cat] || '#2563eb') : '#64748b';
+        const opacity = selectedPisteId != null ? (isSel ? 1 : 0.25) : (matches ? (isOpen ? 0.95 : 0.55) : 0.14);
+        const baseW = isSel ? 10 : (isOpen ? 6.5 : 4.5);
+        const caseW = isSel ? 18 : (isOpen ? 10 : 7);
+        const caseCol = isSel ? '#38bdf8' : 'rgba(255,255,255,0.88)';
+        const dash = !isOpen ? ' stroke-dasharray="10 9"' : '';
+        return `
+          <g opacity="${opacity}" style="cursor:pointer" onclick="selectPiste(${p.id})">
+            <path d="${p.d}" fill="none" stroke="${caseCol}" stroke-width="${caseW}" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${p.d}" fill="none" stroke="${col}" stroke-width="${baseW}" stroke-linecap="round" stroke-linejoin="round"${dash} />
+            <path d="${p.d}" fill="none" stroke="transparent" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        `;
+      }).join('');
+
+      const labelsSvg = PISTEN_LABELS
+        .filter(lb => pistenIncludeArosa || lb.r === 'l')
+        .map(lb => {
+          const w = lb.text.length * 12.5 + 20;
+          return `
+            <g pointer-events="none" transform="translate(${lb.x},${lb.y})">
+              <rect x="${-w / 2}" y="-14" width="${w}" height="24" rx="12" fill="rgba(15,23,42,0.78)" stroke="rgba(255,255,255,0.28)" stroke-width="1.3" />
+              <text x="0" y="3" text-anchor="middle" font-size="16" font-weight="700" fill="#f8fafc" font-family="Inter,sans-serif">${lb.text}</text>
+            </g>
+          `;
+        }).join('');
+
+      svg.innerHTML = trailsSvg + labelsSvg;
+    }
+
+    function pisteBadgeCls(cat) {
+      if (cat === 'red') return 'bg-red-600 text-white border-red-400/50';
+      if (cat === 'black') return 'bg-slate-950 text-white border-white/40';
+      if (cat === 'yellow') return 'bg-yellow-400 text-slate-950 border-yellow-200/70';
+      return 'bg-blue-600 text-white border-blue-400/50';
+    }
+
+    function pisteDiffName(cat) {
+      return cat === 'red' ? 'Rot' : cat === 'black' ? 'Schwarz' : cat === 'yellow' ? 'Route' : 'Blau';
+    }
+
+    function renderPistenSelectedBar() {
+      const bar = document.getElementById('pistenSelectedBar');
+      if (!bar) return;
+      const p = pistenState.find(x => x.id === selectedPisteId);
+      if (!p) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const deepLink = p.slug ? `${URLS.pistenMap}?feature=${p.slug}` : URLS.pistenMap;
+      const statusPill = p.status === 'open'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Offen</span>'
+        : p.status === 'closed'
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">Geschlossen</span>'
+        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-white/10">–</span>';
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="min-w-[28px] h-7 px-1.5 rounded-full border text-xs font-extrabold flex items-center justify-center shrink-0 ${pisteBadgeCls(p.cat)}">${p.num || '•'}</span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-white truncate">${p.name}</span>
+                ${statusPill}
+              </div>
+              <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                <span>${pisteDiffName(p.cat)}</span>
+                ${p.len ? `<span>• <span class="font-mono text-slate-200">${fmtKm(p.len)}</span></span>` : ''}
+                ${p.r === 'a' ? '<span>• Arosa</span>' : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a href="${deepLink}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-bold">Karte ↗</a>
+            <button onclick="selectPiste(${p.id})" aria-label="Schliessen" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 border border-white/10 text-xs font-bold">✕</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPistenCards() {
+      const container = document.getElementById('pistenContainer');
+      if (!container) return;
+      const filtered = pistenState.filter(pisteMatchesFilter);
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-6 text-center text-xs text-slate-400">
+            Keine Pisten für diesen Filter gefunden.
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = filtered.map(p => {
+        const isSel = p.id === selectedPisteId;
+        const deepLink = p.slug ? `${URLS.pistenMap}?feature=${p.slug}` : URLS.pistenMap;
+        const badge = p.status === 'open'
+          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>'
+          : p.status === 'closed'
+          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Zu</span>'
+          : p.status === 'loading'
+          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">Lädt…</span>'
+          : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400 border border-white/10 shrink-0">–</span>';
+        return `
+          <div onclick="selectPiste(${p.id}, true)" class="glass-card rounded-2xl px-3 py-2.5 cursor-pointer transition ${isSel ? 'ring-1 ring-sky-400 border-sky-400/60 bg-sky-500/10' : 'hover:border-white/20'}">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="min-w-[30px] h-7 px-1.5 rounded-full border text-xs font-extrabold flex items-center justify-center shrink-0 ${pisteBadgeCls(p.cat)}">${p.num || '•'}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="text-sm font-bold text-white truncate">${p.name}</h3>
+                    ${p.r === 'a' ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0">Arosa</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    ${pisteDiffName(p.cat)}${p.len ? ` • <span class="font-mono text-slate-200">${fmtKm(p.len)}</span>` : ''}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${badge}
+                <a href="${deepLink}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Auf Karte öffnen" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-white/10 text-xs font-bold">↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPisten() {
+      const scope = pistenInScope();
+      const anyLoading = scope.every(p => p.status === 'loading');
+      const openCount = scope.filter(p => p.status === 'open').length;
+      const totalM = scope.reduce((s, p) => s + (p.len || 0), 0);
+      const openM = scope.reduce((s, p) => s + (p.status === 'open' ? (p.openM || p.len || 0) : 0), 0);
+
+      const openEl = document.getElementById('pistenOpenCount');
+      const totalEl = document.getElementById('pistenTotalCount');
+      const openKmEl = document.getElementById('pistenOpenKm');
+      const totalKmEl = document.getElementById('pistenTotalKm');
+      const areaEl = document.getElementById('pistenAreaLabel');
+      const titleEl = document.getElementById('pistenMapTitle');
+      const arosaBtn = document.getElementById('pistenArosaBtn');
+      if (openEl) openEl.textContent = anyLoading ? '–' : String(openCount);
+      if (totalEl) totalEl.textContent = String(scope.length);
+      if (openKmEl) openKmEl.textContent = anyLoading ? '–' : (openM / 1000).toFixed(1);
+      if (totalKmEl) totalKmEl.textContent = (totalM / 1000).toFixed(1);
+      if (areaEl) areaEl.textContent = pistenIncludeArosa ? 'Lenzerh. + Arosa' : 'Lenzerheide';
+      if (titleEl) titleEl.textContent = pistenIncludeArosa ? 'Arosa Lenzerheide' : 'Lenzerheide';
+      if (arosaBtn) {
+        arosaBtn.textContent = pistenIncludeArosa ? 'Arosa ✓' : '+ Arosa';
+        arosaBtn.setAttribute('aria-pressed', pistenIncludeArosa ? 'true' : 'false');
+        arosaBtn.className = pistenIncludeArosa
+          ? 'px-2.5 py-1.5 rounded-xl bg-sky-500/20 text-xs font-bold text-sky-300 border border-sky-400/60 transition'
+          : 'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-white/15 transition';
+      }
+
+      updatePistenFilterPills();
+      renderPistenMap();
+      renderPistenSelectedBar();
+      renderPistenCards();
     }
 
     // =========================================================================
@@ -3418,7 +3704,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-27-11';
+    const APP_VERSION = '2026-12-28-1';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
@@ -3484,6 +3770,7 @@ jobs:
       document.getElementById('meteoExternalLink').href = URLS.meteoDaily;
 
       renderLifts();
+      renderPisten();
       renderLoipen();
       renderWebcams();
       initWeatherViews();

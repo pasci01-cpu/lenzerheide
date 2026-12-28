@@ -36,6 +36,7 @@ async function fromApi() {
   const seen = new Set();
   const lifts = [];
   const loipen = [];
+  const pisten = [];
   for (const f of data.facilities) {
     if (f.group === 'ANLAGE' && f.name && !seen.has(f.name)) {
       seen.add(f.name);
@@ -63,9 +64,22 @@ async function fromApi() {
         lighted: Boolean(f.lighted),
         remarks: f.statusRemarks || null
       });
+    } else if (f.group === 'SKIPISTE' && (f.resortId === 57 || f.resortId === 67) && f.name) {
+      const category = f.stateSemantic && f.stateSemantic.category;
+      const diff = (f.cartography && f.cartography.difficulty) || (f.cartography && f.cartography.variant === 'ski_touring' ? 'yellow' : null);
+      pisten.push({
+        id: f.id,
+        r: f.resortId === 67 ? 'a' : 'l',
+        num: (f.initial || '').trim(),
+        name: f.name.trim(),
+        cat: diff || 'blue',
+        status: STATUS[category] || 'unknown',
+        lenM: f.lengthTotalM || 0,
+        openM: f.lengthOpenM || 0
+      });
     }
   }
-  return { lifts, loipen, source: API_URL, sourceUpdatedAt: data.updatedAt || null, stale: data.stale === true };
+  return { lifts, loipen, pisten, source: API_URL, sourceUpdatedAt: data.updatedAt || null, stale: data.stale === true };
 }
 
 async function fromPage() {
@@ -106,11 +120,12 @@ for (const [label, fn] of [['api', fromApi], ['page', fromPage]]) {
 // Keep the last good lifts.json if both sources fail.
 if (!result) throw new Error('No source delivered lift data');
 
-// Keep previous loipen if fallback page scrape had to be used.
-let prevLoipen = [];
+// Keep previous loipen/pisten if fallback page scrape had to be used.
+let prevLoipen = [], prevPisten = [];
 try {
   const prev = JSON.parse(fs.readFileSync('lifts.json', 'utf8'));
   if (Array.isArray(prev.loipen)) prevLoipen = prev.loipen;
+  if (Array.isArray(prev.pisten)) prevPisten = prev.pisten;
 } catch (_) {}
 
 fs.writeFileSync('lifts.json', JSON.stringify({
@@ -118,5 +133,6 @@ fs.writeFileSync('lifts.json', JSON.stringify({
   source: result.source,
   sourceUpdatedAt: result.sourceUpdatedAt,
   lifts: result.lifts,
-  loipen: Array.isArray(result.loipen) && result.loipen.length ? result.loipen : prevLoipen
+  loipen: Array.isArray(result.loipen) && result.loipen.length ? result.loipen : prevLoipen,
+  pisten: Array.isArray(result.pisten) && result.pisten.length ? result.pisten : prevPisten
 }, null, 2) + '\n');

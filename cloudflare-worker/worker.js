@@ -3,9 +3,10 @@
 // The Arosa Lenzerheide panorama map gets its data from
 //   https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67
 // That API sends no CORS header, so the browser can't call it directly. This Worker fetches it,
-// reduces it to lifts ("ANLAGE") and cross-country trails ("LOIPE"), caches for 60 s and adds CORS.
-// GET /lifts  → { updated, source, sourceUpdatedAt, lifts: [...], loipen: [...] }
+// reduces it to lifts ("ANLAGE"), ski pistes ("SKIPISTE") and cross-country trails ("LOIPE"), caches for 60 s and adds CORS.
+// GET /lifts  → { updated, source, sourceUpdatedAt, lifts: [...], loipen: [...], pisten: [...] }
 // GET /loipen → { updated, source, sourceUpdatedAt, loipen: [...] }
+// GET /pisten → { updated, source, sourceUpdatedAt, pisten: [...] }
 
 const API_URL = 'https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67';
 const CACHE_SECONDS = 60;
@@ -43,6 +44,7 @@ async function loadLifts() {
   const seen = new Set();
   const lifts = [];
   const loipen = [];
+  const pisten = [];
   for (const f of data.facilities) {
     if (f.group === 'ANLAGE' && f.name && !seen.has(f.name)) {
       seen.add(f.name);
@@ -69,10 +71,22 @@ async function loadLifts() {
         lighted: Boolean(f.lighted),
         remarks: f.statusRemarks || null
       });
+    } else if (f.group === 'SKIPISTE' && (f.resortId === 57 || f.resortId === 67) && f.name) {
+      const diff = (f.cartography && f.cartography.difficulty) || (f.cartography && f.cartography.variant === 'ski_touring' ? 'yellow' : null);
+      pisten.push({
+        id: f.id,
+        r: f.resortId === 67 ? 'a' : 'l',
+        num: (f.initial || '').trim(),
+        name: f.name.trim(),
+        cat: diff || 'blue',
+        status: STATUS[f.stateSemantic && f.stateSemantic.category] || 'unknown',
+        lenM: f.lengthTotalM || 0,
+        openM: f.lengthOpenM || 0
+      });
     }
   }
   if (lifts.length < 20) throw new Error(`only ${lifts.length} lifts in upstream data`);
-  return { updated: new Date().toISOString(), source: API_URL, sourceUpdatedAt: data.updatedAt || null, lifts, loipen };
+  return { updated: new Date().toISOString(), source: API_URL, sourceUpdatedAt: data.updatedAt || null, lifts, loipen, pisten };
 }
 
 export default {
@@ -80,8 +94,8 @@ export default {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request) });
     if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405, request);
-    if (url.pathname !== '/lifts' && url.pathname !== '/loipen') {
-      return json({ error: 'not found', hint: 'GET /lifts or /loipen' }, 404, request);
+    if (url.pathname !== '/lifts' && url.pathname !== '/loipen' && url.pathname !== '/pisten') {
+      return json({ error: 'not found', hint: 'GET /lifts, /loipen or /pisten' }, 404, request);
     }
 
     // Edge cache for the reduced response (shared by all visitors)
@@ -90,6 +104,8 @@ export default {
     const respond = (payload, cacheStatus) => {
       const out = url.pathname === '/loipen'
         ? { updated: payload.updated, source: payload.source, sourceUpdatedAt: payload.sourceUpdatedAt, loipen: payload.loipen }
+        : url.pathname === '/pisten'
+        ? { updated: payload.updated, source: payload.source, sourceUpdatedAt: payload.sourceUpdatedAt, pisten: payload.pisten }
         : payload;
       return json(out, 200, request, { 'Cache-Control': `public, max-age=${CACHE_SECONDS}`, 'X-Cache': cacheStatus });
     };
