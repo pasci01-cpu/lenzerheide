@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-27T18:14:53.082Z",
+  "updated": "2026-12-28T15:30:38.579Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "27.12.2026 19:09",
+  "sourceUpdatedAt": "28.12.2026 16:29",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -143,7 +143,7 @@
       "name": "Proschieri",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": "08:30-16:30",
+      "hours": "08:30-22:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -151,8 +151,8 @@
       "name": "Rothorn 1. Sektion",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": "08:30-16:30",
-      "lastUp": "16:00",
+      "hours": "08:30-22:00",
+      "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
@@ -191,7 +191,7 @@
       "name": "Stätzertäli",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": "08:30-16:00",
+      "hours": "08:30-22:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
