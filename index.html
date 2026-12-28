@@ -1197,21 +1197,31 @@
       {"id":15048,"r":"a","num":"","name":"Zufahrt GOB Hörnli Express","cat":"blue","len":400}
     ];
     const PISTEN_LABELS = [
-      { text: 'Rothorn', x: 834, y: 121, r: 'l' },
-      { text: 'Scharmoin', x: 1085, y: 406, r: 'l' },
-      { text: 'Lenzerheide', x: 1233, y: 419, r: 'l' },
-      { text: 'Valbella', x: 1279, y: 634, r: 'l' },
-      { text: 'Parpan', x: 1268, y: 775, r: 'l' },
-      { text: 'Scalottas', x: 1588, y: 131, r: 'l' },
-      { text: 'Lavoz', x: 1815, y: 395, r: 'l' },
-      { text: 'Stätzerhorn', x: 1846, y: 463, r: 'l' },
-      { text: 'Heidbüel', x: 1716, y: 751, r: 'l' },
-      { text: 'Churwalden', x: 1714, y: 985, r: 'l' },
-      { text: 'Urdenfürggli', x: 591, y: 331, r: 'a' },
-      { text: 'Hörnli', x: 318, y: 340, r: 'a' },
-      { text: 'Weisshorn', x: 655, y: 448, r: 'a' },
+      { text: 'Rothorn', x: 834, y: 121, r: 'l', major: true },
+      { text: 'Scharmoin', x: 1085, y: 406, r: 'l', major: true },
+      { text: 'Motta', x: 946, y: 504, r: 'l' },
+      { text: 'Urdenfürggli', x: 775, y: 418, r: 'l' },
+      { text: 'Lenzerheide', x: 1233, y: 419, r: 'l', major: true },
+      { text: 'Heidsee', x: 1327, y: 574, r: 'l' },
+      { text: 'Valbella', x: 1279, y: 634, r: 'l', major: true },
+      { text: 'Parpan', x: 1268, y: 775, r: 'l', major: true },
+      { text: 'Sporz', x: 1314, y: 279, r: 'l' },
+      { text: 'Tgantieni', x: 1449, y: 274, r: 'l' },
+      { text: 'Piz Scalottas', x: 1588, y: 128, r: 'l', major: true },
+      { text: 'Alp Nova', x: 1615, y: 344, r: 'l' },
+      { text: 'Piz Danis', x: 1777, y: 259, r: 'l' },
+      { text: 'Lavoz', x: 1815, y: 395, r: 'l', major: true },
+      { text: 'Stätzerhorn', x: 1846, y: 463, r: 'l', major: true },
+      { text: 'Cumascheals', x: 1524, y: 626, r: 'l' },
+      { text: 'Alp Stätz', x: 1505, y: 760, r: 'l' },
+      { text: 'Heidbüel', x: 1716, y: 751, r: 'l', major: true },
+      { text: 'Pradaschier', x: 1900, y: 825, r: 'l' },
+      { text: 'Windegga', x: 1982, y: 620, r: 'l' },
+      { text: 'Churwalden', x: 1714, y: 985, r: 'l', major: true },
+      { text: 'Hörnli', x: 318, y: 340, r: 'a', major: true },
+      { text: 'Weisshorn', x: 655, y: 448, r: 'a', major: true },
       { text: 'Brüggerhorn', x: 670, y: 588, r: 'a' },
-      { text: 'Arosa', x: 161, y: 923, r: 'a' }
+      { text: 'Arosa', x: 161, y: 923, r: 'a', major: true }
     ];
     let pistenState = PISTEN_META.map(m => ({ ...m, status: 'loading', openM: 0 }));
     let pistenIncludeArosa = false;
@@ -2325,15 +2335,19 @@
           `;
         }).join('');
 
-      // 3. Airy Swiss-style place/peak labels (dark text + crisp white halo, no heavy boxes)
+      // 3. Airy Swiss-style place/peak/station labels (dark text + crisp white halo, no heavy boxes)
       const labelsSvg = PISTEN_LABELS
         .filter(lb => pistenIncludeArosa || lb.r === 'l')
-        .map(lb => `
-          <text x="${lb.x}" y="${lb.y}" text-anchor="middle" pointer-events="none"
-            font-size="${(14 * zScale).toFixed(1)}" font-weight="700" font-family="Inter,sans-serif"
-            fill="#1e293b" stroke="#ffffff" stroke-width="${(3.8 * zScale).toFixed(1)}"
-            stroke-linejoin="round" paint-order="stroke">${lb.text}</text>
-        `).join('');
+        .map(lb => {
+          const fs = ((lb.major ? 14 : 12.2) * zScale).toFixed(1);
+          const sw = ((lb.major ? 4.0 : 3.4) * zScale).toFixed(1);
+          return `
+            <text x="${lb.x}" y="${lb.y}" text-anchor="middle" pointer-events="none"
+              font-size="${fs}" font-weight="${lb.major ? 800 : 700}" font-family="Inter,sans-serif"
+              fill="${lb.major ? '#0f172a' : '#1e293b'}" stroke="#ffffff" stroke-width="${sw}"
+              stroke-linejoin="round" paint-order="stroke">${lb.text}</text>
+          `;
+        }).join('');
 
       // 4. Official-style piste number + status badges ([ 42b ✓ ] / [ 43 ✕ ]) right on each piste
       const placed = [];
@@ -3810,7 +3824,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-28-6';
+    const APP_VERSION = '2026-12-28-7';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
