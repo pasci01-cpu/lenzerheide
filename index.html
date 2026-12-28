@@ -1198,9 +1198,9 @@
       { text: 'Valbella', x: 1279, y: 634, r: 'l', major: true },
       { text: 'Parpan', x: 1268, y: 775, r: 'l', major: true },
       { text: 'Sporz', x: 1314, y: 279, r: 'l' },
-      { text: 'Tgantieni', x: 1449, y: 274, r: 'l' },
+      { text: 'Tgantieni', x: 1450, y: 285, r: 'l', major: true },
       { text: 'Piz Scalottas', x: 1588, y: 128, r: 'l', major: true },
-      { text: 'Alp Nova', x: 1615, y: 344, r: 'l' },
+      { text: 'Alp Nova', x: 1615, y: 346, r: 'l', major: true },
       { text: 'Piz Danis', x: 1777, y: 259, r: 'l' },
       { text: 'Lavoz', x: 1815, y: 395, r: 'l', major: true },
       { text: 'Stätzerhorn', x: 1846, y: 463, r: 'l', major: true },
@@ -3816,7 +3816,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-28-8';
+    const APP_VERSION = '2026-12-28-9';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
