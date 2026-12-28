@@ -1220,6 +1220,7 @@
     let pistenCatFilter = 'all';
     let onlyOpenPisten = false;
     let selectedPisteId = null;
+    let selectedLiftIdx = null;
     const PISTEN_ZOOM_MIN = 1, PISTEN_ZOOM_MAX = 6.0, PISTEN_ZOOM_DEFAULT = 2.0;
     let pistenZoom = PISTEN_ZOOM_DEFAULT;
     let pistenZoomBucket = 0;
@@ -2161,6 +2162,7 @@
     }
 
     function selectPiste(id, focusMap = false) {
+      selectedLiftIdx = null;
       selectedPisteId = (selectedPisteId === id && !focusMap) ? null : id;
       renderPistenMap();
       renderPistenSelectedBar();
@@ -2173,6 +2175,14 @@
           if (sc) sc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       }
+    }
+
+    function selectPisteLift(idx) {
+      selectedPisteId = null;
+      selectedLiftIdx = (selectedLiftIdx === idx) ? null : idx;
+      renderPistenMap();
+      renderPistenSelectedBar();
+      renderPistenCards();
     }
 
     function initPistenMapGestures() {
@@ -2259,18 +2269,28 @@
 
     function resetPistenMap() {
       selectedPisteId = null;
+      selectedLiftIdx = null;
       applyPistenMapZoom(PISTEN_ZOOM_DEFAULT, null, null, pistenIncludeArosa ? 1024 : 1420, 480);
       renderPistenMap();
       renderPistenSelectedBar();
       renderPistenCards();
     }
 
-    function liftLineStatus(name) {
+    function liftLineInfo(name) {
       const n = normName(name);
       const direct = allLiftStatusMap[n];
-      if (direct && direct.status) return direct.status;
-      const found = liftsState.find(l => normName(l.name) === n || n.includes(normName(l.name)));
-      return found ? found.status : 'unknown';
+      const local = liftsState.find(l => normName(l.name) === n || n.includes(normName(l.name)));
+      const status = (direct && direct.status) || (local && local.status) || 'unknown';
+      const hours = (direct && direct.hours) || (local && local.hours) || null;
+      return { status, hours };
+    }
+
+    function shortLiftName(name) {
+      return (name || '')
+        .replace(/^Panoramabahn\s+/i, '')
+        .replace(/\.?\s*Sektion$/i, '')
+        .replace(/\s+Speed$/i, '')
+        .trim();
     }
 
     function renderPistenMap() {
@@ -2278,6 +2298,7 @@
       if (!svg) return;
       const DIFF_COL = { blue: '#1d4ed8', red: '#dc2626', black: '#0f172a', yellow: '#eab308' };
       const zScale = Math.max(0.45, Math.min(1.15, 2.0 / Math.max(1, pistenZoom)));
+      const hasSel = selectedPisteId != null || selectedLiftIdx != null;
       const inScope = pistenInScope().filter(p => p.d);
 
       // 1. Piste lines (slender & crisp like the official panorama map)
@@ -2291,7 +2312,7 @@
         const isOpen = p.status === 'open';
         const matches = pisteMatchesFilter(p);
         const col = isOpen || isSel ? (DIFF_COL[p.cat] || '#1d4ed8') : '#64748b';
-        const opacity = selectedPisteId != null ? (isSel ? 1 : 0.22) : (matches ? (isOpen ? 0.96 : 0.65) : 0.14);
+        const opacity = hasSel ? (isSel ? 1 : 0.22) : (matches ? (isOpen ? 0.96 : 0.65) : 0.14);
         const baseW = isSel ? 5.2 * zScale : (isOpen ? 2.8 * zScale : 2.1 * zScale);
         const caseW = isSel ? 9.5 * zScale : (isOpen ? 4.6 * zScale : 3.4 * zScale);
         const caseCol = isSel ? '#38bdf8' : 'rgba(255,255,255,0.85)';
@@ -2305,24 +2326,44 @@
         `;
       }).join('');
 
-      // 2. Lift lines (green = open, dashed grey = closed) with station dots
+      // 2. Lift lines (green = open, dashed grey = closed) with station dots, labels & tap info
       const liftsSvg = PISTEN_LIFTS
-        .filter(lf => pistenIncludeArosa || lf.r === 'l')
-        .map(lf => {
-          const st = liftLineStatus(lf.name);
-          const open = st === 'open';
-          const col = open ? '#16a34a' : st === 'closed' ? '#94a3b8' : '#16a34a';
-          const op = selectedPisteId != null ? 0.35 : (open ? 0.92 : 0.6);
-          const lw = (2.6 * zScale).toFixed(1);
-          const cw = (4.4 * zScale).toFixed(1);
-          const dr = (3.2 * zScale).toFixed(1);
-          const dash = st === 'closed' ? ` stroke-dasharray="${(6 * zScale).toFixed(1)} ${(5 * zScale).toFixed(1)}"` : '';
+        .map((lf, idx) => [lf, idx])
+        .filter(([lf]) => pistenIncludeArosa || lf.r === 'l')
+        .map(([lf, idx]) => {
+          const info = liftLineInfo(lf.name);
+          const isSel = selectedLiftIdx === idx;
+          const open = info.status === 'open';
+          const closed = info.status === 'closed';
+          const col = open ? '#16a34a' : closed ? '#94a3b8' : '#16a34a';
+          const op = hasSel ? (isSel ? 1 : 0.3) : (open ? 0.94 : 0.65);
+          const lw = ((isSel ? 4.4 : 2.6) * zScale).toFixed(1);
+          const cw = ((isSel ? 8.2 : 4.4) * zScale).toFixed(1);
+          const dr = ((isSel ? 4.4 : 3.2) * zScale).toFixed(1);
+          const caseCol = isSel ? '#38bdf8' : '#ffffff';
+          const dash = closed ? ` stroke-dasharray="${(6 * zScale).toFixed(1)} ${(5 * zScale).toFixed(1)}"` : '';
+          const dx = lf.x2 - lf.x1, dy = lf.y2 - lf.y1;
+          const segLen = Math.hypot(dx, dy);
+          let labelSvg = '';
+          if (segLen >= 46 && !/förderband|kinderland|kinderlift|fadail 2/i.test(lf.name)) {
+            let deg = Math.atan2(dy, dx) * 180 / Math.PI;
+            if (deg > 90) deg -= 180;
+            else if (deg < -90) deg += 180;
+            const mx = (lf.x1 + lf.x2) / 2, my = (lf.y1 + lf.y2) / 2;
+            const txt = shortLiftName(lf.name);
+            const fs = ((isSel ? 12.2 : 10.6) * zScale).toFixed(1);
+            const sw = (3.4 * zScale).toFixed(1);
+            const txtCol = closed ? '#475569' : '#15803d';
+            labelSvg = `<text transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${deg.toFixed(1)}) translate(0,${(-5.2 * zScale).toFixed(1)})" text-anchor="middle" font-size="${fs}" font-weight="800" font-family="Inter,sans-serif" fill="${txtCol}" stroke="#ffffff" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke">${txt}</text>`;
+          }
           return `
-            <g opacity="${op}" pointer-events="none">
-              <path d="${lf.d}" fill="none" stroke="#ffffff" stroke-width="${cw}" stroke-linecap="round" />
+            <g opacity="${op}" style="cursor:pointer" onclick="selectPisteLift(${idx})">
+              <path d="${lf.d}" fill="none" stroke="${caseCol}" stroke-width="${cw}" stroke-linecap="round" />
               <path d="${lf.d}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round"${dash} />
+              <path d="${lf.d}" fill="none" stroke="transparent" stroke-width="${(16 * zScale).toFixed(1)}" stroke-linecap="round" />
               <circle cx="${lf.x1}" cy="${lf.y1}" r="${dr}" fill="${col}" stroke="#ffffff" stroke-width="${(1.3 * zScale).toFixed(1)}" />
               <circle cx="${lf.x2}" cy="${lf.y2}" r="${dr}" fill="${col}" stroke="#ffffff" stroke-width="${(1.3 * zScale).toFixed(1)}" />
+              ${labelSvg}
             </g>
           `;
         }).join('');
@@ -2367,7 +2408,7 @@
         const totalW = tw + r * 2 + 2;
         const x0 = -totalW / 2;
         const sc = isSel ? zScale * 1.25 : zScale;
-        const op = selectedPisteId != null && !isSel ? 0.35 : 1;
+        const op = hasSel && !isSel ? 0.35 : 1;
         const iconPath = isOpen
           ? `<path d="M-2.6,0.2 L-0.7,2.2 L2.9,-2.1" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />`
           : isClosed
@@ -2402,6 +2443,33 @@
     function renderPistenSelectedBar() {
       const bar = document.getElementById('pistenSelectedBar');
       if (!bar) return;
+      if (selectedLiftIdx != null && PISTEN_LIFTS[selectedLiftIdx]) {
+        const lf = PISTEN_LIFTS[selectedLiftIdx];
+        const info = liftLineInfo(lf.name);
+        const statusPill = info.status === 'open'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Offen</span>'
+          : info.status === 'closed'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">Geschlossen</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-white/10">–</span>';
+        bar.classList.remove('hidden');
+        bar.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Lift</span>
+                <span class="text-sm font-bold text-white truncate">${lf.name}</span>
+                ${statusPill}
+              </div>
+              <div class="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5">
+                ${info.hours ? `<span class="font-mono text-slate-200">${info.hours}</span>` : ''}
+                ${lf.r === 'a' ? '<span>• Arosa</span>' : ''}
+              </div>
+            </div>
+            <button onclick="selectPisteLift(${selectedLiftIdx})" aria-label="Schliessen" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 border border-white/10 text-xs font-bold shrink-0">✕</button>
+          </div>
+        `;
+        return;
+      }
       const p = pistenState.find(x => x.id === selectedPisteId);
       if (!p) {
         bar.classList.add('hidden');
@@ -3816,7 +3884,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-28-9';
+    const APP_VERSION = '2026-12-28-10';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
