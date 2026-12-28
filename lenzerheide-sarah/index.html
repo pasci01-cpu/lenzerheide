@@ -2051,7 +2051,6 @@
         } else {
           badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-white/10 shrink-0">–</span>`;
         }
-        const deepLink = l.slug ? `${URLS.loipenMap}?feature=${l.slug}` : URLS.loipenMap;
         return `
           <div onclick="selectLoipe('${l.id}', true)" class="glass-card rounded-2xl p-3.5 cursor-pointer transition ${isSel ? 'ring-1 ring-sky-400 border-sky-400/60 bg-sky-500/10' : 'hover:border-white/20'}">
             <div class="flex items-center justify-between gap-2.5">
@@ -2065,10 +2064,7 @@
                   ${loipeConditionBadge(info.condition, true)}
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${badgeHtml}
-                <a href="${deepLink}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Auf Karte öffnen" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-white/10 text-xs font-bold">↗</a>
-              </div>
+              ${badgeHtml}
             </div>
           </div>
         `;
@@ -2463,7 +2459,6 @@
       }
       container.innerHTML = filtered.map(p => {
         const isSel = p.id === selectedPisteId;
-        const deepLink = p.slug ? `${URLS.pistenMap}?feature=${p.slug}` : URLS.pistenMap;
         const badge = p.status === 'open'
           ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Offen</span>'
           : p.status === 'closed'
@@ -2486,10 +2481,7 @@
                   </p>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${badge}
-                <a href="${deepLink}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" aria-label="Auf Karte öffnen" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-white/10 text-xs font-bold">↗</a>
-              </div>
+              ${badge}
             </div>
           </div>
         `;
@@ -3830,7 +3822,7 @@ jobs:
     // iOS home-screen apps keep serving an old index.html. On every start/resume we compare this
     // version with version.json (fetched uncached) and reload once if a newer one is published.
     // When you change index.html, bump APP_VERSION here AND in version.json.
-    const APP_VERSION = '2026-12-28-3';
+    const APP_VERSION = '2026-12-28-4';
     async function checkForAppUpdate() {
       try {
         const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
