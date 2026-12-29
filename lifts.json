@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-29T00:18:15.098Z",
+  "updated": "2026-12-29T14:29:52.987Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "29.12.2026 01:16",
+  "sourceUpdatedAt": "29.12.2026 15:29",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -827,9 +827,9 @@
       "num": "21c",
       "name": "Crapera",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 4500,
-      "openM": 0
+      "openM": 4500
     },
     {
       "id": 3763,
@@ -1907,9 +1907,9 @@
       "num": "13b",
       "name": "Kulmwiese",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1000,
-      "openM": 0
+      "openM": 1000
     },
     {
       "id": 14412,
