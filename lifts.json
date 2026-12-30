@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-29T21:28:29.678Z",
+  "updated": "2026-12-30T13:38:35.439Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "29.12.2026 22:27",
+  "sourceUpdatedAt": "30.12.2026 14:35",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -2057,9 +2057,9 @@
       "num": "4",
       "name": "Skiclub",
       "cat": "black",
-      "status": "closed",
+      "status": "open",
       "lenM": 1400,
-      "openM": 0
+      "openM": 1400
     },
     {
       "id": 13851,
