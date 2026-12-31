@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-30T20:26:48.607Z",
+  "updated": "2026-12-31T13:51:45.565Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "30.12.2026 21:25",
+  "sourceUpdatedAt": "31.12.2026 14:51",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -151,8 +151,8 @@
       "name": "Rothorn 1. Sektion",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": "08:30-16:30",
-      "lastUp": "16:00",
+      "hours": "08:30-24:00",
+      "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
@@ -165,8 +165,8 @@
     },
     {
       "name": "Scalottas",
-      "status": "open",
-      "stateLabel": "Offen",
+      "status": "closed",
+      "stateLabel": "Wetterbedingt geschlossen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -191,7 +191,7 @@
       "name": "Stätzertäli",
       "status": "open",
       "stateLabel": "Offen",
-      "hours": "08:30-16:00",
+      "hours": "08:30-24:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
@@ -997,9 +997,9 @@
       "num": "42a",
       "name": "FIS",
       "cat": "red",
-      "status": "open",
+      "status": "closed",
       "lenM": 1350,
-      "openM": 1350
+      "openM": 0
     },
     {
       "id": 3748,
@@ -1277,9 +1277,9 @@
       "num": "42",
       "name": "Plam da Bots",
       "cat": "blue",
-      "status": "open",
+      "status": "closed",
       "lenM": 1450,
-      "openM": 1450
+      "openM": 0
     },
     {
       "id": 12654,
@@ -1687,9 +1687,9 @@
       "num": "2c",
       "name": "Alpenblick - Hörnli-Express Tal",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 1200,
-      "openM": 0
+      "openM": 1200
     },
     {
       "id": 3138,
@@ -1837,9 +1837,9 @@
       "num": "2b",
       "name": "Herrenbächli - Hundschopf - Alpenblick",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 1500,
-      "openM": 0
+      "openM": 1500
     },
     {
       "id": 3130,
