@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-31T13:51:45.565Z",
+  "updated": "2026-12-31T20:46:30.129Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "31.12.2026 14:51",
+  "sourceUpdatedAt": "31.12.2026 21:45",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -165,8 +165,8 @@
     },
     {
       "name": "Scalottas",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -997,9 +997,9 @@
       "num": "42a",
       "name": "FIS",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 1350,
-      "openM": 0
+      "openM": 1350
     },
     {
       "id": 3748,
@@ -1277,9 +1277,9 @@
       "num": "42",
       "name": "Plam da Bots",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1450,
-      "openM": 0
+      "openM": 1450
     },
     {
       "id": 12654,
@@ -1737,9 +1737,9 @@
       "num": "8a",
       "name": "Carmennaberg-Carmennahütte",
       "cat": "black",
-      "status": "closed",
+      "status": "open",
       "lenM": 1500,
-      "openM": 0
+      "openM": 1500
     },
     {
       "id": 12705,
@@ -1747,9 +1747,9 @@
       "num": "12",
       "name": "Diamond Slope",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 2400,
-      "openM": 0
+      "openM": 2400
     },
     {
       "id": 3132,
@@ -1757,9 +1757,9 @@
       "num": "3",
       "name": "Direttisima",
       "cat": "black",
-      "status": "closed",
+      "status": "open",
       "lenM": 1500,
-      "openM": 0
+      "openM": 1500
     },
     {
       "id": 1263623,
@@ -1857,9 +1857,9 @@
       "num": "1a",
       "name": "Hintere Piste unterer Teil",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 900,
-      "openM": 0
+      "openM": 900
     },
     {
       "id": 3134,
@@ -1877,9 +1877,9 @@
       "num": "5e",
       "name": "Klempen - Alpentobel",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1200,
-      "openM": 0
+      "openM": 1200
     },
     {
       "id": 1263624,
@@ -1887,9 +1887,9 @@
       "num": "9e",
       "name": "Kollerhupf Verlängerung",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 700,
-      "openM": 0
+      "openM": 700
     },
     {
       "id": 1263622,
@@ -1927,9 +1927,9 @@
       "num": "11",
       "name": "Leichte Maran Oberer Teil",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 2500,
-      "openM": 0
+      "openM": 2500
     },
     {
       "id": 17995,
@@ -1937,9 +1937,9 @@
       "num": "11a",
       "name": "Leichte Maran Unterer Teil",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 2800,
-      "openM": 0
+      "openM": 2800
     },
     {
       "id": 3131,
@@ -1987,9 +1987,9 @@
       "num": "9c",
       "name": "PGS",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 1600,
-      "openM": 0
+      "openM": 1600
     },
     {
       "id": 12719,
@@ -1997,9 +1997,9 @@
       "num": "3a",
       "name": "Piste 3",
       "cat": "yellow",
-      "status": "closed",
+      "status": "open",
       "lenM": 700,
-      "openM": 0
+      "openM": 700
     },
     {
       "id": 12651,
@@ -2047,9 +2047,9 @@
       "num": "1b",
       "name": "Skibob Piste",
       "cat": "yellow",
-      "status": "closed",
+      "status": "open",
       "lenM": 1500,
-      "openM": 0
+      "openM": 1500
     },
     {
       "id": 3133,
