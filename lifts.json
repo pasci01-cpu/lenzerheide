@@ -1,7 +1,7 @@
 {
-  "updated": "2027-01-01T14:28:11.019Z",
+  "updated": "2027-01-01T21:25:55.368Z",
   "source": "https://apps.lenzerheide.swiss/maps/api/infosnow.php?season=winter&resorts=57,67",
-  "sourceUpdatedAt": "01.01.2027 15:26",
+  "sourceUpdatedAt": "01.01.2027 22:15",
   "lifts": [
     {
       "name": "Crappa Grossa",
@@ -21,8 +21,8 @@
     },
     {
       "name": "Cumascheals",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -61,16 +61,16 @@
     },
     {
       "name": "Gertrud",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
       "name": "Heimberg",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -85,16 +85,16 @@
     },
     {
       "name": "Lavoz",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
       "name": "Motta",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -109,8 +109,8 @@
     },
     {
       "name": "Panoramabahn Heidbüel",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -133,8 +133,8 @@
     },
     {
       "name": "Pradaschier",
-      "status": "closed",
-      "stateLabel": "Geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -157,16 +157,16 @@
     },
     {
       "name": "Rothorn 2. Sektion",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
       "name": "Scalottas",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -181,16 +181,16 @@
     },
     {
       "name": "Stätzerhorn",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
       "name": "Stätzertäli",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -205,8 +205,8 @@
     },
     {
       "name": "Urdenfürggli",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:45-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
@@ -221,128 +221,128 @@
     },
     {
       "name": "Weisshorn Speed",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
       "name": "Windegga",
-      "status": "closed",
-      "stateLabel": "Geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Lenzerheide"
     },
     {
       "name": "Brüggerhorn",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:30-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Carmenna",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "09:00-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Hörnli",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "09:00-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Hörnli-Express",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:40-16:15",
       "lastUp": "16:00",
       "resort": "Arosa"
     },
     {
       "name": "Kulm",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:20-16:15",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Plattenhorn",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "09:00-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Prätschli",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "09:00-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Ried",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "09:30-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Tomeli",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:20-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Tschuggen Ost",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:20-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Tschuggen West",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "09:00-16:00",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Urdenbahn",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "09:00-16:15",
       "lastUp": null,
       "resort": "Arosa"
     },
     {
       "name": "Weisshorn 1. Sektion",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:20-17:00",
       "lastUp": "16:20",
       "resort": "Arosa"
     },
     {
       "name": "Weisshorn 2. Sektion",
-      "status": "closed",
-      "stateLabel": "Wetterbedingt geschlossen",
+      "status": "open",
+      "stateLabel": "Offen",
       "hours": "08:30-16:50",
       "lastUp": "16:10",
       "resort": "Arosa"
@@ -787,9 +787,9 @@
       "num": "72",
       "name": "Black Viper",
       "cat": "black",
-      "status": "closed",
+      "status": "open",
       "lenM": 2850,
-      "openM": 0
+      "openM": 2850
     },
     {
       "id": 12663,
@@ -807,9 +807,9 @@
       "num": "21b",
       "name": "Caracciola-Weg",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 2050,
-      "openM": 0
+      "openM": 2050
     },
     {
       "id": 3759,
@@ -867,9 +867,9 @@
       "num": "66",
       "name": "Cumascheals Alter Rennhang",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1450,
-      "openM": 0
+      "openM": 1450
     },
     {
       "id": 12681,
@@ -907,9 +907,9 @@
       "num": "51",
       "name": "Danis",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 1300,
-      "openM": 0
+      "openM": 1300
     },
     {
       "id": 12670,
@@ -927,9 +927,9 @@
       "num": "70",
       "name": "Die Rote",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 1900,
-      "openM": 0
+      "openM": 1900
     },
     {
       "id": 3785,
@@ -997,9 +997,9 @@
       "num": "42a",
       "name": "FIS",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 1350,
-      "openM": 0
+      "openM": 1350
     },
     {
       "id": 3748,
@@ -1117,9 +1117,9 @@
       "num": "61",
       "name": "Livia Piste",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1000,
-      "openM": 0
+      "openM": 1000
     },
     {
       "id": 3731,
@@ -1127,9 +1127,9 @@
       "num": "21a",
       "name": "Lunar Lane",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 2250,
-      "openM": 0
+      "openM": 2250
     },
     {
       "id": 3747,
@@ -1157,9 +1157,9 @@
       "num": "20a",
       "name": "Motta",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 1600,
-      "openM": 0
+      "openM": 1600
     },
     {
       "id": 12691,
@@ -1167,9 +1167,9 @@
       "num": "63",
       "name": "Mulde",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 800,
-      "openM": 0
+      "openM": 800
     },
     {
       "id": 1981973,
@@ -1207,9 +1207,9 @@
       "num": "52",
       "name": "Nova ↦ Lavoz",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1400,
-      "openM": 0
+      "openM": 1400
     },
     {
       "id": 1533435,
@@ -1237,9 +1237,9 @@
       "num": "60a",
       "name": "Originale Lavoz Abschnitt 1",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1950,
-      "openM": 0
+      "openM": 1950
     },
     {
       "id": 16123,
@@ -1247,9 +1247,9 @@
       "num": "60b",
       "name": "Originale Lavoz Abschnitt 2",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1700,
-      "openM": 0
+      "openM": 1700
     },
     {
       "id": 12671,
@@ -1277,9 +1277,9 @@
       "num": "42",
       "name": "Plam da Bots",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1450,
-      "openM": 0
+      "openM": 1450
     },
     {
       "id": 12654,
@@ -1367,9 +1367,9 @@
       "num": "73",
       "name": "Safari",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1000,
-      "openM": 0
+      "openM": 1000
     },
     {
       "id": 3769,
@@ -1437,9 +1437,9 @@
       "num": "55",
       "name": "Sisseala",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 2050,
-      "openM": 0
+      "openM": 2050
     },
     {
       "id": 3761,
@@ -1507,9 +1507,9 @@
       "num": "60",
       "name": "Stätzerhorn ↦ Lavoz",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1800,
-      "openM": 0
+      "openM": 1800
     },
     {
       "id": 3781,
@@ -1527,9 +1527,9 @@
       "num": "21",
       "name": "Totälpli",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 4050,
-      "openM": 0
+      "openM": 4050
     },
     {
       "id": 3768,
@@ -1537,9 +1537,9 @@
       "num": "70a",
       "name": "Täli",
       "cat": "blue",
-      "status": "closed",
+      "status": "open",
       "lenM": 1700,
-      "openM": 0
+      "openM": 1700
     },
     {
       "id": 12658,
@@ -1547,9 +1547,9 @@
       "num": "23a",
       "name": "Untere Leons",
       "cat": "red",
-      "status": "closed",
+      "status": "open",
       "lenM": 900,
-      "openM": 0
+      "openM": 900
     },
     {
       "id": 3726,
@@ -1597,9 +1597,9 @@
       "num": "68",
       "name": "Valetta",
       "cat": "black",
-      "status": "closed",
+      "status": "open",
       "lenM": 1950,
-      "openM": 0
+      "openM": 1950
     },
     {
       "id": 16763,
